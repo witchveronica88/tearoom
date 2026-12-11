@@ -17,7 +17,7 @@ TYPE_LABELS = {"green": "녹차", "white": "백차", "yellow": "황차", "oolong
 STATUSES = {"owned", "finished", "tasted"}
 # every tea has exactly these fields, in this order (see CLAUDE.md "입력 규칙")
 FIELDS = [
-    "id", "name", "name_ko", "tea_type", "country", "region", "cultivar", "year", "form", "weight_g",
+    "id", "name", "name_ko", "producer", "tea_type", "country", "region", "cultivar", "year", "form", "weight_g",
     "photo_url", "photo_thumbnail_url",
     "status", "remaining", "price_krw", "purchase_place",
     "features", "aroma", "taste", "finish", "basis_note",

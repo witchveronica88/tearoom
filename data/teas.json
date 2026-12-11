@@ -1,13 +1,14 @@
 [
   {
     "id": 1,
-    "name": "26 복생 노반장 차왕수지 단주",
-    "name_ko": "2026 복생 노반장 단주",
+    "name": "26 부생 노반장 차왕수지 단주",
+    "name_ko": "2026 부생반일 노반장 차왕수지 단주",
+    "producer": "부생반일",
     "tea_type": "sheng",
     "country": "중국",
     "region": "운남 맹해 노반장",
     "cultivar": "단주",
-    "year": "2026",
+    "year": "2026 봄",
     "form": "산차",
     "weight_g": null,
     "photo_url": "photos/001.webp",
@@ -16,22 +17,23 @@
     "remaining": "",
     "price_krw": null,
     "purchase_place": "",
-    "features": "노반장 마을 차나무 잎으로 만든 생차로, 쓴맛이 강하지만 빨리 단맛으로 바뀌고 힘이 있다.",
+    "features": "부생반일 노반장 차왕수지 원료 가운데 한 그루 나무의 잎만 골라 만든 단주로, 차왕수지 차의 윗급이다.",
     "aroma": "햇차는 꿀과 꽃 향이 나고, 해를 묵히면 나무와 약재 같은 향이 짙어진다.",
     "taste": "쓴맛이 뚜렷하고 묵직하며, 쓴맛이 가신 뒤 회감과 생진이 길게 남는다.",
     "finish": "",
     "basis_note": "향·맛은 노반장 생차의 일반 자료 기준이다.",
-    "buy_verdict": "",
+    "buy_verdict": "• 적정가격: 국내 100g당 200만~260만원\n• 시세: 부생반일 50g 130만원(2026 봄 차)\n• 참고: 시음 모임(다회) 가격 50g 99만원\n• 참고: 2021 봄 차는 50g 120만원",
     "exchange_rate_date": null,
-    "info_notes": "• 이름은 보관 봉투 손글씨를 옮겼다.",
+    "info_notes": "• 부생반일은 운남 산지의 보이차를 내는 메이커로, 노반장 · 경매 망경촌 · 의방 · 혁등 같은 산지 차를 낸다.\n• 부생반일 노반장은 원료에 따라 차왕수지 · 국유림 · 4호 단주 · 1호 단주처럼 나눠 내며, 차왕수지와 국유림이 가장 비싸다.\n• 차왕수지는 차왕수가 있는 원생태 고차원의 원료를 가리킨다.\n• 부생반일은 여름에 딴 잎은 쓰지 않는다.\n• 보관 봉투 손글씨: 26 부생 노반장 차왕수지 단주.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 2,
     "name": "老班章 (OWOONSAN)",
     "name_ko": "2023 오운산 노반장",
+    "producer": "오운산(OWOONSAN)",
     "tea_type": "sheng",
     "country": "중국",
     "region": "운남 맹해 노반장",
@@ -52,15 +54,16 @@
     "basis_note": "향·맛은 노반장 생차의 일반 자료 기준이다.",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "• 상자 스티커에 249,150원과 23.03.03이 적혀 있다.\n• 오운산(OWOONSAN) 포장의 노반장 병차다.",
+    "info_notes": "• 오운산(OWOONSAN) 포장의 노반장 병차다.\n• 상자 스티커에 249,150원과 23.03.03이 적혀 있다.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 3,
     "name": "19 오운산 노반장",
     "name_ko": "2019 오운산 노반장",
+    "producer": "오운산(OWOONSAN)",
     "tea_type": "sheng",
     "country": "중국",
     "region": "운남 맹해 노반장",
@@ -84,12 +87,13 @@
     "info_notes": "",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 4,
     "name": "05 반장왕 노반장 순료",
     "name_ko": "2005 반장왕 노반장",
+    "producer": "",
     "tea_type": "sheng",
     "country": "중국",
     "region": "운남 맹해 노반장",
@@ -113,12 +117,13 @@
     "info_notes": "• 순료(純料)는 다른 산지 잎을 섞지 않았다는 뜻이다.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 5,
     "name": "06 황공 노반장",
     "name_ko": "2006 황공 노반장",
+    "producer": "",
     "tea_type": "sheng",
     "country": "중국",
     "region": "운남 맹해 노반장",
@@ -142,12 +147,13 @@
     "info_notes": "",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 6,
     "name": "95년 노반장 (제주)",
     "name_ko": "1995 노반장",
+    "producer": "",
     "tea_type": "sheng",
     "country": "중국",
     "region": "운남 맹해 노반장",
@@ -171,12 +177,13 @@
     "info_notes": "• 보관 봉투에 '제주'라고 적혀 있다.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 7,
     "name": "대만 경배사계춘",
     "name_ko": "경배 사계춘",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "",
@@ -216,12 +223,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 8,
     "name": "大禹嶺 Dayuling 90K 24冬 (Lot 094)",
     "name_ko": "대우령 90K 고산차",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "대우령",
@@ -261,12 +269,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 9,
     "name": "2006년 대우령",
     "name_ko": "2006 대우령",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "대우령",
@@ -306,12 +315,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 10,
     "name": "貴妃 Guifei (Lot 036)",
     "name_ko": "귀비 우롱",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "",
@@ -351,12 +361,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 11,
     "name": "신총 목책 황금계 24春 Muzha Huangjingui (Lot 070)",
     "name_ko": "목책 황금계",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "타이베이 목책",
@@ -396,12 +407,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 12,
     "name": "OEUM 이음 밀향 목책 철관음",
     "name_ko": "이음 밀향 목책 철관음",
+    "producer": "이음(OEUM)",
     "tea_type": "oolong",
     "country": "대만",
     "region": "타이베이 목책",
@@ -422,7 +434,7 @@
     "basis_note": "향·맛은 이 차가 아닌 같은 종류 차의 일반 자료 기준이다.",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "",
+    "info_notes": "• 이음(OEUM) 포장의 목책 철관음으로, 띠지에 '밀향 목책 철관음'이라고 적혀 있다.",
     "sessions": [
       {
         "date": "2026-11-30",
@@ -441,12 +453,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 13,
     "name": "木柵特產 一滴露 鐵觀音",
     "name_ko": "장흥차엽행 목책 철관음",
+    "producer": "장흥차엽행",
     "tea_type": "oolong",
     "country": "대만",
     "region": "타이베이 목책",
@@ -467,7 +480,7 @@
     "basis_note": "향·맛은 이 차가 아닌 같은 종류 차의 일반 자료 기준이다.",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "• 상자에 고급품(高級品)·일적로(一滴露)라고 적혀 있다.",
+    "info_notes": "• 상자에 고급품(高級品) · 목책특산(木柵特產) · 일적로(一滴露)라고 적혀 있다.\n• 상자에 '배제(焙製)'와 '봉관(封缶)' 도장이 찍혀 있다. 불에 굽고 통에 담아 봉한 곳을 밝히는 도장이다.\n• 생산자 이름은 차 주인이 적은 대로 옮겼다.",
     "sessions": [
       {
         "date": "2026-11-30",
@@ -486,12 +499,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 14,
     "name": "阿里山高山茶",
     "name_ko": "아리산 고산차",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "가의 아리산",
@@ -531,12 +545,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 15,
     "name": "우질장 의란 유기오룡",
     "name_ko": "우질장 의란 유기 우롱",
+    "producer": "우질장",
     "tea_type": "oolong",
     "country": "대만",
     "region": "의란",
@@ -557,7 +572,7 @@
     "basis_note": "",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "• 봉투 손글씨에 23.5가 적혀 있다.",
+    "info_notes": "• 봉투 손글씨: 우질장 의란 유기오룡, 23.5.",
     "sessions": [
       {
         "date": "2026-11-30",
@@ -576,12 +591,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 16,
     "name": "22년 오운산방 안계철관음 농향",
     "name_ko": "2022 안계 철관음 농향",
+    "producer": "오운산방",
     "tea_type": "oolong",
     "country": "중국",
     "region": "복건 안계",
@@ -602,7 +618,7 @@
     "basis_note": "향·맛은 이 차가 아닌 같은 종류 차의 일반 자료 기준이다.",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "• 봉투 손글씨에 22.7.25가 적혀 있다.",
+    "info_notes": "• 봉투 손글씨: 22년 오운산방 안계철관음 농향, 22.7.25.",
     "sessions": [
       {
         "date": "2026-11-30",
@@ -621,12 +637,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 17,
     "name": "동정오룡 운전춘첨 #3",
     "name_ko": "동정 우롱 운전춘첨 3호",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "남투 녹곡 동정",
@@ -666,12 +683,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 18,
     "name": "凍頂烏龍茶 Dongding Oolong Tea",
     "name_ko": "동정 우롱",
+    "producer": "",
     "tea_type": "oolong",
     "country": "대만",
     "region": "남투 녹곡 동정",
@@ -711,12 +729,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 19,
     "name": "大自在空间 東方美人茶",
     "name_ko": "대자재공간 동방미인",
+    "producer": "대자재공간(大自在空间)",
     "tea_type": "oolong",
     "country": "대만",
     "region": "신죽",
@@ -737,7 +756,7 @@
     "basis_note": "향·맛은 이 차가 아닌 같은 종류 차의 일반 자료 기준이다.",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "",
+    "info_notes": "• 대자재공간(大自在空间) 상자의 동방미인이다.",
     "sessions": [
       {
         "date": "2026-11-30",
@@ -756,19 +775,20 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 20,
     "name": "臻味茶苑 東方美人",
     "name_ko": "진미다원 동방미인 전문가용",
+    "producer": "진미다원(臻味茶苑)",
     "tea_type": "oolong",
     "country": "대만",
     "region": "신죽",
     "cultivar": "",
     "year": "",
     "form": "산차",
-    "weight_g": null,
+    "weight_g": 100,
     "photo_url": "photos/020.webp",
     "photo_thumbnail_url": "photos/020-thumb.webp",
     "status": "tasted",
@@ -782,7 +802,7 @@
     "basis_note": "향·맛은 이 차가 아닌 같은 종류 차의 일반 자료 기준이다.",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "• 상자에 대만명차(台灣名茶)라고 적혀 있다.",
+    "info_notes": "• 상자 라벨에 만든 곳이 대만 신베이시(新北市)의 진미다원(臻味茶苑)으로 적혀 있고, 무게는 100g이다.\n• 진미다원을 이끄는 여례진(呂禮臻)은 대만의 보이차 인물로, 1994년 이무에서 진순아호(眞淳雅號)를 기획해 만들었다.\n• 상자에 대만명차(台灣名茶)라고 적혀 있다.",
     "sessions": [
       {
         "date": "2026-11-30",
@@ -801,12 +821,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 21,
     "name": "棗香鐵观音 特级 1996年",
     "name_ko": "1996 조향 철관음",
+    "producer": "원향차창(源香茶廠)",
     "tea_type": "oolong",
     "country": "중국",
     "region": "복건 안계",
@@ -827,7 +848,7 @@
     "basis_note": "",
     "buy_verdict": "",
     "exchange_rate_date": null,
-    "info_notes": "• 포장에 '해마다 숯불에 한 번씩 정성껏 굽는다(每年精工炭焙一次)'고 적혀 있다.\n• 만든 곳: 복건 안계 원향차창(源香茶廠).",
+    "info_notes": "• 원향차창은 복건 안계현 나암향(羅岩鄉)에 있는 차창이다(포장 기준).\n• 포장에 '해마다 숯불에 한 번씩 정성껏 굽는다(每年精工炭焙一次)'고 적혀 있다.\n• 포장 등급은 특급(特級)이다.",
     "sessions": [
       {
         "date": "2026-11-30",
@@ -846,12 +867,13 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   },
   {
     "id": 22,
     "name": "아망시 2017 철관음",
     "name_ko": "아망시 2017 철관음",
+    "producer": "",
     "tea_type": "oolong",
     "country": "",
     "region": "",
@@ -891,6 +913,6 @@
       }
     ],
     "created_at": "2026-11-30T12:00:00+09:00",
-    "updated_at": "2026-12-11T12:00:00+09:00"
+    "updated_at": "2026-12-11T15:00:00+09:00"
   }
 ]

@@ -53,12 +53,13 @@ Only a photo is needed. The template (also in README.md):
 - A tea already recorded drunk again ("○○ 오늘 또 마심, 5g 95도, 별 4") → append one session to that tea's `sessions` and bump `updated_at`. Don't create a second tea.
 - "다 마셨어" → `status: "finished"`, `remaining: ""`.
 - The owner said every tea photographed on 2026-11-30 was tasted only (`tasted`).
+- 부생반일 (a pu-erh maker): the owner asked to take maker facts and prices from their tea-note (witchveronica88/tea-note, 부생반일 시음노트). Take only facts about the maker and its prices, in your own words; never copy class-note text or the owner's class tasting comments.
 - When the owner sends photos without dates, the photo's EXIF date may be used as the session date only when it is clear the photo was taken while drinking (cups on the table); say so to the owner.
 - Missing optional fields stay empty. Don't ask again for them.
 
 ### What you fill in
 
-Read the wrapper first (name, year, maker, weight, mountain/region), then research the rest: 특징, 시음 노트, 가격, 조사 메모. Write plain "~다." sentences. When the tasting text comes from another year or a general source, say so once in `basis_note`. Convert foreign prices to KRW and record the date in `exchange_rate_date`.
+Read the wrapper first (name, year, maker, weight, mountain/region), including seals and handwritten labels, then research the rest: 특징, 시음 노트, 가격, 조사 메모. Write plain "~다." sentences. When the tasting text comes from another year or a general source, say so once in `basis_note`. Convert foreign prices to KRW and record the date in `exchange_rate_date`.
 
 ### Tea fields (in this order; `tools/check.py` enforces it)
 
@@ -69,6 +70,7 @@ Empty text is `""`, an unknown number is `null`.
 | 포장 정보 | `id` | integer, next free id (`python3 tools/check.py` prints it) |
 | | `name` | as printed on the wrapper (Chinese, English …) |
 | | `name_ko` | Korean name, bold row title: `노반장 고수 생차`. `name` shows under it in gray |
+| | `producer` | 생산자: the 차창 (factory), 농장 (farm), 다원 (tea garden), maker or brand, written like the wine log: Korean name, then the original in brackets when it has one: `진미다원(臻味茶苑)`, `오운산(OWOONSAN)`. From the package or the owner's label; `""` when unknown. Facts about the maker go in `info_notes` |
 | | `tea_type` | `green` 녹차, `white` 백차, `yellow` 황차, `oolong` 우롱, `black` 홍차, `sheng` 생차, `shou` 숙차, `dark` 흑차, `blend` 블렌드 |
 | | `country`, `region` | Korean. `region` is the area or mountain, using 사전 names so they link: `운남 맹해 노반장` |
 | | `cultivar` | cultivar or grade: `고수`, `단주`, `대홍포`, `우전` |
@@ -182,7 +184,7 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 In order, skipping parts with no data:
 1. Photo (tap → full-screen lightbox with pinch zoom).
 2. 내 평가: the latest session's ★ rating and 한줄평 on one line.
-3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 소장 (보유 중, then 남은 양; or 다 마심) · 마신 날 (all dates, newest first) or 들인 날 when never drunk.
+3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 생산자 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 소장 (보유 중, then 남은 양; or 다 마심) · 마신 날 (all dates, newest first) or 들인 날 when never drunk.
 4. 특징.
 5. Inner ＋ rows: one "내 기록" row per session that has more than a date (gray date beside the title; inside: ★ and 한줄평 when there are several sessions, facts 장소 · 양 · 물 온도 · 다기 · 우림, text items 향 · 맛 · 수색 · 엽저 · 메모), newest first → 가격 근거 → 시음 노트 → 조사 메모.
 - 가격 근거: the `buy_verdict` lines after 적정가격 in label-column format, then a gray "YYYY.MM.DD 환율 기준" line.

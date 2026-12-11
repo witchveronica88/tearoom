@@ -906,6 +906,7 @@ function teaBodyHTML(tea) {
   const bought = [hasValue(tea.price_krw) ? formatWon(tea.price_krw) + (unit ? "(100g당 " + formatWon(unit) + ")" : "") : "", tea.purchase_place || ""].filter(Boolean).join(" · ");
   if (bought) facts.push(factHTML("구매", esc(bought)));
   if (fairPrice) facts.push(factHTML("적정가격", linkAllNotes(fairPrice, linkContext())));
+  if (tea.producer) facts.push(factHTML("생산자", esc(tea.producer)));
   if (typeLabel(tea)) facts.push(factHTML("다류", linkNotesInText(typeLabel(tea), "types")));
   const place = [tea.country, tea.region].filter(Boolean).join(" · ");
   if (place) facts.push(factHTML("산지", linkNotesInText(place, "regions")));
@@ -1097,7 +1098,7 @@ function notesBodyHTML() {
 function isSearching() { return Boolean(searchText.trim()); }
 function teaMatches(tea, needle) {
   const own = teaSessions(tea).map(function (s) { return [s.date, s.place, s.teaware, s.steeping, s.aroma, s.taste, s.liquor, s.leaves, s.my_comment, s.personal_notes].join(" "); });
-  return [tea.name, tea.name_ko, typeLabel(tea), tea.country, tea.region, tea.cultivar, tea.year, tea.form, tea.purchase_place, tea.features, tea.aroma, tea.taste, tea.finish, tea.info_notes, tea.buy_verdict].concat(own)
+  return [tea.name, tea.name_ko, tea.producer, typeLabel(tea), tea.country, tea.region, tea.cultivar, tea.year, tea.form, tea.purchase_place, tea.features, tea.aroma, tea.taste, tea.finish, tea.info_notes, tea.buy_verdict].concat(own)
     .join(" ").toLocaleLowerCase("ko-KR").includes(needle);
 }
 function noteMatches(note, needle) {
