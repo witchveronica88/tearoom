@@ -156,9 +156,9 @@ Text uses exactly four sizes, as tokens on `:root`; every `font-size` uses one o
 - No explanation text on screen (no how-to sentences, captions or "검색 결과" lines). Titles, labels and buttons are complete words or noun phrases. Dates, sources and caveats go in a gray line only where needed.
 - No repeated information: a count on a pill is not repeated, no card title repeats the picked pill.
 
-### Colors
+### Colors (빈티지 찻가게)
 
-Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apart by the thin `--border`, not by shadow. Text warm near-black, secondary warm gray (`--dim`). The one accent is tea-leaf green (`--accent` #356640; #9cc9a0 in dark mode) for links, the selected tab and pills, and the opened bar. Every color is a `:root` token with a dark-mode value. Keep text/accent contrast at 4.5:1 or more on `--bg`, `--surface`, `--disclosure-bg` in both modes. The owner may later prefer another accent (홍차 brown etc.); change only the tokens.
+The owner asked for a vintage, real-tea-shop look (fonts unchanged). Kraft-paper background `--bg` #ece1cc with a faint paper grain (`--grain`, an inline SVG noise used on `html`, `body` and the sticky pill row with `background-attachment: fixed`); cards are lighter paper `--surface` #f6eedd framed by a `3px double` `--border` like an old tea-box label, with small corners (`--card-radius` 8px, `--radius` 6px, pills 4px like paper tags). The bottom tab bar has the same double line on top. Text is ink brown-black (`--text`), secondary a warm brown-gray (`--dim`). The one accent is a seal-stamp red (`--accent` #8e2a1c; #e3967c in dark mode, where the background is dark roasted brown #1b1611) for links, the selected tab and pills, the filled ★ and the opened bar. Every color is a `:root` token with a dark-mode value; the icon and `theme-color` follow the same colors. Keep text/accent contrast at 4.5:1 or more on `--bg`, `--surface`, `--disclosure-bg` in both modes. Don't change `font-family`.
 
 ### Screen
 
@@ -169,7 +169,7 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 ### Fold cards (카드 규칙)
 
 - A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
-- Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Radius 16px, padding 20px, 16px between cards.
+- Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Double border, radius 8px, padding 20px, 16px between cards.
 - Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 14px behind a 2px gray guide line.
 - Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding. `name` (the package name) shows only in an opened row. In 최근 순, when several teas share a day, only the first row of that day shows the date. The 소장 mark is that ★ icon (the row and the icon sit in `.tea-head`, which is what sticks when opened); only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
 

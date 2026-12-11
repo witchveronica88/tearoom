@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f4efea" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ece1cc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1611" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="차 노트" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -25,21 +25,22 @@
   --lh-l: 1.45;
   --lh-m: 1.65;
   --lh-s: 1.5;
-  /* 색: 따뜻한 크림 바탕, 카드는 바탕과 거의 같은 색, 포인트는 찻잎 초록 */
-  --bg: #f4efea;
-  --surface: #fbf8f5;
-  --text: #2d2a24;
-  --dim: #6a655b;
-  --border: #e2dad2;
-  --deco: #cdc2b6; /* 맨 위 제목 양옆 두 줄 */
-  --shadow: rgba(45, 50, 35, .2);
-  --accent: #356640;
-  --accent-soft: #e3eadb;
-  --photo-bg: #ebe5dc;
-  --disclosure-bg: #e9ede2; /* 펼친 제목 줄 배경 */
-  --radius: 10px;
+  /* 색: 빈티지 찻가게. 크라프트지 바탕(옅은 종이 결), 카드는 밝은 종이에 두 줄 테두리, 글자는 먹색, 포인트는 낙관 같은 붉은 갈색 */
+  --bg: #ece1cc;
+  --surface: #f6eedd;
+  --text: #2a2017;
+  --dim: #68573f;
+  --border: #d3c1a0;
+  --deco: #b29a74; /* 맨 위 제목 양옆 두 줄 */
+  --shadow: rgba(60, 40, 20, .25);
+  --accent: #8e2a1c;
+  --accent-soft: #f0dccb;
+  --photo-bg: #e3d5ba;
+  --disclosure-bg: #efe0c8; /* 펼친 제목 줄 배경 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .27 0 0 0 0 .13 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --radius: 6px;
   --content-max: 720px;
-  --card-radius: 16px;
+  --card-radius: 8px;
   --card-pad: 20px;
   font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   font-size: var(--fs-m);
@@ -47,29 +48,31 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #151613;
-    --surface: #1d1f1b;
-    --text: #eeece6;
-    --dim: #aeaba1;
-    --border: #34362f;
-    --deco: #46483f;
+    --bg: #1b1611;
+    --surface: #241d16;
+    --text: #eee3cf;
+    --dim: #b3a48d;
+    --border: #45382a;
+    --deco: #66543f;
     --shadow: rgba(0, 0, 0, .5);
-    --accent: #9cc9a0;
-    --accent-soft: #253125;
-    --photo-bg: #262822;
-    --disclosure-bg: #232b22;
+    --accent: #e3967c;
+    --accent-soft: #3a2820;
+    --photo-bg: #2c2319;
+    --disclosure-bg: #2e241b;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .88 0 0 0 0 .75 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { min-height: 100%; background: var(--bg); overscroll-behavior-y: none; }
+html { min-height: 100%; background: var(--bg) var(--grain); overscroll-behavior-y: none; }
 body {
   min-height: calc(100dvh + 1px);
   margin: 0;
   min-width: 320px;
   overflow-x: clip;
-  background: var(--bg);
+  background: var(--bg) var(--grain);
+  background-attachment: fixed;
   color: var(--text);
   font-size: var(--fs-m);
   line-height: var(--lh-m);
@@ -98,7 +101,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 /* 화면 맨 위 제목: 가운데, 보통 굵기, 양옆에 두 줄 장식. 위에 고정하지 않는다 */
 .brand-row { display: flex; justify-content: center; margin: 0 0 12px; padding: 16px 0 0; }
 .brand-row h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 500; letter-spacing: .04em; }
-.brand-row h1::before, .brand-row h1::after { content: ""; width: 40px; height: 0; border-top: 3px double var(--deco); }
+.brand-row h1::before, .brand-row h1::after { content: ""; width: 52px; height: 0; border-top: 3px double var(--deco); }
 
 /* 검색 */
 .search-box { height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 12px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
@@ -118,7 +121,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 8px;
   margin: 0 -18px 8px;
   padding: 8px 18px;
-  background: var(--bg);
+  background: var(--bg) var(--grain);
+  background-attachment: fixed;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -130,7 +134,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 4px; /* 찻가게 이름표 같은 각진 알약 */
   background: var(--surface);
   color: var(--dim);
   font-size: var(--fs-s);
@@ -145,7 +149,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .pill-row button.is-empty:not(.active) { background: transparent; } /* 아직 차가 없는 다류 */
 
 /* 카드: 머리 없이 가는 줄로 나눈 줄들 */
-.fold-card { overflow: clip; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--surface); }
+.fold-card { overflow: clip; border: 3px double var(--border); border-radius: var(--card-radius); background: var(--surface); } /* 옛 차 상자 라벨 같은 두 줄 테두리 */
 #tab-body > .fold-card + .fold-card { margin-top: 16px; }
 .card-head { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--card-pad) 0; }
 .group-label { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
@@ -347,7 +351,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 7px 12px calc(env(safe-area-inset-bottom) + 7px);
-  border-top: 1px solid var(--border);
+  border-top: 3px double var(--border);
   background: var(--surface);
   transform: translateX(-50%) translateZ(0);
   backface-visibility: hidden;
