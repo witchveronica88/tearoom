@@ -51,6 +51,8 @@ Only a photo is needed. The template (also in README.md):
 - No 마신 날 → the tea goes into 찻장 only, with `sessions: []`.
 - A tea already in 찻장 drunk again ("○○ 오늘 또 마심, 5g 95도, 별 4") → append one session to that tea's `sessions` and bump `updated_at`. Don't create a second tea.
 - "다 마셨어" → `status: "finished"`, `remaining: ""`.
+- Teas only tasted somewhere (a class, a tea house) → `status: "tasted"` with one session. The owner said every tea photographed on 2026-11-30 was tasted only.
+- When the owner sends photos without dates, the photo's EXIF date may be used as the session date only when it is clear the photo was taken while drinking (cups on the table); say so to the owner.
 - Missing optional fields stay empty. Don't ask again for them.
 
 ### What you fill in
@@ -73,7 +75,7 @@ Empty text is `""`, an unknown number is `null`.
 | | `form` | `산차`, `병차`, `전차`, `타차`, `티백` … |
 | | `weight_g` | package weight in grams (number) |
 | | `photo_url`, `photo_thumbnail_url` | `photos/NNN.webp`, `photos/NNN-thumb.webp` |
-| 내 기록 (owner) | `status` | `owned` (보유 중) or `finished` (다 마심) |
+| 내 기록 (owner) | `status` | `owned` (보유 중), `finished` (다 마심) or `tasted` (맛만 봄: drunk at a class or tasting, not owned) |
 | | `remaining` | what's left, the owner's words: `반 편`, `약 50g`, or `""` |
 | | `price_krw`, `purchase_place` | what the owner paid and where. A gift is `purchase_place: "선물"`, `price_krw: null`. The app works out the price per 100g from `price_krw` and `weight_g` |
 | 조사 (research) | `features` | 특징: one or two sentences on what makes this tea itself |
@@ -173,7 +175,7 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 
 ### 찻장
 
-- One card of teas the owner has (`status: owned`), with the sort menu (최근 들인 순 · 최근 마신 순 · 이름 순); below it a card labeled "다 마신 차" for finished teas. Pills: 다류 with counts.
+- One card of teas the owner has (`status: owned`), with the sort menu (최근 들인 순 · 최근 마신 순 · 이름 순); below it a card labeled "다 마신 차" for finished teas, then a card labeled "맛본 차" for tasted teas. Pills: 다류 with counts.
 - Opened, in order: photo (tap → full-screen lightbox with pinch zoom) → facts 구매 (price with 100g당 · place) · 적정가격 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 남은 양 (or 상태 다 마심) → 특징 → the dates this tea was drunk (date + 한줄평, or brewing summary; tap opens that record in 기록) → inner ＋ rows 가격 근거 · 시음 노트 · 조사 메모.
 - 가격 근거: the `buy_verdict` lines after 적정가격 in label-column format, then a gray "YYYY.MM.DD 환율 기준" line.
 
@@ -181,6 +183,6 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 
 - Pills: 다류 · 산지 · 개념, with counts. 산지 and 개념 are split by gray group labels.
 - A collapsed note shows its name (bold) and a gray line: subtitle · "찻장 n개" when teas match.
-- Opened: summary as the first label item (특징 for 다류 · 산지, 뜻 for 개념), then the details, then (다류 · 산지) the matching teas in 찻장, full card width: "보유 중" (bold) or "다 마심" (gray) and the tea name in accent; tapping opens it in 찻장. 보유 중 first.
+- Opened: summary as the first label item (특징 for 다류 · 산지, 뜻 for 개념), then the details, then (다류 · 산지) the matching teas in 찻장, full card width: "보유 중" (bold), "다 마심" or "맛봄" (gray) and the tea name in accent; tapping opens it in 찻장. 보유 중 first, 맛봄 last.
 - Detail labels: 다류 만들기 · 맛 · 우리기 · 대표; 산지 환경 · 차 · 정보; 개념 설명 · 정보. Don't reuse 특징 or 뜻. One or two plain "~다." sentences each. Write only what you are sure of.
 - Every region in `teas.json` should link: add a note, or an alias for a different spelling. Don't add an alias that names a wider area than the note.

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TYPES = {"green", "white", "yellow", "oolong", "black", "sheng", "shou", "dark", "blend"}
 TYPE_LABELS = {"green": "녹차", "white": "백차", "yellow": "황차", "oolong": "우롱", "black": "홍차",
                "sheng": "생차", "shou": "숙차", "dark": "흑차"}
-STATUSES = {"owned", "finished"}
+STATUSES = {"owned", "finished", "tasted"}
 # every tea has exactly these fields, in this order (see CLAUDE.md "입력 규칙")
 FIELDS = [
     "id", "name", "name_ko", "tea_type", "country", "region", "cultivar", "year", "form", "weight_g",
@@ -126,7 +126,7 @@ def main():
         if tea.get("tea_type") not in TYPES:
             problems.append("%s: tea_type must be one of %s" % (label, sorted(TYPES)))
         if tea.get("status") not in STATUSES:
-            problems.append("%s: status must be owned or finished" % label)
+            problems.append("%s: status must be owned, finished or tasted" % label)
         for key in ("weight_g", "price_krw"):
             value = tea.get(key)
             if value is not None and not isinstance(value, (int, float)):

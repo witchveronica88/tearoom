@@ -640,6 +640,8 @@ function teaOriginalName(tea) { return tea.name_ko && tea.name && tea.name !== t
 function typeLabel(tea) { return typeLabels[tea.tea_type] || ""; }
 function teaPlace(tea) { return tea.region || tea.country || ""; }
 function isFinished(tea) { return tea.status === "finished"; }
+function isTasted(tea) { return tea.status === "tasted"; } /* 가지지 않고 맛만 본 차 */
+const statusLabels = { owned: "보유 중", finished: "다 마심", tasted: "맛봄" };
 function teaSessions(tea) { return Array.isArray(tea.sessions) ? tea.sessions : []; }
 function lastDrunk(tea) {
   return teaSessions(tea).reduce(function (max, s) { return String(s.date || "") > max ? String(s.date || "") : max; }, "");
@@ -980,6 +982,7 @@ function teaBodyHTML(tea) {
   if (tea.form) facts.push(factHTML("형태", linkAllNotes(tea.form, linkContext())));
   if (tea.weight_g) facts.push(factHTML("무게", esc(tea.weight_g) + "g"));
   if (isFinished(tea)) facts.push(factHTML("상태", "다 마심"));
+  else if (isTasted(tea)) facts.push(factHTML("상태", "맛만 봄"));
   else if (tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
   html += factsHTML(facts);
   if (tea.features) html += textItemsHTML([["특징", linkAllNotes(tea.features, linkContext())]]);
@@ -1043,8 +1046,9 @@ function cabinetBodyHTML() {
   if (!pills) typeFilterBy.cabinet = "all";
   const filter = typeFilterBy.cabinet;
   const list = sortTeas(teas.filter(function (t) { return filter === "all" || t.tea_type === filter; }));
-  const owned = list.filter(function (t) { return !isFinished(t); });
+  const owned = list.filter(function (t) { return t.status === "owned" || !statusLabels[t.status]; });
   const finished = list.filter(isFinished);
+  const tasted = list.filter(isTasted);
   let html = pills;
   html += '<div class="fold-card"><div class="card-head"><span class="group-label"></span>' + cabinetSortHTML() + "</div>"
     + (owned.length ? '<div class="tea-list">' + owned.map(function (t) { return teaRowHTML(t); }).join("") + "</div>"
@@ -1053,6 +1057,10 @@ function cabinetBodyHTML() {
   if (finished.length) {
     html += '<div class="fold-card"><div class="card-head"><span class="group-label">다 마신 차</span></div>'
       + '<div class="tea-list">' + finished.map(function (t) { return teaRowHTML(t); }).join("") + "</div></div>";
+  }
+  if (tasted.length) {
+    html += '<div class="fold-card"><div class="card-head"><span class="group-label">맛본 차</span></div>'
+      + '<div class="tea-list">' + tasted.map(function (t) { return teaRowHTML(t); }).join("") + "</div></div>";
   }
   return html;
 }
@@ -1082,9 +1090,11 @@ function noteItemHTML(note) {
     /* 찻장의 이 다류 · 산지 차: 가진 차가 먼저 */
     if (linked.length) {
       html += '<div class="drunk-list">' + linked.slice().sort(function (a, b) {
-        return (isFinished(a) ? 1 : 0) - (isFinished(b) ? 1 : 0) || teaTitle(a).localeCompare(teaTitle(b), "ko-KR");
+        const rank = function (t) { return isTasted(t) ? 2 : isFinished(t) ? 1 : 0; };
+        return rank(a) - rank(b) || teaTitle(a).localeCompare(teaTitle(b), "ko-KR");
       }).map(function (t) {
-        return '<button class="date-row" data-action="open-tea" data-id="' + esc(t.id) + '"><span class="date-cell' + (isFinished(t) ? "" : " is-strong") + '">' + (isFinished(t) ? "다 마심" : "보유 중") + '</span><span class="link-cell">' + esc(teaTitle(t)) + "</span></button>";
+        const owned = !isFinished(t) && !isTasted(t);
+        return '<button class="date-row" data-action="open-tea" data-id="' + esc(t.id) + '"><span class="date-cell' + (owned ? " is-strong" : "") + '">' + (statusLabels[t.status] || "보유 중") + '</span><span class="link-cell">' + esc(teaTitle(t)) + "</span></button>";
       }).join("") + "</div>";
     }
     html += "</div>";
@@ -1135,7 +1145,7 @@ function searchResultsHTML() {
   const hits = sortTeas(teas.filter(function (t) { return teaMatches(t, needle); }));
   if (hits.length) {
     html += '<div class="fold-card"><div class="note-group-label search-label">찻장 · ' + hits.length + "개</div>"
-      + '<div class="tea-list">' + hits.map(function (t) { return teaRowHTML(t, isFinished(t) ? "다 마심" : ""); }).join("") + "</div></div>";
+      + '<div class="tea-list">' + hits.map(function (t) { return teaRowHTML(t, isFinished(t) || isTasted(t) ? statusLabels[t.status] : ""); }).join("") + "</div></div>";
   }
   noteKinds.forEach(function (kind) {
     const found = (noteCollections[kind.key] || []).filter(function (n) { return noteNeedle && noteMatches(n, noteNeedle); });
