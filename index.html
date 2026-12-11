@@ -199,18 +199,22 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .tea-row-copy { min-width: 0; display: grid; gap: 0; }
 .tea-row-name { font-size: var(--fs-m); line-height: var(--lh-s); font-weight: 700; overflow-wrap: anywhere; }
 .own-mark { margin-left: 6px; color: var(--accent); font-weight: 400; } /* 소장 표시 */
-.star-toggle { padding: 0; border: 0; background: none; color: var(--dim); font: inherit; cursor: pointer; } /* 펼친 차의 소장 ★ 버튼 */
-.star-toggle.on { color: var(--accent); font-weight: 700; }
+/* 소장 ★: 줄 오른쪽 아래(＋ 아래)의 작은 아이콘. 빈 별은 회색, 소장은 채운 초록 별 */
+.tea-head { position: relative; }
+.star-btn { position: absolute; right: calc(var(--card-pad) - 8px); bottom: 3px; width: 36px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; }
+.star-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.star-btn.on { color: var(--accent); }
+.star-btn.on svg { fill: currentColor; }
 .tea-row-orig, .tea-row-meta { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
 /* 포장 이름(.tea-row-orig)은 펼친 줄에서만 */
-.tea-row-side { display: flex; align-items: center; gap: 10px; }
+.tea-row-side { align-self: start; display: flex; align-items: center; gap: 10px; }
 .tea-row-date { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fold-sign { flex: 0 0 auto; display: grid; place-items: center; width: 20px; height: 20px; color: var(--dim); }
 .fold-sign svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
 /* 펼친 줄: 카드 폭 배경 + 왼쪽 색 막대, 제목이 알약 줄 아래에 붙는다 */
 .tea-item.open, .note-item.open { box-shadow: inset 3px 0 0 var(--accent); }
-.tea-item.open > .tea-row, .note-item.open > .fold-row {
+.tea-item.open > .tea-head, .note-item.open > .fold-row {
   position: sticky;
   top: var(--stick);
   z-index: 3;
@@ -455,6 +459,7 @@ const ICON_CABINET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h
 const ICON_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z" /></svg>';
 const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
 const ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>';
+const ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85L12 3.6Z" /></svg>';
 const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>';
 const ICON_REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg>';
@@ -858,15 +863,20 @@ function teaMeta(tea) {
 function rowHTML(opts) {
   const tea = opts.tea;
   const original = teaOriginalName(tea);
+  const owned = isOwned(tea);
+  /* 소장 ★: 저장소가 연결되면 줄 오른쪽 아래의 작은 아이콘 버튼(펼치지 않고 누른다), 아니면 이름 옆 표시만 */
+  const star = starsReady
+    ? '<button type="button" class="star-btn' + (owned ? " on" : "") + '" data-action="toggle-star" data-id="' + esc(tea.id) + '" aria-pressed="' + owned + '" aria-label="소장">' + ICON_STAR + "</button>"
+    : "";
   return '<article class="tea-item' + (opts.open ? " open" : "") + '" id="' + opts.domId + '">'
-    + '<button class="tea-row" data-action="' + opts.action + '" data-id="' + esc(opts.id) + '" aria-expanded="' + opts.open + '">'
+    + '<div class="tea-head"><button class="tea-row" data-action="' + opts.action + '" data-id="' + esc(opts.id) + '" aria-expanded="' + opts.open + '">'
     + thumbHTML(tea)
-    + '<span class="tea-row-copy"><strong class="tea-row-name">' + esc(teaTitle(tea)) + (opts.mark ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</strong>"
+    + '<span class="tea-row-copy"><strong class="tea-row-name">' + esc(teaTitle(tea)) + (!starsReady && opts.mark && owned ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</strong>"
     + '<span class="tea-row-meta">' + esc(teaMeta(tea)) + "</span>"
     + (original && opts.open ? '<span class="tea-row-orig">' + esc(original) + "</span>" : "") + "</span>"
     + '<span class="tea-row-side">' + (opts.side ? '<span class="tea-row-date">' + esc(opts.side) + "</span>" : "")
     + '<span class="fold-sign">' + (opts.open ? ICON_MINUS : ICON_PLUS) + "</span></span>"
-    + "</button>"
+    + "</button>" + star + "</div>"
     + (opts.open ? opts.body() : "")
     + "</article>";
 }
@@ -970,13 +980,9 @@ function teaBodyHTML(tea) {
   if (tea.year) facts.push(factHTML("연도", esc(tea.year)));
   if (tea.form) facts.push(factHTML("형태", linkAllNotes(tea.form, linkContext())));
   if (tea.weight_g) facts.push(factHTML("무게", esc(tea.weight_g) + "g"));
-  /* 소장: 저장소가 연결되면 누를 수 있는 ★ 버튼, 아니면 글자만 */
+  /* 소장 여부는 줄의 ★ 아이콘이 보여 준다. 다 마신 차만 글로 적는다 */
   const owned = isOwned(tea);
-  if (starsReady) {
-    facts.push(factHTML("소장", '<button type="button" class="star-toggle' + (owned ? " on" : "") + '" data-action="toggle-star" data-id="' + esc(tea.id) + '" aria-pressed="' + owned + '">'
-      + (owned ? "★ 소장 중" : isFinished(tea) ? "☆ 다 마심" : "☆ 소장 표시") + "</button>"));
-  } else if (owned) facts.push(factHTML("소장", "보유 중"));
-  else if (isFinished(tea)) facts.push(factHTML("소장", "다 마심"));
+  if (!owned && isFinished(tea)) facts.push(factHTML("소장", "다 마심"));
   if (owned && tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
   if (sessions.length) facts.push(factHTML("마신 날", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))));
   else if (tea.created_at) facts.push(factHTML("들인 날", esc(formatDate(String(tea.created_at).slice(0, 10)))));
@@ -1247,7 +1253,7 @@ function afterRender(scope) {
   initPinchZooms(scope);
   /* 펼친 줄의 높이: 안쪽 제목 줄이 그 아래에 붙는다 */
   scope.querySelectorAll(".tea-item.open").forEach(function (item) {
-    item.style.setProperty("--row-h", item.querySelector(".tea-row").offsetHeight + "px");
+    item.style.setProperty("--row-h", item.querySelector(".tea-head").offsetHeight + "px");
   });
   scope.querySelectorAll("select[data-sort]").forEach(function (select) {
     select.addEventListener("change", function () { sortBy[select.getAttribute("data-sort")] = select.value; render({ keepScroll: true }); });
@@ -1318,7 +1324,7 @@ appEl.addEventListener("click", function (event) {
     if (opening) teaOpenSections.add(key); else teaOpenSections.delete(key);
     render({ keepScroll: true });
     const item = document.getElementById("tea-" + openIdBy[activeTab]);
-    if (opening && item) keepInView(document.getElementById("tea-" + openIdBy[activeTab] + "-" + key), item.querySelector(".tea-row"));
+    if (opening && item) keepInView(document.getElementById("tea-" + openIdBy[activeTab] + "-" + key), item.querySelector(".tea-head"));
   }
   else if (action === "toggle-note") {
     notesOpenId = notesOpenId === id ? null : id;

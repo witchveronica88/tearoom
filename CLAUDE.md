@@ -55,8 +55,8 @@ Only a photo is needed. The template (also in README.md):
 ```
 
 - Every tea the owner sends becomes a record in 기록, even with no date (then `sessions: []`, and the row shows the day it was added).
-- 소장: the owner taps the ★ button in an opened tea (see below), or says so in chat ("○○ 소장", "가지고 있어"). A marked tea gets a ★ in 기록 and shows in 찻장. Unmarked teas are `status: "tasted"` (기록 only).
-- In-app ★ (the owner chose taps that sync across devices): an opened tea's 소장 fact is a ★ button that saves to the Cloudflare Worker `tearoom-stars` (https://tearoom-stars.witchveronica88.workers.dev/stars, `STAR_API` in `index.html`; Worker source in `tools/stars-worker.js`). It keeps one KV value `stars` = `{ "teaId": true|false }` in the KV namespace `tearoom-stars`. GET is public; POST `{id, on}` needs the password in the `x-pass` header, asked once per device with `prompt` and kept in localStorage `tea-star-pass`. The password is the Worker secret `PASS`: never write it in the repo or in a commit. A tap overrides `status`.
+- 소장: the owner taps the small ★ icon on a tea row (see below), or says so in chat ("○○ 소장", "가지고 있어"). A marked tea gets a ★ in 기록 and shows in 찻장. Unmarked teas are `status: "tasted"` (기록 only).
+- In-app ★ (the owner chose taps that sync across devices): every tea row (기록, 찻장, search) has a small ★ icon button at its bottom right, under ＋ (outline gray when not 소장, filled accent when 소장; tapping it does not open the row). It saves to the Cloudflare Worker `tearoom-stars` (https://tearoom-stars.witchveronica88.workers.dev/stars, `STAR_API` in `index.html`; Worker source in `tools/stars-worker.js`). It keeps one KV value `stars` = `{ "teaId": true|false }` in the KV namespace `tearoom-stars`. GET is public; POST `{id, on}` needs the password in the `x-pass` header, asked once per device with `prompt` and kept in localStorage `tea-star-pass`. The password is the Worker secret `PASS`: never write it in the repo or in a commit. A tap overrides `status`.
   - The account guards every workers.dev Worker with Cloudflare Access ("All Workers", owner's email only); each public Worker has its own Access app with a "Make this Worker public" bypass policy for everyone. `tearoom-stars` has one, so the app can reach it.
   - When the owner marks 소장 in chat, write the KV value through the Cloudflare API (read `stars`, set the id to true or false, write it back) rather than changing `status`, so taps and chat never disagree. To see what is 소장, read the KV value or GET the URL.
   - To change the Worker: edit `tools/stars-worker.js`, then upload it with the Workers scripts API, keeping the `STARS` KV binding and the `PASS` secret.
@@ -171,7 +171,7 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 - A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
 - Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Radius 16px, padding 20px, 16px between cards.
 - Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 14px behind a 2px gray guide line.
-- Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding. `name` (the package name) shows only in an opened row. In 최근 순, when several teas share a day, only the first row of that day shows the date. In 기록 and search results a 소장 tea has an accent ★ after its name; 찻장 rows have none (they are all 소장).
+- Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding. `name` (the package name) shows only in an opened row. In 최근 순, when several teas share a day, only the first row of that day shows the date. The 소장 mark is that ★ icon (the row and the icon sit in `.tea-head`, which is what sticks when opened); only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
 
 ### Opened content (펼친 내용의 공통 서식)
 
@@ -194,7 +194,7 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 In order, skipping parts with no data:
 1. Photo (tap → full-screen lightbox with pinch zoom).
 2. 내 평가: the latest session's ★ rating and 한줄평 on one line.
-3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 생산자 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 소장 (보유 중, then 남은 양; or 다 마심) · 마신 날 (all dates, newest first) or 들인 날 when never drunk.
+3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 생산자 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 남은 양 (소장) or 소장 다 마심 (no 보유 중 text: the row's ★ shows it) · 마신 날 (all dates, newest first) or 들인 날 when never drunk.
 4. 특징.
 5. Inner ＋ rows: one "내 기록" row per session that has more than a date (gray date beside the title; inside: ★ and 한줄평 when there are several sessions, facts 장소 · 양 · 물 온도 · 다기 · 우림, text items 향 · 맛 · 수색 · 엽저 · 메모), newest first → 가격 근거 → 시음 노트 → 조사 메모.
 - 가격 근거: the `buy_verdict` lines after 적정가격 in label-column format, then a gray "YYYY.MM.DD 환율 기준" line.
