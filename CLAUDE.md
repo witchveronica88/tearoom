@@ -1,5 +1,11 @@
 # Tearoom (차 노트)
 
+## 이 채팅창
+
+- 채팅 이름: 🫖 tearoom
+- 맡는 것: 북마크(https://bookmark.witchveronica88.workers.dev)의 '기록 › 나의 찻장' 링크, https://witchveronica88.github.io/tearoom/, 저장소 witchveronica88/tearoom
+- 이 저장소 일은 이 채팅에서 한다.
+
 A personal tea log served by GitHub Pages at https://witchveronica88.github.io/tearoom/.
 Every tea the owner sends (photos, messages) goes into 기록, with full details; the teas the owner keeps are marked 소장 (★) and also show in 찻장. It is public, and separate from the owner's private shared notes (witchveronica88/tea-note): never copy class-note content from there.
 The UI is in Korean. Write user-facing text in Korean, in plain, natural sentences.
