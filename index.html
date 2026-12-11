@@ -199,6 +199,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .tea-row-copy { min-width: 0; display: grid; gap: 0; }
 .tea-row-name { font-size: var(--fs-m); line-height: var(--lh-s); font-weight: 700; overflow-wrap: anywhere; }
 .own-mark { margin-left: 6px; color: var(--accent); font-weight: 400; } /* 소장 표시 */
+.star-toggle { padding: 0; border: 0; background: none; color: var(--dim); font: inherit; cursor: pointer; } /* 펼친 차의 소장 ★ 버튼 */
+.star-toggle.on { color: var(--accent); font-weight: 700; }
 .tea-row-orig, .tea-row-meta { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
 /* 포장 이름(.tea-row-orig)은 펼친 줄에서만 */
 .tea-row-side { display: flex; align-items: center; gap: 10px; }
@@ -575,6 +577,53 @@ let notesFailed = false;
 let notesSource = "";
 let teasSource = "";
 let teas = [];
+/* 소장(★) 저장소: GET은 누구나, POST는 비밀번호. 연결되기 전에는 ★ 버튼을 숨긴다 */
+const STAR_API = ""; /* 저장소(Cloudflare Worker tearoom-stars)가 생기면 "https://tearoom-stars.witchveronica88.workers.dev/stars" */
+const STAR_PASS_KEY = "tea-star-pass";
+let stars = null;
+let starsReady = false;
+function loadStars() {
+  if (!STAR_API) return Promise.resolve();
+  return fetch(STAR_API, { cache: "no-store" }).then(function (res) {
+    if (!res.ok) throw new Error("stars " + res.status);
+    return res.json();
+  }).then(function (map) {
+    const changed = JSON.stringify(map) !== JSON.stringify(stars) || !starsReady;
+    stars = map && typeof map === "object" ? map : {};
+    starsReady = true;
+    if (changed && loadState === "ready" && !lightboxOpen) render({ keepScroll: true });
+  }).catch(function () {});
+}
+function toggleStar(id) {
+  const tea = getTea(id);
+  if (!tea || !starsReady) return;
+  let pass = "";
+  try { pass = localStorage.getItem(STAR_PASS_KEY) || ""; } catch (e) {}
+  if (!pass) {
+    pass = (window.prompt("비밀번호") || "").trim();
+    if (!pass) return;
+  }
+  const before = Object.assign({}, stars);
+  const on = !isOwned(tea);
+  stars[String(id)] = on;
+  render({ keepScroll: true });
+  fetch(STAR_API, { method: "POST", headers: { "content-type": "application/json", "x-pass": pass }, body: JSON.stringify({ id: Number(id), on: on }) })
+    .then(function (res) {
+      if (res.status === 401) {
+        try { localStorage.removeItem(STAR_PASS_KEY); } catch (e) {}
+        throw new Error("pass");
+      }
+      if (!res.ok) throw new Error("save");
+      try { localStorage.setItem(STAR_PASS_KEY, pass); } catch (e) {}
+      return res.json();
+    })
+    .then(function (map) { stars = map; render({ keepScroll: true }); })
+    .catch(function (err) {
+      stars = before;
+      render({ keepScroll: true });
+      window.alert(err && err.message === "pass" ? "비밀번호가 맞지 않습니다" : "저장하지 못했습니다");
+    });
+}
 
 function fetchJSON(url) {
   return fetch(url, { cache: "no-cache" })
@@ -615,6 +664,7 @@ function loadData() {
     if (location.search) history.replaceState(history.state, "", location.pathname);
     render();
     checkForNewVersion();
+    loadStars();
   }).catch(function () {
     if (!alreadyReloaded()) { reloadFresh(); return; }
     loadState = "error";
@@ -835,7 +885,11 @@ function emptyCardHTML(text) {
 
 /* ================= 기록 · 찻장: 같은 차 줄, 같은 펼친 내용 =================
    기록은 받은 차 전부(최근 순, 연도마다 카드 한 장), 찻장은 소장(★) 표시한 차만 */
-function isOwned(tea) { return tea.status === "owned" || !(tea.status in statusLabels); }
+/* 소장(★): 앱에서 누른 표시(stars, Cloudflare 저장소)가 있으면 그것을, 없으면 teas.json의 status를 따른다 */
+function isOwned(tea) {
+  if (stars && Object.prototype.hasOwnProperty.call(stars, String(tea.id))) return stars[String(tea.id)] === true;
+  return tea.status === "owned" || !(tea.status in statusLabels);
+}
 function inCabinet(tea) { return isOwned(tea) || isFinished(tea); }
 /* 줄의 날짜: 마지막으로 마신 날, 마신 적이 없으면 들인 날 */
 function recordDate(tea) { return lastDrunk(tea) || String(tea.created_at || "").slice(0, 10); }
@@ -916,11 +970,14 @@ function teaBodyHTML(tea) {
   if (tea.year) facts.push(factHTML("연도", esc(tea.year)));
   if (tea.form) facts.push(factHTML("형태", linkAllNotes(tea.form, linkContext())));
   if (tea.weight_g) facts.push(factHTML("무게", esc(tea.weight_g) + "g"));
-  if (isFinished(tea)) facts.push(factHTML("소장", "다 마심"));
-  else if (isOwned(tea)) {
-    facts.push(factHTML("소장", "보유 중"));
-    if (tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
-  }
+  /* 소장: 저장소가 연결되면 누를 수 있는 ★ 버튼, 아니면 글자만 */
+  const owned = isOwned(tea);
+  if (starsReady) {
+    facts.push(factHTML("소장", '<button type="button" class="star-toggle' + (owned ? " on" : "") + '" data-action="toggle-star" data-id="' + esc(tea.id) + '" aria-pressed="' + owned + '">'
+      + (owned ? "★ 소장 중" : isFinished(tea) ? "☆ 다 마심" : "☆ 소장 표시") + "</button>"));
+  } else if (owned) facts.push(factHTML("소장", "보유 중"));
+  else if (isFinished(tea)) facts.push(factHTML("소장", "다 마심"));
+  if (owned && tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
   if (sessions.length) facts.push(factHTML("마신 날", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))));
   else if (tea.created_at) facts.push(factHTML("들인 날", esc(formatDate(String(tea.created_at).slice(0, 10)))));
   html += factsHTML(facts);
@@ -1035,7 +1092,7 @@ function cabinetBodyHTML() {
   const filter = typeFilterBy.cabinet;
   const list = sortTeas(mine.filter(function (t) { return filter === "all" || t.tea_type === filter; }));
   const owned = list.filter(isOwned);
-  const finished = list.filter(isFinished);
+  const finished = list.filter(function (t) { return isFinished(t) && !isOwned(t); });
   const options = [["added", "최근 들인 순"]];
   if (mine.some(function (t) { return lastDrunk(t); })) options.push(["drunk", "최근 마신 순"]);
   options.push(["name", "이름 순"]);
@@ -1274,6 +1331,7 @@ appEl.addEventListener("click", function (event) {
   else if (action === "clear-search") { searchText = ""; render({ keepScroll: true }); }
   else if (action === "open-tea") openTea(id);
   else if (action === "open-note") openNote(target.getAttribute("data-note-id"));
+  else if (action === "toggle-star") toggleStar(id);
 });
 
 /* ================= 새로고침 =================
@@ -1334,6 +1392,7 @@ document.addEventListener("visibilitychange", function () {
   if (loadState !== "ready" || !hiddenAt || Date.now() - hiddenAt < 60000) return;
   hiddenAt = 0;
   checkForNewVersion();
+  loadStars();
   Promise.all([fetchJSON("data/teas.json"), fetchJSON("data/notes.json")]).then(function (results) {
     const teasText = JSON.stringify(results[0]);
     const notesText = JSON.stringify(results[1]);

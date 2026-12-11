@@ -50,6 +50,7 @@ Only a photo is needed. The template (also in README.md):
 
 - Every tea the owner sends becomes a record in 기록, even with no date (then `sessions: []`, and the row shows the day it was added).
 - 소장: when the owner says they keep the tea ("○○ 소장", "가지고 있어"), set `status: "owned"`; it gets a ★ in 기록 and shows in 찻장. Otherwise `status: "tasted"` (기록 only). The app can't save taps, so the owner marks 소장 in chat.
+- In-app ★ (the owner chose taps that sync across devices): an opened tea's 소장 fact is a ★ button that saves to a small Cloudflare Worker (`tearoom-stars` on the owner's workers.dev, KV key `stars` = `{ "teaId": true|false }`). GET is public; POST needs the password in the `x-pass` header, asked once per device with `prompt` and kept in localStorage `tea-star-pass` (never put the password in the repo). A tap overrides `status`. `STAR_API` in `index.html` stays `""` (button hidden, no requests) until the Worker exists; the Cloudflare key in this environment was read-only on 2026-12-11, so the Worker could not be created yet.
 - A tea already recorded drunk again ("○○ 오늘 또 마심, 5g 95도, 별 4") → append one session to that tea's `sessions` and bump `updated_at`. Don't create a second tea.
 - "다 마셨어" → `status: "finished"`, `remaining: ""`.
 - Nothing is 소장 until the owner marks it. The owner said every tea photographed on 2026-11-30 was tasted only, and on 2026-12-11 asked to take the six 노반장 out of 찻장 as well, so every tea starts as `tasted` (기록 only).
