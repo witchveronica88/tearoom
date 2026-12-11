@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4efea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="차 노트" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>차 노트</title>
+    <style>
+:root {
+  color-scheme: light dark;
+  /* 글자 크기: 이 네 가지만 쓴다 */
+  --fs-xl: 24px; /* 화면 제목 */
+  --fs-l: 18px;  /* 묶음 제목 */
+  --fs-m: 16px;  /* 본문 */
+  --fs-s: 14px;  /* 보조 글: 날짜 · 이름표 · 탭 */
+  --lh-xl: 1.35;
+  --lh-l: 1.45;
+  --lh-m: 1.65;
+  --lh-s: 1.5;
+  /* 색: 따뜻한 크림 바탕, 카드는 바탕과 거의 같은 색, 포인트는 찻잎 초록 */
+  --bg: #f4efea;
+  --surface: #fbf8f5;
+  --text: #2d2a24;
+  --dim: #6a655b;
+  --border: #e2dad2;
+  --deco: #cdc2b6; /* 맨 위 제목 양옆 두 줄 */
+  --shadow: rgba(45, 50, 35, .2);
+  --accent: #356640;
+  --accent-soft: #e3eadb;
+  --photo-bg: #ebe5dc;
+  --disclosure-bg: #e9ede2; /* 펼친 제목 줄 배경 */
+  --radius: 10px;
+  --content-max: 720px;
+  --card-radius: 16px;
+  --card-pad: 20px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  font-size: var(--fs-m);
+  line-height: var(--lh-m);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151613;
+    --surface: #1d1f1b;
+    --text: #eeece6;
+    --dim: #aeaba1;
+    --border: #34362f;
+    --deco: #46483f;
+    --shadow: rgba(0, 0, 0, .5);
+    --accent: #9cc9a0;
+    --accent-soft: #253125;
+    --photo-bg: #262822;
+    --disclosure-bg: #232b22;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { min-height: 100%; background: var(--bg); overscroll-behavior-y: none; }
+body {
+  min-height: calc(100dvh + 1px);
+  margin: 0;
+  min-width: 320px;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-m);
+  line-height: var(--lh-m);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overscroll-behavior-y: none;
+}
+button, input, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  outline-offset: 2px;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.page {
+  --stick: 56px; /* 위에 붙는 알약 줄 높이: 펼친 제목이 그 아래에 붙는다 */
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 104px);
+}
+.page:not(:has(.pill-row)), .page.is-searching { --stick: 0px; }
+@media (max-width: 420px) { .page { padding-left: 15px; padding-right: 15px; } }
+
+/* 화면 맨 위 제목: 가운데, 보통 굵기, 양옆에 두 줄 장식. 위에 고정하지 않는다 */
+.brand-row { display: flex; justify-content: center; margin: 0 0 12px; padding: 16px 0 0; }
+.brand-row h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 500; letter-spacing: .04em; }
+.brand-row h1::before, .brand-row h1::after { content: ""; width: 40px; height: 0; border-top: 3px double var(--deco); }
+
+/* 검색 */
+.search-box { height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 12px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.search-box > svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: var(--dim); stroke-width: 1.8; }
+.search-box input { min-width: 0; flex: 1; border: 0; background: transparent; color: var(--text); outline: 0; font-size: var(--fs-m); }
+.search-box input::placeholder { color: var(--dim); }
+.search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.search-box button { border: 0; background: transparent; padding: 4px; color: var(--dim); cursor: pointer; }
+.search-box button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; display: block; }
+
+/* 알약 줄: 위에 붙고 옆으로 밀린다 */
+.pill-row {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  margin: 0 -18px 8px;
+  padding: 8px 18px;
+  background: var(--bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.pill-row::-webkit-scrollbar { display: none; }
+@media (max-width: 420px) { .pill-row { margin-left: -15px; margin-right: -15px; padding-left: 15px; padding-right: 15px; } }
+.pill-row button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--dim);
+  font-size: var(--fs-s);
+  line-height: var(--lh-s);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pill-row button b { margin-left: 6px; color: var(--dim); font-weight: 650; }
+.pill-row button.active { border-color: var(--accent-soft); background: var(--accent-soft); color: var(--accent); }
+.pill-row button.active b { color: var(--accent); }
+
+/* 카드: 머리 없이 가는 줄로 나눈 줄들 */
+.fold-card { overflow: clip; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--surface); }
+#tab-body > .fold-card + .fold-card { margin-top: 16px; }
+.card-head { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--card-pad) 0; }
+.group-label { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
+.note-group-label { padding: 12px var(--card-pad) 4px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
+.note-group-label:first-child { padding-top: 14px; }
+.note-item + .note-group-label { border-top: 1px solid var(--border); }
+.search-label { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.sort-control select {
+  appearance: none;
+  border: 0;
+  background-color: transparent;
+  color: var(--dim);
+  padding: 4px 19px 4px 4px;
+  font-size: var(--fs-s);
+  line-height: var(--lh-s);
+  font-weight: 650;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+  background-position: calc(100% - 8px) 50%, calc(100% - 4px) 50%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.no-results { padding: 32px var(--card-pad); text-align: center; color: var(--dim); }
+.no-results p { margin: 0 0 4px; }
+.text-button { border: 0; background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; padding: 8px 4px; }
+.empty-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 44px var(--card-pad); color: var(--dim); text-align: center; }
+.empty-card svg { width: 44px; height: 44px; fill: none; stroke: var(--deco); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.empty-card p { margin: 0; }
+
+/* 차 한 줄: 작은 사진 · 한글 이름 · 원래 이름 · 회색 한 줄, 오른쪽에 날짜와 ＋ */
+.tea-item { scroll-margin-top: var(--stick); }
+.tea-list > .tea-item + .tea-item { border-top: 1px solid var(--border); }
+.tea-row {
+  width: 100%;
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px var(--card-pad);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.tea-row:active { background: color-mix(in srgb, var(--border) 30%, transparent); }
+.tea-thumb { width: 40px; height: 56px; border-radius: 4px; overflow: hidden; background: var(--photo-bg); box-shadow: 0 1px 3px var(--shadow); display: grid; place-items: center; }
+.tea-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 50%; }
+.tea-thumb svg { width: 22px; height: 22px; fill: none; stroke: var(--deco); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tea-row-copy { min-width: 0; display: grid; gap: 2px; }
+.tea-row-name { font-size: var(--fs-m); line-height: var(--lh-s); font-weight: 700; overflow-wrap: anywhere; }
+.tea-row-orig, .tea-row-meta { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
+.tea-row-side { align-self: start; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 1px; }
+.tea-row-side:not(:has(.tea-row-date)) { align-self: center; padding-top: 0; }
+.tea-row-date { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fold-sign { flex: 0 0 auto; display: grid; place-items: center; width: 20px; height: 20px; color: var(--dim); }
+.fold-sign svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* 펼친 줄: 카드 폭 배경 + 왼쪽 색 막대, 제목이 알약 줄 아래에 붙는다 */
+.tea-item.open, .note-item.open { box-shadow: inset 3px 0 0 var(--accent); }
+.tea-item.open > .tea-row, .note-item.open > .fold-row {
+  position: sticky;
+  top: var(--stick);
+  z-index: 3;
+  background: var(--disclosure-bg);
+  box-shadow: inset 3px 0 0 var(--accent), 0 1px 0 var(--border);
+}
+
+/* ＋ 줄 (노트 · 안쪽 줄) */
+.note-item { scroll-margin-top: var(--stick); }
+.note-item + .note-item { border-top: 1px solid var(--border); }
+.fold-row {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--card-pad);
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.fold-row-copy { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.fold-row-copy strong { font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; overflow-wrap: anywhere; }
+.fold-row-copy small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
+
+/* 펼친 내용: 제목 → 첫 내용 16px, 부분 사이 16px, 글로 끝나면 20px, 줄 목록으로 끝나면 그 줄이 끝까지 */
+.tea-body { display: flow-root; padding: 16px var(--card-pad) var(--card-pad); }
+.tea-body:has(> .tea-sections:last-child), .tea-body:has(> .date-list:last-child) { padding-bottom: 0; }
+.tea-photo { height: 260px; border-radius: 8px; overflow: hidden; background: var(--photo-bg); }
+.tea-mine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tea-mine .rating { font-weight: 700; }
+.tea-mine p { margin: 0; flex: 1 1 200px; }
+.rating { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-size: var(--fs-m); line-height: var(--lh-m); }
+.rating::before { content: "★"; color: var(--accent); }
+/* 왼쪽 64px 이름 칸 + 오른쪽 내용: 짧은 사실(6px 간격)과 글 항목(16px 간격) */
+.facts { display: grid; gap: 6px; margin: 0; }
+.facts > div, .text-items > div { min-width: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.facts dt, .text-items dt { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; word-break: keep-all; }
+.facts dd, .text-items dd { margin: 0; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
+.text-items { display: grid; gap: 16px; margin: 0; }
+.note-list { display: grid; gap: 8px; margin: 0; padding-left: 18px; }
+.note-list li { padding-left: 2px; white-space: pre-wrap; }
+.note-list li::marker { color: var(--accent); }
+.gray-line { margin: 10px 0 0; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
+.facts + .note-list { margin-top: 12px; }
+/* 글 속 노트 이름: 색만 바꾼다 */
+.inline-note-link { display: inline; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: inherit; cursor: pointer; }
+
+/* 날짜 목록(펼친 차의 마신 날, 펼친 기록의 차): 가는 줄로 나눈 줄 */
+.date-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.date-row:active { background: var(--disclosure-bg); }
+.date-cell { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-m); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.date-cell.is-strong { color: var(--text); font-weight: 700; }
+.link-cell { color: var(--accent); font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
+
+/* 안쪽 ＋ 줄 */
+.tea-sections { border-top: 1px solid var(--border); }
+.tea-section + .tea-section { border-top: 1px solid var(--border); }
+.tea-section { scroll-margin-top: calc(var(--stick) + var(--row-h, 72px)); }
+.tea-section > .fold-row { padding: 12px 0; background: transparent; }
+.tea-section.open > .fold-row {
+  position: sticky;
+  top: calc(var(--stick) + var(--row-h, 72px));
+  z-index: 2;
+  width: calc(100% + 2 * var(--card-pad));
+  margin: 0 calc(-1 * var(--card-pad));
+  padding: 12px var(--card-pad);
+  background: var(--disclosure-bg);
+  box-shadow: inset 3px 0 0 var(--accent), 0 1px 0 var(--border);
+}
+.tea-section-body { margin: 16px 0; padding: 0 0 0 14px; border-left: 2px solid var(--border); }
+
+/* 펼친 노트 */
+.note-content { padding: 16px var(--card-pad) var(--card-pad); }
+.note-content.has-list { padding-bottom: 0; }
+.note-photo { margin: 0 0 16px; }
+.note-photo:has(.pinch-image.is-pending) { display: none; }
+.note-photo figcaption { margin-top: 6px; font-size: var(--fs-s); line-height: var(--lh-s); color: var(--dim); }
+/* 노트 안의 찻장 차 목록: 카드 끝까지 이어진 선 */
+.drunk-list { margin: 16px calc(-1 * var(--card-pad)) 0 calc(3px - var(--card-pad)); }
+.drunk-list .date-row { padding: 12px var(--card-pad) 12px calc(var(--card-pad) - 3px); }
+
+/* 사진 확대 */
+.pinch-image { position: relative; overflow: hidden; }
+.pinch-image.is-pending { display: none; }
+.pinch-image-frame { position: relative; overflow: hidden; cursor: zoom-in; touch-action: pan-y; }
+.pinch-image.is-zoomed .pinch-image-frame { cursor: grab; touch-action: none; }
+.pinch-image img { display: block; width: 100%; max-width: none; transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
+.pinch-image--contain, .pinch-image--contain .pinch-image-frame { width: 100%; height: 100%; }
+.pinch-image--contain img { height: 100%; object-fit: contain; }
+.pinch-image--page { border-radius: 8px; }
+.pinch-image-reset {
+  position: absolute; right: 8px; bottom: 8px; z-index: 2;
+  min-height: 30px; display: inline-flex; align-items: center; padding: 5px 9px;
+  border: 0; border-radius: 6px; background: color-mix(in srgb, #000 76%, transparent); color: #fff;
+  font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; cursor: pointer;
+}
+.lightbox { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .88); }
+.lightbox-body { width: 100%; max-width: 720px; height: 100%; }
+.lightbox .pinch-image { height: 100%; }
+.lightbox-close { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, #000 60%, transparent); color: #fff; cursor: pointer; }
+.lightbox-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* 아래 탭 */
+.bottom-nav {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  max-width: var(--content-max);
+  min-height: calc(env(safe-area-inset-bottom) + 66px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px 12px calc(env(safe-area-inset-bottom) + 7px);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  transform: translateX(-50%) translateZ(0);
+  backface-visibility: hidden;
+}
+.bottom-nav button {
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: var(--fs-s);
+  line-height: var(--lh-s);
+  font-weight: 700;
+  cursor: pointer;
+}
+.bottom-nav button.active { color: var(--accent); }
+.bottom-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 불러오는 중 · 실패 */
+.state-panel { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 44px 16px; }
+.state-panel h2 { margin: 12px 0 18px; font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
+.state-panel p { margin: 0; color: var(--dim); }
+.primary-button { min-height: 46px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--surface); font-weight: 700; padding: 0 18px; cursor: pointer; }
+.loader { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 10px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 당겨서 새로고침 */
+.pull-refresh {
+  position: fixed;
+  z-index: 30;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, #000 12%, transparent);
+  color: var(--dim);
+  font-size: var(--fs-s);
+  line-height: var(--lh-s);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(var(--pull, 0px) - 100%));
+  transition: transform .2s ease, opacity .2s ease;
+}
+.pull-refresh[data-state="pull"], .pull-refresh[data-state="ready"] { opacity: 1; transition: none; }
+.pull-refresh[data-state="ready"], .pull-refresh[data-state="loading"] { opacity: 1; color: var(--accent); }
+.pull-refresh-icon { display: grid; place-items: center; }
+.pull-refresh svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pull-refresh[data-state="loading"] .pull-refresh-icon { animation: spin .8s linear infinite; }
+/* 펼친 내용의 부분 사이 16px (위 규칙들의 margin: 0보다 나중에 둔다). 날짜 목록 바로 뒤의 ＋ 줄은 붙인다 */
+.tea-body > * + * { margin-top: 16px; }
+.tea-body > .date-list + .tea-sections { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .loader, .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: none; }
+}
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+"use strict";
+/* ================= 도움 함수 ================= */
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+/* 다류: 데이터의 tea_type 값 → 화면 이름 (이 순서로 알약을 놓는다) */
+const typeLabels = { green: "녹차", white: "백차", yellow: "황차", oolong: "우롱", black: "홍차", sheng: "생차", shou: "숙차", dark: "흑차", blend: "블렌드" };
+
+function formatDate(date) {
+  const p = String(date).split("-");
+  if (!p[0] || !p[1] || !p[2]) return String(date);
+  return p[0] + "." + Number(p[1]) + "." + Number(p[2]);
+}
+function formatFullDate(date) {
+  const p = String(date).split("-");
+  if (!p[0] || !p[1] || !p[2]) return String(date).replaceAll("-", ".");
+  return p[0] + "." + p[1].padStart(2, "0") + "." + p[2].padStart(2, "0");
+}
+/* 날짜순일 때는 카드가 연도를 말해 주니 월.일만, 아니면 26.10.5 */
+function shortDate(date, withYear) {
+  const p = String(date).split("-");
+  if (!p[0] || !p[1] || !p[2]) return String(date);
+  return (withYear ? p[0].slice(2) + "." : "") + Number(p[1]) + "." + Number(p[2]);
+}
+function formatWon(amount) { return new Intl.NumberFormat("ko-KR").format(amount) + "원"; }
+function hasValue(v) { return v !== null && v !== undefined && v !== ""; }
+function textBullets(value) {
+  return String(value || "").split(/\n+/).map(function (line) { return line.replace(/^\s*[-•·]\s*/, "").trim(); }).filter(Boolean);
+}
+function normalizeText(value) {
+  return String(value).toLocaleLowerCase("ko-KR").replace(/[\s·.,()\-_/]/g, "");
+}
+function starsHTML(rating) {
+  return '<span class="rating" aria-label="별점 5점 만점에 ' + (rating / 2) + '점">' + (rating / 2).toFixed(1) + "</span>";
+}
+const ICON_CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v3.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9ZM17 10.5h1a2.5 2.5 0 0 1 0 5h-1.6M3 21.5h16M9 2.5c-.8 1 .8 2 0 3M12.5 2.5c-.8 1 .8 2 0 3" /></svg>';
+const ICON_CABINET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM5 9h14M5 15h14M10.5 6h3M10.5 12h3M10.5 18h3" /></svg>';
+const ICON_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z" /></svg>';
+const ICON_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 20 4c-.5 10-5.5 15-14 15ZM5 19l8-8" /></svg>';
+const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
+const ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>';
+const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>';
+const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>';
+const ICON_REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg>';
+
+/* ================= 사전 (data/notes.json) ================= */
+/* 노트 종류: 다류 · 산지 · 개념. 줄은 [이름, 원어(한자 등), 한 줄 설명, 다른 이름들, 묶음] */
+const noteKinds = [
+  { key: "types", label: "다류", unit: "종", summaryLabel: "특징" },
+  { key: "regions", label: "산지", unit: "곳", summaryLabel: "특징" },
+  { key: "basics", label: "개념", unit: "개", summaryLabel: "뜻" }
+];
+let allNotes = [];
+let noteCollections = {};
+function buildNotes(src) {
+  const details = src.details || {};
+  const images = src.images || {};
+  allNotes = [];
+  noteCollections = {};
+  noteKinds.forEach(function (kind) {
+    noteCollections[kind.key] = (src[kind.key] || []).map(function (row, i) {
+      const note = {
+        id: kind.key + "-" + i, kind: kind.key, title: row[0], subtitle: row[1] || "", summary: row[2] || "",
+        aliases: (row[3] || []).slice(), group: row[4] || ""
+      };
+      note.details = (details[kind.key] || {})[note.title] || [];
+      note.image = images[kind.key + ":" + note.title] || null;
+      allNotes.push(note);
+      return note;
+    });
+  });
+  noteMatchCache.clear();
+  notePatterns = null;
+}
+function escapeChars(chars) {
+  return new RegExp(chars.map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("[\\s·.,()\\-_/]*"), "gi");
+}
+/* 다류 · 산지 칸의 글에서 그 종류의 노트 이름을 찾는다(긴 이름 우선, 노트마다 처음 한 번) */
+const noteMatchCache = new Map();
+function matchNotesInText(value, kind) {
+  const text = String(value || "");
+  const key = kind + "|" + text;
+  if (noteMatchCache.has(key)) return noteMatchCache.get(key);
+  const candidates = [];
+  (noteCollections[kind] || []).forEach(function (note) {
+    [note.title, note.subtitle].concat(note.aliases).forEach(function (name) {
+      const chars = Array.from(normalizeText(name));
+      if (chars.length < 2) return;
+      const pattern = escapeChars(chars);
+      let m;
+      while ((m = pattern.exec(text))) candidates.push({ note: note, start: m.index, end: m.index + m[0].length, size: chars.length });
+    });
+  });
+  candidates.sort(function (a, b) { return b.size - a.size || a.start - b.start; });
+  const kept = [];
+  candidates.forEach(function (c) { if (!kept.some(function (k) { return c.start < k.end && c.end > k.start; })) kept.push(c); });
+  kept.sort(function (a, b) { return a.start - b.start; });
+  const picked = kept.filter(function (c, i) { return !kept.slice(0, i).some(function (k) { return k.note === c.note; }); });
+  noteMatchCache.set(key, picked);
+  return picked;
+}
+function findNotes(value, kind) { return matchNotesInText(value, kind).map(function (m) { return m.note; }); }
+function noteLinkHTML(note, text) {
+  return '<button class="inline-note-link" data-action="open-note" data-note-id="' + note.id + '">' + esc(text) + "</button>";
+}
+function linkNotesInText(value, kind) {
+  const text = String(value || "");
+  let html = "";
+  let at = 0;
+  matchNotesInText(text, kind).forEach(function (m) {
+    html += esc(text.slice(at, m.start)) + noteLinkHTML(m.note, text.slice(m.start, m.end));
+    at = m.end;
+  });
+  return html + esc(text.slice(at));
+}
+/* 글 속의 다류 · 산지 · 개념 이름을 모두 찾아 색으로 잇는다.
+   지금 펼친 노트(ctx.self)는 잇지 않고, 한 덩어리 안에서 노트마다 처음 한 번만.
+   겹치면 긴 이름, 같은 길이면 노트 제목 그대로인 쪽, 그다음 다류 · 산지가 개념보다 먼저 */
+let notePatterns = null;
+function allNotePatterns() {
+  if (notePatterns) return notePatterns;
+  notePatterns = [];
+  allNotes.forEach(function (note) {
+    [note.title, note.subtitle].concat(note.aliases).forEach(function (name, index) {
+      const chars = Array.from(normalizeText(name));
+      if (chars.length < 2) return;
+      notePatterns.push({ note: note, size: chars.length, rank: (index === 0 ? 2 : 0) + (note.kind === "basics" ? 0 : 1), pattern: escapeChars(chars) });
+    });
+  });
+  return notePatterns;
+}
+function linkAllNotes(value, ctx) {
+  const text = String(value || "");
+  const candidates = [];
+  allNotePatterns().forEach(function (p) {
+    if (p.note.id === ctx.self || ctx.linked.has(p.note.id)) return;
+    p.pattern.lastIndex = 0;
+    let m;
+    while ((m = p.pattern.exec(text))) candidates.push({ note: p.note, start: m.index, end: m.index + m[0].length, size: p.size, rank: p.rank });
+  });
+  candidates.sort(function (a, b) { return b.size - a.size || b.rank - a.rank || a.start - b.start; });
+  const kept = [];
+  candidates.forEach(function (c) { if (!kept.some(function (k) { return c.start < k.end && c.end > k.start; })) kept.push(c); });
+  kept.sort(function (a, b) { return a.start - b.start; });
+  let html = "";
+  let at = 0;
+  kept.forEach(function (c) {
+    if (ctx.linked.has(c.note.id)) return;
+    ctx.linked.add(c.note.id);
+    html += esc(text.slice(at, c.start)) + noteLinkHTML(c.note, text.slice(c.start, c.end));
+    at = c.end;
+  });
+  return html + esc(text.slice(at));
+}
+function linkContext(self) { return { self: self || "", linked: new Set() }; }
+
+/* ================= 데이터 =================
+   data/teas.json: 차 한 가지가 레코드 하나, 마신 기록은 그 안의 sessions */
+let loadState = "loading"; /* loading | ready | error */
+let notesFailed = false;
+let notesSource = "";
+let teasSource = "";
+let teas = [];
+
+function fetchJSON(url) {
+  return fetch(url, { cache: "no-cache" })
+    .catch(function () { return fetch(url, { cache: "force-cache" }); })
+    .then(function (res) {
+      if (!res.ok) throw new Error(url + " " + res.status);
+      return res.json();
+    });
+}
+/* 불러오기에 실패하면 주소를 바꿔 새 페이지로 한 번만 다시 연다 */
+const RELOAD_KEY = "tea-fresh-reload";
+const TAB_KEY = "tea-fresh-tab";
+function reloadFresh() {
+  try { sessionStorage.setItem(RELOAD_KEY, "1"); sessionStorage.setItem(TAB_KEY, activeTab); } catch (e) {}
+  location.replace(location.pathname + "?r=" + Date.now());
+}
+function alreadyReloaded() {
+  try { return sessionStorage.getItem(RELOAD_KEY) === "1"; } catch (e) { return true; }
+}
+function loadData() {
+  loadState = "loading";
+  render();
+  Promise.all([
+    fetchJSON("data/teas.json"),
+    fetchJSON("data/notes.json").then(function (src) { buildNotes(src); notesSource = JSON.stringify(src); return true; }).catch(function () { return false; })
+  ]).then(function (results) {
+    if (!results[1] && !alreadyReloaded()) { reloadFresh(); return; }
+    notesFailed = !results[1];
+    teas = Array.isArray(results[0]) ? results[0] : [];
+    teasSource = JSON.stringify(results[0]);
+    loadState = "ready";
+    try {
+      sessionStorage.removeItem(RELOAD_KEY);
+      const tab = sessionStorage.getItem(TAB_KEY);
+      sessionStorage.removeItem(TAB_KEY);
+      if (tab === "cabinet" || (tab === "notes" && !notesFailed)) activeTab = tab;
+    } catch (e) {}
+    if (location.search) history.replaceState(history.state, "", location.pathname);
+    render();
+    checkForNewVersion();
+  }).catch(function () {
+    if (!alreadyReloaded()) { reloadFresh(); return; }
+    loadState = "error";
+    render();
+  });
+}
+
+/* ================= 화면 상태 ================= */
+let activeTab = "records"; /* records(기록) | cabinet(찻장) | notes(사전) */
+const tabScroll = {};
+const typeFilterBy = { records: "all", cabinet: "all" };
+const sortBy = { records: "recent", cabinet: "added" };
+let searchText = "";
+let recordOpenKey = null; /* "차id-순서" */
+let teaOpenId = null;
+let teaOpenSections = new Set();
+let notesKind = "types";
+let notesOpenId = null;
+
+function getTea(id) { return teas.find(function (t) { return String(t.id) === String(id); }) || null; }
+function teaTitle(tea) { return tea.name_ko || tea.name || ""; }
+function teaOriginalName(tea) { return tea.name_ko && tea.name && tea.name !== tea.name_ko ? tea.name : ""; }
+function typeLabel(tea) { return typeLabels[tea.tea_type] || ""; }
+function teaPlace(tea) { return tea.region || tea.country || ""; }
+function isFinished(tea) { return tea.status === "finished"; }
+function teaSessions(tea) { return Array.isArray(tea.sessions) ? tea.sessions : []; }
+function lastDrunk(tea) {
+  return teaSessions(tea).reduce(function (max, s) { return String(s.date || "") > max ? String(s.date || "") : max; }, "");
+}
+/* 마신 기록 전체: 차마다 sessions를 펼쳐 하나의 목록으로 */
+function allRecords() {
+  const list = [];
+  teas.forEach(function (tea) {
+    teaSessions(tea).forEach(function (s, i) { if (s && s.date) list.push({ key: tea.id + "-" + i, tea: tea, s: s }); });
+  });
+  return list;
+}
+function getRecord(key) {
+  const parts = String(key).split("-");
+  const tea = getTea(parts[0]);
+  const s = tea ? teaSessions(tea)[Number(parts[1])] : null;
+  return s ? { key: String(key), tea: tea, s: s } : null;
+}
+function brewSummary(s) {
+  return [hasValue(s.amount_g) ? s.amount_g + "g" : "", hasValue(s.water_temp) ? s.water_temp + "도" : "", s.teaware || ""].filter(Boolean).join(" · ");
+}
+
+/* ================= 사진 확대 ================= */
+const loadedImages = new Set();
+const missingImages = new Set();
+function pinchZoomHTML(previewSrc, highResSrc, alt, fit) {
+  fit = fit || "page";
+  if (fit === "page" && missingImages.has(previewSrc)) return "";
+  const pending = fit === "page" && !loadedImages.has(previewSrc);
+  return '<div class="pinch-image pinch-image--' + fit + (pending ? " is-pending" : "") + '" data-preview="' + esc(previewSrc) + '" data-highres="' + esc(highResSrc || previewSrc) + '">'
+    + '<div class="pinch-image-frame"><img src="' + esc(previewSrc) + '" loading="lazy" decoding="async" draggable="false" alt="' + esc(alt) + '" /></div>'
+    + "</div>";
+}
+function setupPinchZoom(root) {
+  const frame = root.querySelector(".pinch-image-frame");
+  const img = root.querySelector("img");
+  img.addEventListener("error", function () { if (!root.classList.contains("is-zoomed")) root.remove(); });
+  if (root.classList.contains("is-pending")) {
+    const src = root.getAttribute("data-preview");
+    const probe = new Image();
+    probe.onload = function () { loadedImages.add(src); root.classList.remove("is-pending"); };
+    probe.onerror = function () { missingImages.add(src); root.remove(); };
+    probe.src = src;
+  }
+  const highResSrc = root.getAttribute("data-highres");
+  let transform = { scale: 1, x: 0, y: 0 };
+  let highResRequested = false;
+  let resetBtn = null;
+  const pointers = new Map();
+  let pinchStart = null;
+  let panStart = null;
+  function draw() {
+    img.style.transform = "translate3d(" + transform.x + "px, " + transform.y + "px, 0) scale(" + transform.scale + ")";
+    const zoomed = transform.scale > 1.01;
+    root.classList.toggle("is-zoomed", zoomed);
+    if (zoomed && !resetBtn) {
+      resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "pinch-image-reset";
+      resetBtn.addEventListener("click", reset);
+      root.appendChild(resetBtn);
+    } else if (!zoomed && resetBtn) { resetBtn.remove(); resetBtn = null; }
+    if (resetBtn) resetBtn.textContent = "원래 크기로 · " + Math.round(transform.scale * 100) + "%";
+  }
+  function applyTransform(next) {
+    const scale = Math.min(5, Math.max(1, next.scale));
+    if (scale <= 1.01) { transform = { scale: 1, x: 0, y: 0 }; draw(); return; }
+    const maxX = frame.clientWidth * (scale - 1) / 2;
+    const maxY = frame.clientHeight * (scale - 1) / 2;
+    transform = { scale: scale, x: Math.min(maxX, Math.max(-maxX, next.x)), y: Math.min(maxY, Math.max(-maxY, next.y)) };
+    draw();
+  }
+  function reset() { applyTransform({ scale: 1, x: 0, y: 0 }); }
+  function requestHighResolution() {
+    if (!highResSrc || highResSrc === img.getAttribute("src") || highResRequested) return;
+    highResRequested = true;
+    const probe = new Image();
+    probe.onload = function () { img.src = highResSrc; };
+    probe.onerror = function () { highResRequested = false; };
+    probe.src = highResSrc;
+  }
+  function distance(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+  function startPinch() {
+    const pts = Array.from(pointers.values());
+    pinchStart = { distance: Math.max(1, distance(pts[0], pts[1])), center: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, transform: Object.assign({}, transform) };
+  }
+  frame.addEventListener("pointerdown", function (event) {
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1 && transform.scale > 1.01) {
+      panStart = { x: event.clientX, y: event.clientY, transform: Object.assign({}, transform) };
+      try { frame.setPointerCapture(event.pointerId); } catch (e) {}
+    }
+    if (pointers.size < 2) return;
+    requestHighResolution();
+    pointers.forEach(function (_, id) { try { frame.setPointerCapture(id); } catch (e) {} });
+    startPinch();
+  });
+  frame.addEventListener("pointermove", function (event) {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1 && panStart) {
+      applyTransform({ scale: panStart.transform.scale, x: panStart.transform.x + (event.clientX - panStart.x), y: panStart.transform.y + (event.clientY - panStart.y) });
+      return;
+    }
+    if (pointers.size < 2 || !pinchStart) return;
+    const pts = Array.from(pointers.values());
+    const ratio = distance(pts[0], pts[1]) / pinchStart.distance;
+    const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    applyTransform({ scale: pinchStart.transform.scale * ratio, x: pinchStart.transform.x + center.x - pinchStart.center.x, y: pinchStart.transform.y + center.y - pinchStart.center.y });
+  });
+  function pointerEnd(event) {
+    pointers.delete(event.pointerId);
+    panStart = null;
+    pinchStart = null;
+    try { frame.releasePointerCapture(event.pointerId); } catch (e) {}
+    if (pointers.size >= 2) startPinch();
+  }
+  frame.addEventListener("pointerup", pointerEnd);
+  frame.addEventListener("pointercancel", pointerEnd);
+  frame.addEventListener("wheel", function (event) {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    requestHighResolution();
+    applyTransform({ scale: transform.scale * Math.exp(-event.deltaY * 0.01), x: transform.x, y: transform.y });
+  }, { passive: false });
+  frame.addEventListener("dblclick", reset);
+  /* 펼친 차의 사진은 누르면 화면 가득 크게 본다 */
+  if (root.closest(".tea-photo")) {
+    frame.addEventListener("click", function () {
+      if (root.classList.contains("is-zoomed")) return;
+      openLightbox(getTea(root.closest(".tea-photo").getAttribute("data-id")));
+    });
+  }
+}
+function initPinchZooms(scope) { scope.querySelectorAll(".pinch-image").forEach(setupPinchZoom); }
+
+let lightboxOpen = false;
+function openLightbox(tea) {
+  if (!tea || !tea.photo_url || lightboxOpen) return;
+  lightboxOpen = true;
+  const el = document.createElement("div");
+  el.className = "lightbox";
+  el.id = "lightbox";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-label", teaTitle(tea) + " 사진");
+  el.innerHTML = '<button type="button" class="lightbox-close" aria-label="닫기">' + ICON_CLOSE + "</button>"
+    + '<div class="lightbox-body">' + pinchZoomHTML(tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
+  el.addEventListener("click", function (event) {
+    if (event.target === el || event.target.closest(".lightbox-close")) closeLightbox();
+  });
+  document.body.appendChild(el);
+  document.body.style.overflow = "hidden";
+  initPinchZooms(el);
+  el.querySelector(".lightbox-close").focus();
+}
+function closeLightbox() {
+  const el = document.getElementById("lightbox");
+  if (el) el.remove();
+  document.body.style.overflow = "";
+  lightboxOpen = false;
+}
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape" && lightboxOpen) closeLightbox();
+});
+
+/* ================= 공통 조각 ================= */
+function factHTML(label, inner) { return "<div><dt>" + esc(label) + "</dt><dd>" + inner + "</dd></div>"; }
+function factsHTML(rows) { return rows.length ? '<dl class="facts">' + rows.join("") + "</dl>" : ""; }
+function textItemsHTML(rows) {
+  return rows.length ? '<dl class="text-items">' + rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : "";
+}
+function thumbHTML(tea) {
+  const src = tea.photo_thumbnail_url || tea.photo_url;
+  return '<span class="tea-thumb">' + (src ? '<img src="' + esc(src) + '" loading="lazy" decoding="async" alt="" />' : ICON_LEAF) + "</span>";
+}
+function teaMeta(tea) {
+  return [typeLabel(tea), tea.year || "", teaPlace(tea)].filter(Boolean).join(" · ");
+}
+/* 차 한 줄의 공통 짜임. side: 오른쪽 날짜 자리 글 */
+function rowHTML(opts) {
+  const tea = opts.tea;
+  const original = teaOriginalName(tea);
+  return '<article class="tea-item' + (opts.open ? " open" : "") + '" id="' + opts.domId + '">'
+    + '<button class="tea-row" data-action="' + opts.action + '" data-id="' + esc(opts.id) + '" aria-expanded="' + opts.open + '">'
+    + thumbHTML(tea)
+    + '<span class="tea-row-copy"><strong class="tea-row-name">' + esc(teaTitle(tea)) + "</strong>"
+    + (original ? '<span class="tea-row-orig">' + esc(original) + "</span>" : "")
+    + '<span class="tea-row-meta">' + esc(teaMeta(tea)) + "</span></span>"
+    + '<span class="tea-row-side">' + (opts.side ? '<span class="tea-row-date">' + esc(opts.side) + "</span>" : "")
+    + '<span class="fold-sign">' + (opts.open ? ICON_MINUS : ICON_PLUS) + "</span></span>"
+    + "</button>"
+    + (opts.open ? opts.body() : "")
+    + "</article>";
+}
+function sectionHTML(owner, key, title, inner) {
+  const isOpen = teaOpenSections.has(key);
+  return '<section class="tea-section' + (isOpen ? " open" : "") + '" id="' + owner + "-" + key + '">'
+    + '<button class="fold-row" data-action="toggle-tea-section" data-section="' + key + '" aria-expanded="' + isOpen + '">'
+    + '<span class="fold-row-copy"><strong>' + esc(title) + "</strong></span>"
+    + '<span class="fold-sign">' + (isOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
+    + (isOpen ? '<div class="tea-section-body">' + inner + "</div>" : "")
+    + "</section>";
+}
+function emptyCardHTML(text) {
+  return '<div class="fold-card"><div class="empty-card">' + ICON_CUP + "<p>" + esc(text) + "</p></div></div>";
+}
+
+/* ================= 기록 탭: 마신 기록을 날짜순으로, 연도마다 카드 한 장 ================= */
+function recordRowHTML(rec, withYear) {
+  return rowHTML({
+    tea: rec.tea, id: rec.key, domId: "rec-" + rec.key, action: "toggle-record",
+    open: recordOpenKey === rec.key, side: shortDate(rec.s.date, withYear),
+    body: function () { return recordBodyHTML(rec); }
+  });
+}
+function recordBodyHTML(rec) {
+  const s = rec.s;
+  const hasRating = hasValue(s.rating);
+  let html = '<div class="tea-body">';
+  if (hasRating || s.my_comment) {
+    html += '<div class="tea-mine">' + (hasRating ? starsHTML(s.rating) : "") + (s.my_comment ? "<p>" + linkAllNotes(s.my_comment, linkContext()) + "</p>" : "") + "</div>";
+  }
+  const facts = [];
+  if (s.place) facts.push(factHTML("장소", esc(s.place)));
+  if (hasValue(s.amount_g)) facts.push(factHTML("양", esc(s.amount_g) + "g"));
+  if (hasValue(s.water_temp)) facts.push(factHTML("물 온도", esc(s.water_temp) + "도"));
+  if (s.teaware) facts.push(factHTML("다기", linkAllNotes(s.teaware, linkContext())));
+  if (s.steeping) facts.push(factHTML("우림", esc(s.steeping)));
+  html += factsHTML(facts);
+  const ctx = linkContext();
+  const notes = [];
+  if (s.aroma) notes.push(["향", linkAllNotes(s.aroma, ctx)]);
+  if (s.taste) notes.push(["맛", linkAllNotes(s.taste, ctx)]);
+  if (s.liquor) notes.push(["수색", linkAllNotes(s.liquor, ctx)]);
+  if (s.leaves) notes.push(["엽저", linkAllNotes(s.leaves, ctx)]);
+  if (s.personal_notes) notes.push(["메모", linkAllNotes(s.personal_notes, ctx)]);
+  html += textItemsHTML(notes);
+  /* 어떤 차였는지: 누르면 찻장의 그 차로 */
+  html += '<div class="date-list"><button class="date-row" data-action="open-tea" data-id="' + esc(rec.tea.id) + '">'
+    + '<span class="date-cell">찻장</span><span class="link-cell">' + esc(teaTitle(rec.tea)) + "</span></button></div>";
+  return html + "</div>";
+}
+function filteredRecords() {
+  const filter = typeFilterBy.records;
+  const list = allRecords().filter(function (r) { return filter === "all" || r.tea.tea_type === filter; });
+  const mode = sortBy.records;
+  list.sort(function (a, b) {
+    if (mode === "rating") return (b.s.rating || 0) - (a.s.rating || 0) || String(b.s.date).localeCompare(String(a.s.date));
+    if (mode === "name") return String(b.s.date).slice(0, 4).localeCompare(String(a.s.date).slice(0, 4)) || teaTitle(a.tea).localeCompare(teaTitle(b.tea), "ko-KR") || String(b.s.date).localeCompare(String(a.s.date));
+    return String(b.s.date).localeCompare(String(a.s.date)) || b.key.localeCompare(a.key);
+  });
+  return list;
+}
+function sortSelectHTML(tab, options) {
+  return '<label class="sort-control"><span class="sr-only">정렬</span><select data-sort="' + tab + '" aria-label="정렬">'
+    + options.map(function (o) { return '<option value="' + o[0] + '"' + (sortBy[tab] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("")
+    + "</select></label>";
+}
+function recordSortHTML() {
+  const options = [["recent", "최근 마신 순"]];
+  if (allRecords().some(function (r) { return hasValue(r.s.rating); })) options.push(["rating", "별점 높은 순"]);
+  options.push(["name", "이름 순"]);
+  return sortSelectHTML("records", options);
+}
+function typePillsHTML(tab, items) {
+  const counts = {};
+  items.forEach(function (tea) { counts[tea.tea_type] = (counts[tea.tea_type] || 0) + 1; });
+  const kinds = Object.keys(typeLabels).filter(function (k) { return counts[k]; });
+  if (kinds.length < 2) return "";
+  const current = typeFilterBy[tab];
+  return '<div class="pill-row" role="group" aria-label="다류">'
+    + [["all", "전체", items.length]].concat(kinds.map(function (k) { return [k, typeLabels[k], counts[k]]; })).map(function (p) {
+      const on = current === p[0];
+      return '<button type="button" data-action="type-filter" data-tab="' + tab + '" data-type="' + p[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p[1]) + "</span><b>" + p[2] + "</b></button>";
+    }).join("") + "</div>";
+}
+function recordsBodyHTML() {
+  const all = allRecords();
+  if (all.length === 0) return emptyCardHTML("아직 마신 기록이 없습니다");
+  const pills = typePillsHTML("records", all.map(function (r) { return r.tea; }));
+  if (!pills) typeFilterBy.records = "all";
+  const list = filteredRecords();
+  if (list.length === 0) {
+    return pills + '<div class="fold-card"><div class="no-results"><p>해당하는 기록이 없습니다.</p><button class="text-button" data-action="reset-filters">전체 보기</button></div></div>';
+  }
+  const byRating = sortBy.records === "rating";
+  const groups = [];
+  list.forEach(function (rec) {
+    const year = byRating ? "" : String(rec.s.date).slice(0, 4);
+    const last = groups[groups.length - 1];
+    if (last && last.year === year) last.items.push(rec);
+    else groups.push({ year: year, items: [rec] });
+  });
+  return pills + groups.map(function (g, index) {
+    return '<div class="fold-card"><div class="card-head"><span class="group-label">' + (g.year ? esc(g.year) + "년" : "") + "</span>"
+      + (index === 0 ? recordSortHTML() : "") + "</div>"
+      + '<div class="tea-list">' + g.items.map(function (rec) { return recordRowHTML(rec, byRating); }).join("") + "</div></div>";
+  }).join("");
+}
+
+/* ================= 찻장 탭: 가진 차, 다 마신 차는 아래 카드에 따로 ================= */
+function teaRowHTML(tea, side) {
+  return rowHTML({
+    tea: tea, id: tea.id, domId: "tea-" + tea.id, action: "toggle-tea",
+    open: teaOpenId === String(tea.id), side: side || "",
+    body: function () { return teaBodyHTML(tea); }
+  });
+}
+function per100g(tea) {
+  if (!hasValue(tea.price_krw) || !tea.weight_g) return null;
+  return Math.round(tea.price_krw / tea.weight_g * 100 / 100) * 100;
+}
+function teaBodyHTML(tea) {
+  /* 가격: 맨 앞의 "적정가격: …" 줄만 기본 정보로, 나머지 "이름: 내용" 줄은 가격 근거로 */
+  const verdict = textBullets(tea.buy_verdict);
+  let fairPrice = "";
+  if (verdict.length > 0) {
+    const head = /^적정가격:\s+(.+)$/.exec(verdict[0]);
+    if (head) { fairPrice = head[1]; verdict.shift(); }
+  }
+  const tid = "tea-" + tea.id;
+  let html = '<div class="tea-body">';
+  if (tea.photo_url) {
+    html += '<div class="tea-photo" data-id="' + esc(tea.id) + '">' + pinchZoomHTML(tea.photo_thumbnail_url || tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
+  }
+  const facts = [];
+  /* 기록은 산 뒤에 남기니, 맨 앞은 산 값과 적정가격 */
+  const unit = per100g(tea);
+  const bought = [hasValue(tea.price_krw) ? formatWon(tea.price_krw) + (unit ? "(100g당 " + formatWon(unit) + ")" : "") : "", tea.purchase_place || ""].filter(Boolean).join(" · ");
+  if (bought) facts.push(factHTML("구매", esc(bought)));
+  if (fairPrice) facts.push(factHTML("적정가격", linkAllNotes(fairPrice, linkContext())));
+  if (typeLabel(tea)) facts.push(factHTML("다류", linkNotesInText(typeLabel(tea), "types")));
+  const place = [tea.country, tea.region].filter(Boolean).join(" · ");
+  if (place) facts.push(factHTML("산지", linkNotesInText(place, "regions")));
+  if (tea.cultivar) facts.push(factHTML("품종", linkAllNotes(tea.cultivar, linkContext())));
+  if (tea.year) facts.push(factHTML("연도", esc(tea.year)));
+  if (tea.form) facts.push(factHTML("형태", linkAllNotes(tea.form, linkContext())));
+  if (tea.weight_g) facts.push(factHTML("무게", esc(tea.weight_g) + "g"));
+  if (isFinished(tea)) facts.push(factHTML("상태", "다 마심"));
+  else if (tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
+  html += factsHTML(facts);
+  if (tea.features) html += textItemsHTML([["특징", linkAllNotes(tea.features, linkContext())]]);
+  /* 이 차를 마신 날: 누르면 그 기록으로 */
+  const sessions = teaSessions(tea).map(function (s, i) { return { s: s, key: tea.id + "-" + i }; })
+    .filter(function (x) { return x.s && x.s.date; })
+    .sort(function (a, b) { return String(b.s.date).localeCompare(String(a.s.date)); });
+  if (sessions.length > 0) {
+    html += '<div class="date-list">' + sessions.map(function (x) {
+      const label = x.s.my_comment || brewSummary(x.s) || "기록";
+      return '<button class="date-row" data-action="open-record" data-key="' + esc(x.key) + '"><span class="date-cell">' + esc(formatDate(x.s.date)) + '</span><span class="link-cell">' + esc(label) + "</span></button>";
+    }).join("") + "</div>";
+  }
+  let sections = "";
+  if (verdict.length > 0) {
+    const ctx = linkContext();
+    const rows = [];
+    const other = [];
+    verdict.forEach(function (line) {
+      const m = /^([^:：]{1,6}):\s+(.+)$/.exec(line);
+      if (m) rows.push(factHTML(m[1], linkAllNotes(m[2], ctx)));
+      else other.push("<li>" + linkAllNotes(line, ctx) + "</li>");
+    });
+    sections += sectionHTML(tid, "price", "가격 근거", factsHTML(rows)
+      + (other.length ? '<ul class="note-list">' + other.join("") + "</ul>" : "")
+      + (tea.exchange_rate_date ? '<p class="gray-line">' + esc(formatFullDate(tea.exchange_rate_date)) + " 환율 기준</p>" : ""));
+  }
+  const tctx = linkContext();
+  const tasting = [];
+  if (tea.aroma) tasting.push(["향", linkAllNotes(tea.aroma, tctx)]);
+  if (tea.taste) tasting.push(["맛", linkAllNotes(tea.taste, tctx)]);
+  if (tea.finish) tasting.push(["여운", linkAllNotes(tea.finish, tctx)]);
+  if (tasting.length > 0) {
+    sections += sectionHTML(tid, "tasting", "시음 노트", textItemsHTML(tasting) + (tea.basis_note ? '<p class="gray-line">' + esc(tea.basis_note) + "</p>" : ""));
+  }
+  const info = textBullets(tea.info_notes);
+  if (info.length > 0) {
+    const ictx = linkContext();
+    sections += sectionHTML(tid, "info", "조사 메모", '<ul class="note-list">' + info.map(function (b) { return "<li>" + linkAllNotes(b, ictx) + "</li>"; }).join("") + "</ul>");
+  }
+  if (sections) html += '<div class="tea-sections">' + sections + "</div>";
+  return html + "</div>";
+}
+function sortTeas(list) {
+  const mode = sortBy.cabinet;
+  return list.slice().sort(function (a, b) {
+    if (mode === "name") return teaTitle(a).localeCompare(teaTitle(b), "ko-KR");
+    if (mode === "drunk") return lastDrunk(b).localeCompare(lastDrunk(a)) || String(b.created_at).localeCompare(String(a.created_at));
+    return String(b.created_at).localeCompare(String(a.created_at));
+  });
+}
+function cabinetSortHTML() {
+  const options = [["added", "최근 들인 순"]];
+  if (allRecords().length > 0) options.push(["drunk", "최근 마신 순"]);
+  options.push(["name", "이름 순"]);
+  return sortSelectHTML("cabinet", options);
+}
+function cabinetBodyHTML() {
+  if (teas.length === 0) return emptyCardHTML("찻장이 비어 있습니다");
+  const pills = typePillsHTML("cabinet", teas);
+  if (!pills) typeFilterBy.cabinet = "all";
+  const filter = typeFilterBy.cabinet;
+  const list = sortTeas(teas.filter(function (t) { return filter === "all" || t.tea_type === filter; }));
+  const owned = list.filter(function (t) { return !isFinished(t); });
+  const finished = list.filter(isFinished);
+  let html = pills;
+  html += '<div class="fold-card"><div class="card-head"><span class="group-label"></span>' + cabinetSortHTML() + "</div>"
+    + (owned.length ? '<div class="tea-list">' + owned.map(function (t) { return teaRowHTML(t); }).join("") + "</div>"
+      : '<div class="no-results"><p>가지고 있는 차가 없습니다.</p></div>')
+    + "</div>";
+  if (finished.length) {
+    html += '<div class="fold-card"><div class="card-head"><span class="group-label">다 마신 차</span></div>'
+      + '<div class="tea-list">' + finished.map(function (t) { return teaRowHTML(t); }).join("") + "</div></div>";
+  }
+  return html;
+}
+
+/* ================= 사전 탭 ================= */
+function linkedTeasFor(note) {
+  if (note.kind === "types") return teas.filter(function (t) { return findNotes(typeLabel(t), "types").indexOf(note) !== -1; });
+  if (note.kind === "regions") return teas.filter(function (t) { return findNotes([t.country, t.region].join(" "), "regions").indexOf(note) !== -1; });
+  return [];
+}
+function noteItemHTML(note) {
+  const isOpen = notesOpenId === note.id;
+  const linked = linkedTeasFor(note);
+  const summary = [note.subtitle, linked.length ? "찻장 " + linked.length + "개" : ""].filter(Boolean).join(" · ");
+  let html = '<article class="note-item' + (isOpen ? " open" : "") + '" id="note-' + note.id + '">'
+    + '<button class="fold-row" data-action="toggle-note" data-id="' + note.id + '" aria-expanded="' + isOpen + '">'
+    + '<span class="fold-row-copy"><strong>' + esc(note.title) + "</strong>" + (summary ? "<small>" + esc(summary) + "</small>" : "") + "</span>"
+    + '<span class="fold-sign">' + (isOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>";
+  if (isOpen) {
+    html += '<div class="note-content' + (linked.length ? " has-list" : "") + '">';
+    if (note.image) html += '<figure class="note-photo">' + pinchZoomHTML(note.image.url, note.image.url, note.title + " 사진", "page") + "<figcaption>사진: " + esc(note.image.credit) + " · Wikimedia Commons</figcaption></figure>";
+    const ctx = linkContext(note.id);
+    const kind = noteKinds.find(function (k) { return k.key === note.kind; });
+    const items = (note.summary ? [[kind.summaryLabel, linkAllNotes(note.summary, ctx)]] : [])
+      .concat(note.details.map(function (d) { return [d[0], linkAllNotes(d[1], ctx)]; }));
+    html += textItemsHTML(items);
+    /* 찻장의 이 다류 · 산지 차: 가진 차가 먼저 */
+    if (linked.length) {
+      html += '<div class="drunk-list">' + linked.slice().sort(function (a, b) {
+        return (isFinished(a) ? 1 : 0) - (isFinished(b) ? 1 : 0) || teaTitle(a).localeCompare(teaTitle(b), "ko-KR");
+      }).map(function (t) {
+        return '<button class="date-row" data-action="open-tea" data-id="' + esc(t.id) + '"><span class="date-cell' + (isFinished(t) ? "" : " is-strong") + '">' + (isFinished(t) ? "다 마심" : "보유 중") + '</span><span class="link-cell">' + esc(teaTitle(t)) + "</span></button>";
+      }).join("") + "</div>";
+    }
+    html += "</div>";
+  }
+  return html + "</article>";
+}
+function notesBodyHTML() {
+  if (notesFailed) {
+    return '<div class="fold-card"><div class="no-results"><p>사전을 불러오지 못했습니다.</p><button class="text-button" data-action="retry-load">다시 시도</button></div></div>';
+  }
+  let html = '<div class="pill-row" role="group" aria-label="사전">' + noteKinds.map(function (k) {
+    const on = notesKind === k.key;
+    return '<button type="button" data-action="note-kind" data-kind="' + k.key + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + k.label + "</span><b>" + (noteCollections[k.key] || []).length + "</b></button>";
+  }).join("") + "</div>";
+  const list = noteCollections[notesKind] || [];
+  html += '<div class="fold-card">';
+  list.forEach(function (note, i) {
+    if (note.group && (i === 0 || list[i - 1].group !== note.group)) html += '<div class="note-group-label">' + esc(note.group) + "</div>";
+    html += noteItemHTML(note);
+  });
+  return html + "</div>";
+}
+
+/* ================= 통합 검색 ================= */
+function isSearching() { return Boolean(searchText.trim()); }
+function recordMatches(rec, needle) {
+  const s = rec.s;
+  return [teaTitle(rec.tea), rec.tea.name, typeLabel(rec.tea), rec.tea.region, rec.tea.country, s.date, s.place, s.teaware, s.steeping, s.aroma, s.taste, s.liquor, s.leaves, s.my_comment, s.personal_notes]
+    .join(" ").toLocaleLowerCase("ko-KR").includes(needle);
+}
+function teaMatches(tea, needle) {
+  return [tea.name, tea.name_ko, typeLabel(tea), tea.country, tea.region, tea.cultivar, tea.year, tea.form, tea.purchase_place, tea.features, tea.aroma, tea.taste, tea.finish, tea.info_notes, tea.buy_verdict]
+    .join(" ").toLocaleLowerCase("ko-KR").includes(needle);
+}
+function noteMatches(note, needle) {
+  return normalizeText([note.title, note.subtitle, note.summary].concat(note.aliases, note.details.map(function (d) { return d[1]; })).join(" ")).includes(needle);
+}
+function searchResultsHTML() {
+  const query = searchText.trim();
+  const needle = query.toLocaleLowerCase("ko-KR");
+  const noteNeedle = normalizeText(query);
+  let html = "";
+  const recs = allRecords().filter(function (r) { return recordMatches(r, needle); }).sort(function (a, b) { return String(b.s.date).localeCompare(String(a.s.date)); });
+  if (recs.length) {
+    html += '<div class="fold-card"><div class="note-group-label search-label">마신 기록 · ' + recs.length + "번</div>"
+      + '<div class="tea-list">' + recs.map(function (r) { return recordRowHTML(r, true); }).join("") + "</div></div>";
+  }
+  const hits = sortTeas(teas.filter(function (t) { return teaMatches(t, needle); }));
+  if (hits.length) {
+    html += '<div class="fold-card"><div class="note-group-label search-label">찻장 · ' + hits.length + "개</div>"
+      + '<div class="tea-list">' + hits.map(function (t) { return teaRowHTML(t, isFinished(t) ? "다 마심" : ""); }).join("") + "</div></div>";
+  }
+  noteKinds.forEach(function (kind) {
+    const found = (noteCollections[kind.key] || []).filter(function (n) { return noteNeedle && noteMatches(n, noteNeedle); });
+    if (!found.length) return;
+    html += '<div class="fold-card"><div class="note-group-label search-label">' + kind.label + " · " + found.length + kind.unit + "</div>" + found.map(noteItemHTML).join("") + "</div>";
+  });
+  if (!html) html = '<div class="fold-card"><div class="no-results"><p>일치하는 결과가 없습니다.</p><button class="text-button" data-action="clear-search">검색어 지우기</button></div></div>';
+  return html;
+}
+
+/* ================= 그리기 ================= */
+const appEl = document.getElementById("app");
+function tabBodyHTML() {
+  if (isSearching()) return searchResultsHTML();
+  if (activeTab === "cabinet") return cabinetBodyHTML();
+  if (activeTab === "notes") return notesBodyHTML();
+  return recordsBodyHTML();
+}
+function bottomNavHTML() {
+  return '<nav class="bottom-nav" aria-label="주요 메뉴">' + [["records", "기록", ICON_CUP], ["cabinet", "찻장", ICON_CABINET], ["notes", "사전", ICON_BOOK]].map(function (t) {
+    const on = activeTab === t[0];
+    return '<button data-action="tab" data-tab="' + t[0] + '" class="' + (on ? "active" : "") + '"' + (on ? ' aria-current="page"' : "") + ">" + t[2] + "<span>" + t[1] + "</span></button>";
+  }).join("") + "</nav>";
+}
+function stateHTML() {
+  if (loadState === "loading") {
+    return '<main class="page"><section class="state-panel" role="status"><div class="loader" aria-hidden="true"></div><p>불러오는 중</p></section></main>';
+  }
+  return '<main class="page"><section class="state-panel" role="alert"><h2>불러오지 못했습니다</h2>'
+    + '<button class="primary-button" data-action="retry-load">다시 시도</button></section></main>';
+}
+function render(options) {
+  options = options || {};
+  const keepY = options.keepScroll ? window.scrollY : null;
+  if (recordOpenKey && !getRecord(recordOpenKey)) recordOpenKey = null;
+  if (teaOpenId && !getTea(teaOpenId)) { teaOpenId = null; teaOpenSections.clear(); }
+  if (loadState !== "ready") {
+    appEl.innerHTML = stateHTML();
+    return;
+  }
+  appEl.innerHTML = '<main class="page' + (isSearching() ? " is-searching" : "") + '">'
+    + '<header class="brand-row"><h1>차 노트</h1></header>'
+    + '<div class="search-box">' + ICON_SEARCH
+    + '<input id="search" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(searchText) + '" aria-label="검색" placeholder="차, 다류, 산지, 개념 검색" />'
+    + '<button id="search-clear" data-action="clear-search" aria-label="검색어 지우기"' + (searchText ? "" : " hidden") + ">" + ICON_CLOSE + "</button></div>"
+    + '<div id="tab-body">' + tabBodyHTML() + "</div></main>"
+    + bottomNavHTML();
+  afterRender(appEl);
+  bindSearch();
+  if (options.scrollTo !== undefined) {
+    const y = Math.max(0, options.scrollTo);
+    window.scrollTo(0, y);
+    requestAnimationFrame(function () { window.scrollTo(0, Math.min(y, Math.max(0, document.documentElement.scrollHeight - innerHeight))); });
+  } else if (keepY !== null) window.scrollTo(0, keepY);
+}
+/* 검색어만 바뀔 때는 검색창 아래만 다시 그려 한글 입력이 끊기지 않게 한다 */
+function refreshBody() {
+  const body = document.getElementById("tab-body");
+  if (!body) { render({ keepScroll: true }); return; }
+  body.innerHTML = tabBodyHTML();
+  appEl.querySelector("main").classList.toggle("is-searching", isSearching());
+  document.getElementById("search-clear").hidden = !searchText;
+  afterRender(body);
+}
+function afterRender(scope) {
+  scope.querySelectorAll(".pill-row").forEach(function (row) {
+    const on = row.querySelector(".active");
+    if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  });
+  initPinchZooms(scope);
+  /* 펼친 줄의 높이: 안쪽 제목 줄이 그 아래에 붙는다 */
+  scope.querySelectorAll(".tea-item.open").forEach(function (item) {
+    item.style.setProperty("--row-h", item.querySelector(".tea-row").offsetHeight + "px");
+  });
+  scope.querySelectorAll("select[data-sort]").forEach(function (select) {
+    select.addEventListener("change", function () { sortBy[select.getAttribute("data-sort")] = select.value; render({ keepScroll: true }); });
+  });
+}
+function bindSearch() {
+  const search = document.getElementById("search");
+  if (!search) return;
+  search.addEventListener("input", function () { searchText = search.value; refreshBody(); });
+}
+/* 접거나 펼친 뒤 그 줄이 위에 붙은 줄 뒤로 숨었으면 제목 자리로 돌아간다 */
+function keepInView(el, under) {
+  if (!el) return;
+  const pills = appEl.querySelector(".pill-row");
+  let stick = pills && !isSearching() ? pills.getBoundingClientRect().bottom : 0;
+  if (under) stick += under.offsetHeight;
+  const top = el.getBoundingClientRect().top;
+  if (top < stick) window.scrollTo(0, window.scrollY + top - stick);
+}
+function switchTab(tab) {
+  tabScroll[activeTab] = window.scrollY;
+  activeTab = tab;
+  searchText = "";
+  if (tab !== "notes") notesOpenId = null;
+  render({ scrollTo: tabScroll[tab] || 0 });
+}
+function goTo(tab, domId) {
+  tabScroll[activeTab] = window.scrollY;
+  activeTab = tab;
+  searchText = "";
+  render({ scrollTo: 0 });
+  const el = document.getElementById(domId);
+  if (el) el.scrollIntoView({ block: "start" });
+}
+function openTea(id) {
+  const tea = getTea(id);
+  if (!tea) return;
+  typeFilterBy.cabinet = "all";
+  teaOpenId = String(id);
+  teaOpenSections.clear();
+  goTo("cabinet", "tea-" + id);
+}
+function openRecord(key) {
+  if (!getRecord(key)) return;
+  typeFilterBy.records = "all";
+  recordOpenKey = key;
+  goTo("records", "rec-" + key);
+}
+function openNote(noteId) {
+  const note = allNotes.find(function (n) { return n.id === noteId; });
+  if (!note) return;
+  notesKind = note.kind;
+  notesOpenId = note.id;
+  goTo("notes", "note-" + note.id);
+}
+
+appEl.addEventListener("click", function (event) {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+  const action = target.getAttribute("data-action");
+  const id = target.getAttribute("data-id");
+  if (action === "retry-load") reloadFresh();
+  else if (action === "tab") { if (target.getAttribute("data-tab") !== activeTab) switchTab(target.getAttribute("data-tab")); }
+  else if (action === "toggle-record") {
+    recordOpenKey = recordOpenKey === id ? null : id;
+    render({ keepScroll: true });
+    keepInView(document.getElementById("rec-" + id));
+  }
+  else if (action === "toggle-tea") {
+    teaOpenId = teaOpenId === id ? null : id;
+    teaOpenSections.clear();
+    render({ keepScroll: true });
+    keepInView(document.getElementById("tea-" + id));
+  }
+  else if (action === "toggle-tea-section") {
+    const key = target.getAttribute("data-section");
+    const opening = !teaOpenSections.has(key);
+    if (opening) teaOpenSections.add(key); else teaOpenSections.delete(key);
+    render({ keepScroll: true });
+    const item = document.getElementById("tea-" + teaOpenId);
+    if (opening && item) keepInView(document.getElementById("tea-" + teaOpenId + "-" + key), item.querySelector(".tea-row"));
+  }
+  else if (action === "toggle-note") {
+    notesOpenId = notesOpenId === id ? null : id;
+    render({ keepScroll: true });
+    keepInView(document.getElementById("note-" + id));
+  }
+  else if (action === "type-filter") { typeFilterBy[target.getAttribute("data-tab")] = target.getAttribute("data-type"); render({ keepScroll: true }); }
+  else if (action === "note-kind") { notesKind = target.getAttribute("data-kind"); notesOpenId = null; render({ keepScroll: true }); }
+  else if (action === "reset-filters") { typeFilterBy[activeTab] = "all"; render({ keepScroll: true }); }
+  else if (action === "clear-search") { searchText = ""; render({ keepScroll: true }); }
+  else if (action === "open-tea") openTea(id);
+  else if (action === "open-record") openRecord(target.getAttribute("data-key"));
+  else if (action === "open-note") openNote(target.getAttribute("data-note-id"));
+});
+
+/* ================= 새로고침 =================
+   홈 화면 앱에는 새로고침 버튼이 없고 브라우저의 당겨서 새로고침은 막혀 있으니,
+   맨 위에서 아래로 당겼다 놓으면 앱이 새 페이지를 받는다 */
+const PULL_TRIGGER = 72;
+const pullEl = document.createElement("div");
+pullEl.className = "pull-refresh";
+pullEl.setAttribute("aria-hidden", "true");
+pullEl.innerHTML = '<span class="pull-refresh-icon">' + ICON_REFRESH + '</span><span class="pull-refresh-text"></span>';
+document.body.appendChild(pullEl);
+let pullStart = null;
+let pullDistance = 0;
+function setPull(distance, state) {
+  pullDistance = distance;
+  pullEl.style.setProperty("--pull", Math.min(distance, PULL_TRIGGER * 1.4) + "px");
+  pullEl.querySelector(".pull-refresh-icon").style.transform = state === "loading" ? "" : "rotate(" + Math.round(distance * 4) + "deg)";
+  pullEl.dataset.state = state;
+  pullEl.querySelector(".pull-refresh-text").textContent = state === "loading" ? "새로 불러오는 중" : state === "ready" ? "놓으면 새로고침" : "당겨서 새로고침";
+}
+window.addEventListener("touchstart", function (event) {
+  pullStart = event.touches.length === 1 && window.scrollY <= 1 && !lightboxOpen && pullEl.dataset.state !== "loading" ? event.touches[0].clientY : null;
+}, { passive: true });
+window.addEventListener("touchmove", function (event) {
+  if (pullStart === null) return;
+  if (event.touches.length !== 1) { pullStart = null; setPull(0, ""); return; }
+  const distance = (event.touches[0].clientY - pullStart) * 0.5;
+  if (distance <= 0 || window.scrollY > 1) { if (pullDistance) setPull(0, ""); return; }
+  setPull(distance, distance >= PULL_TRIGGER ? "ready" : "pull");
+}, { passive: true });
+window.addEventListener("touchend", function () {
+  if (pullStart === null) return;
+  pullStart = null;
+  if (pullDistance >= PULL_TRIGGER) { setPull(PULL_TRIGGER, "loading"); reloadFresh(); }
+  else setPull(0, "");
+}, { passive: true });
+window.addEventListener("touchcancel", function () { pullStart = null; setPull(0, ""); }, { passive: true });
+
+/* 폰에 남은 예전 화면 알아채기: 올라가 있는 index.html의 스타일 · 스크립트가 이 페이지와 다르면 새 페이지를 연다(5분에 한 번까지) */
+const STALE_KEY = "tea-stale-reload";
+function checkForNewVersion() {
+  fetch("index.html?v=" + Date.now(), { cache: "no-store" }).then(function (res) { return res.ok ? res.text() : ""; }).then(function (text) {
+    if (!text) return;
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    const pick = function (d) { return ["style", "script"].map(function (tag) { const el = d.querySelector(tag); return el ? el.textContent : ""; }).join("\n"); };
+    if (pick(doc) === pick(document)) return;
+    let last = 0;
+    try { last = Number(sessionStorage.getItem(STALE_KEY)) || 0; } catch (e) { return; }
+    if (Date.now() - last < 5 * 60 * 1000) return;
+    try { sessionStorage.setItem(STALE_KEY, String(Date.now())); } catch (e) { return; }
+    reloadFresh();
+  }).catch(function () {});
+}
+/* 1분 넘게 다른 앱에 있다가 돌아오면 기록과 사전을 조용히 다시 받아, 바뀐 게 있으면 그 자리에서 다시 그린다 */
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (loadState !== "ready" || !hiddenAt || Date.now() - hiddenAt < 60000) return;
+  hiddenAt = 0;
+  checkForNewVersion();
+  Promise.all([fetchJSON("data/teas.json"), fetchJSON("data/notes.json")]).then(function (results) {
+    const teasText = JSON.stringify(results[0]);
+    const notesText = JSON.stringify(results[1]);
+    if (teasText === teasSource && notesText === notesSource) return;
+    if (notesText !== notesSource) {
+      try { buildNotes(results[1]); notesSource = notesText; notesFailed = false; } catch (e) { reloadFresh(); return; }
+    }
+    teas = Array.isArray(results[0]) ? results[0] : [];
+    teasSource = teasText;
+    if (!lightboxOpen && document.activeElement && document.activeElement.id !== "search") render({ keepScroll: true });
+    else if (!lightboxOpen) refreshBody();
+  }).catch(function () {});
+});
+
+loadData();
+    </script>
+  </body>
+</html>

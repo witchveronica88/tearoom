@@ -1,0 +1,186 @@
+# Tearoom (차 노트)
+
+A personal tea log served by GitHub Pages at https://witchveronica88.github.io/tearoom/.
+It records the teas the owner has (찻장) and every time they drink one (기록). It is public, and separate from the owner's private shared notes (witchveronica88/tea-note): never copy class-note content from there.
+The UI is in Korean. Write user-facing text in Korean, in plain, natural sentences.
+The structure follows the owner's wine log (witchveronica88/wine); when a rule here is silent, do what that repo's CLAUDE.md does.
+
+## Working with the owner
+
+- The owner is a beginner at computers and speaks Korean. Answer in short, easy Korean; don't list file names or code terms.
+- The owner wants every change live right away: commit and push straight to `main`, without creating branches or pull requests. GitHub Pages deploys `main` (root) within a minute or two.
+- There is no in-app add, edit or delete. The owner sends a message, and Claude changes `data/teas.json` (and `photos/`).
+
+## Publishing changes
+
+Browsers may keep the previous `index.html` for up to 10 minutes after a deploy (GitHub Pages sends `max-age=600`), while `data/*.json` is fetched fresh. So:
+- When the shape of a data file changes, the new `index.html` must still read the old shape (prefer adding fields over renaming or removing them).
+- Refreshing: browser pull-to-refresh is blocked (`overscroll-behavior: none`), so the app has its own: pulling down at the top past 72px reloads a fresh page (`?r=…`) and keeps the current bottom tab. Coming back to the app after more than a minute re-fetches `teas.json` and `notes.json` and redraws in place when something changed.
+- Old copies of the app: on start and on coming back, the app fetches `index.html?v=…` (no-store) and compares its `<style>` and `<script>` with its own. If they differ it reloads a fresh page (at most once per 5 minutes, sessionStorage `tea-stale-reload`). No version number to bump.
+- If loading fails, the app reloads itself once at a fresh URL (sessionStorage `tea-fresh-reload`), then shows the error screen with 다시 시도. 기록 and 찻장 never wait on `notes.json`: if only the notes fail, 사전 says so.
+
+## Layout
+
+- `index.html`: the whole app (CSS + vanilla JS, no build step). It loads `data/teas.json` and `data/notes.json` with `fetch`.
+- `data/teas.json`: every tea, with its drinking sessions inside. The source of truth.
+- `data/notes.json`: the dictionary (사전): `types` (다류), `regions` (산지), `basics` (개념). Each row is `[title, subtitle, summary, [aliases], group]`: subtitle is the original name (Chinese characters, or English), group is the gray label it sits under (산지: `중국 운남`, `한국` …; 개념: `만들기` · `맛과 향` · `우리기` · `보관`; 다류: `""`). `details.<kind>.<title>` holds `[label, text]` pairs. `images` is `{ "kind:title": { url, credit } }`, empty for now (same rules as the wine repo's "Note photos").
+- `photos/NNN.webp` and `photos/NNN-thumb.webp`: the photo for tea id NNN (3 digits). The thumb (40×56 in the row) should be mostly the wrapper or cake face; crop tighter when the photo shows a lot of table.
+- `tools/add_photo.py <image> <id>`: makes the two webp files.
+- `tools/check.py`: validates both data files. Run it before every commit; it must say `ok`.
+- `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png`: home-screen app.
+
+## 입력 규칙 (Adding a tea or a session)
+
+A record has two kinds of information: what the owner tells you (내 기록) and what you research (조사). Never mix them: research never goes into the owner's fields, and the owner's fields are never invented. If the owner didn't say it, leave it empty.
+
+### What the owner sends
+
+Only a photo is needed. The template (also in README.md):
+
+```
+사진: 포장이나 병차 앞면 (뒷면이 있으면 같이)
+차 이름:
+마신 날: (비워 두면 찻장에만 들어감)
+우린 양·물 온도·다기:
+별점:
+한줄평:
+메모:
+산 곳·무게·가격:
+```
+
+- No 마신 날 → the tea goes into 찻장 only, with `sessions: []`.
+- A tea already in 찻장 drunk again ("○○ 오늘 또 마심, 5g 95도, 별 4") → append one session to that tea's `sessions` and bump `updated_at`. Don't create a second tea.
+- "다 마셨어" → `status: "finished"`, `remaining: ""`.
+- Missing optional fields stay empty. Don't ask again for them.
+
+### What you fill in
+
+Read the wrapper first (name, year, maker, weight, mountain/region), then research the rest: 특징, 시음 노트, 가격, 조사 메모. Write plain "~다." sentences. When the tasting text comes from another year or a general source, say so once in `basis_note`. Convert foreign prices to KRW and record the date in `exchange_rate_date`.
+
+### Tea fields (in this order; `tools/check.py` enforces it)
+
+Empty text is `""`, an unknown number is `null`.
+
+| section | field | rule |
+| --- | --- | --- |
+| 포장 정보 | `id` | integer, next free id (`python3 tools/check.py` prints it) |
+| | `name` | as printed on the wrapper (Chinese, English …) |
+| | `name_ko` | Korean name, bold row title: `노반장 고수 생차`. `name` shows under it in gray |
+| | `tea_type` | `green` 녹차, `white` 백차, `yellow` 황차, `oolong` 우롱, `black` 홍차, `sheng` 생차, `shou` 숙차, `dark` 흑차, `blend` 블렌드 |
+| | `country`, `region` | Korean. `region` is the area or mountain, using 사전 names so they link: `운남 맹해 노반장` |
+| | `cultivar` | cultivar or grade: `고수`, `단주`, `대홍포`, `우전` |
+| | `year` | year and season as text: `2019`, `2023 봄`, or `""` |
+| | `form` | `산차`, `병차`, `전차`, `타차`, `티백` … |
+| | `weight_g` | package weight in grams (number) |
+| | `photo_url`, `photo_thumbnail_url` | `photos/NNN.webp`, `photos/NNN-thumb.webp` |
+| 내 기록 (owner) | `status` | `owned` (보유 중) or `finished` (다 마심) |
+| | `remaining` | what's left, the owner's words: `반 편`, `약 50g`, or `""` |
+| | `price_krw`, `purchase_place` | what the owner paid and where. A gift is `purchase_place: "선물"`, `price_krw: null`. The app works out the price per 100g from `price_krw` and `weight_g` |
+| 조사 (research) | `features` | 특징: one or two sentences on what makes this tea itself |
+| | `aroma`, `taste`, `finish` | 시음 노트 (향 · 맛 · 여운), one to three sentences each, no source talk inside |
+| | `basis_note` | one sentence when the tasting text isn't for this exact tea/year |
+| | `buy_verdict` | price lines, see 가격 규칙 |
+| | `exchange_rate_date` | `YYYY-MM-DD` or `null` |
+| | `info_notes` | `• ` lines, one fact each (maker, mountain, year, method, storage). Don't repeat the basic facts |
+| | `sessions` | list of drinking sessions, oldest first (append new ones at the end; the index is part of the record's address) |
+| system | `created_at`, `updated_at` | ISO timestamps. Bump `updated_at` on every edit |
+
+### Session fields (all owner fields, in this order)
+
+| field | rule |
+| --- | --- |
+| `date` | `YYYY-MM-DD`, required |
+| `place` | where, short |
+| `amount_g`, `water_temp` | numbers (g, ℃) or `null` |
+| `teaware` | `개완`, `자사호` … (links to 사전) |
+| `steeping` | time and number of steeps, the owner's words: `10초부터 5초씩, 8번` |
+| `aroma`, `taste`, `liquor`, `leaves` | the owner's 향 · 맛 · 수색 · 엽저 notes |
+| `rating` | stars × 2 (1–10) or `null` |
+| `my_comment` | 한줄평, the owner's words |
+| `personal_notes` | 메모: company, food, situation |
+
+### Steps
+
+1. `python3 tools/check.py` for the next id.
+2. Crop the photo if needed, then `python3 tools/add_photo.py <image> <id>`.
+3. Edit `data/teas.json` (sorted by `id`, 2-space indent, `ensure_ascii=False`). If the region has no 산지 note, add one (row + details) or an alias.
+4. `python3 tools/check.py` must say `ok`; look at its warnings.
+5. Commit the JSON and photos together and push to `main`.
+
+Never paste base64 images into JSON or HTML.
+
+## 가격 규칙
+
+- The owner records a tea after buying it, so the record answers "how much is this tea worth", not "should I buy it".
+- `buy_verdict` lines are all `• 이름: 내용` (name up to 6 characters).
+- Line 1 is `• 적정가격: 국내 100g당 10만원 이하`: a short noun phrase, per 100g, always with 원. It is the only price shown up top, right after the owner's 구매.
+- Everything else is 가격 근거, one price or one reason per line, starting with `• 시세: …` (what it sells for now). Foreign prices always carry KRW: `• 중국: 2,000위안, 약 40만원`. Names: `시세`, `국내`, a country, `직구`, `예상`, `참고`.
+- No scores, ratings or reviews in prices (`tools/check.py` refuses them).
+- A gift with no known price may skip 적정가격 and start with 시세.
+
+## Checking the app
+
+```sh
+python3 -m http.server 8765   # then open http://localhost:8765/
+```
+
+`fetch` does not work from `file://`. Check at 360px (no sideways scroll), an 800px portrait tablet and a 1280px landscape screen, in light and dark mode, with no console errors.
+
+## Design rules (디자인 규칙)
+
+Text uses exactly four sizes, as tokens on `:root`; every `font-size` uses one of them, with its line-height token:
+
+| token | size | use |
+| --- | --- | --- |
+| `--fs-xl` | 24px | screen title |
+| `--fs-l` | 18px | headings |
+| `--fs-m` | 16px | body text (never smaller) |
+| `--fs-s` | 14px | dates, labels, tabs, gray lines |
+
+- Width: content and the fixed bottom tab bar share `--content-max` (720px), centered; phones fill the screen. Sticky things (tab bar, pill row, opened titles) line up with the content edges.
+- No explanation text on screen (no how-to sentences, captions or "검색 결과" lines). Titles, labels and buttons are complete words or noun phrases. Dates, sources and caveats go in a gray line only where needed.
+- No repeated information: a count on a pill is not repeated, no card title repeats the picked pill.
+
+### Colors
+
+Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apart by the thin `--border`, not by shadow. Text warm near-black, secondary warm gray (`--dim`). The one accent is tea-leaf green (`--accent` #356640; #9cc9a0 in dark mode) for links, the selected tab and pills, and the opened bar. Every color is a `:root` token with a dark-mode value. Keep text/accent contrast at 4.5:1 or more on `--bg`, `--surface`, `--disclosure-bg` in both modes. The owner may later prefer another accent (홍차 brown etc.); change only the tokens.
+
+### Screen
+
+- Title "차 노트" centered at the top (`.brand-row`, `--fs-xl`, weight 500, double lines on both sides). Not sticky.
+- Search box under it on every tab ("차, 다류, 산지, 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("마신 기록 · n번", "찻장 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"). Rows open in place. Clearing the box or switching tabs ends the search.
+- Bottom tabs: 기록 · 찻장 · 사전. The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
+
+### Fold cards (카드 규칙)
+
+- A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
+- Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Radius 16px, padding 20px, 16px between cards.
+- Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 14px behind a 2px gray guide line.
+- Tea rows: photo (40×56, 4px corners, light shadow), `name_ko` (bold), `name` (gray), one gray line (다류 · 연도 · 산지), and on the right the date with ＋ under it (찻장 rows: ＋ only).
+
+### Opened content (펼친 내용의 공통 서식)
+
+- Label column: label in a 64px left column (`--fs-s` gray bold), content on the right in `--fs-m`; short facts 6px apart (`.facts`), text items 16px apart (`.text-items`). No boxes, no dividers.
+- Spacing: 16px from the title row to the first content and between parts. Ending in text → 20px bottom. Ending in a list of rows (date list, inner ＋ rows) → no extra bottom space; the next row's line closes it.
+- Names of 사전 notes inside any text are shown in accent color only (no bold) and open the note (`linkAllNotes`): longer name wins, a note never links to itself, each note once per block, names under two characters never match. 다류 and 산지 facts use their own one-kind matching.
+
+### 기록 (마신 기록)
+
+- Every session of every tea, newest first. One card per year with a gray "2026년" label; the first card's label row holds the sort menu (최근 마신 순 · 별점 높은 순 (once any rating exists) · 이름 순). 별점 높은 순 is one card with no year label.
+- Pills: 다류 with counts (전체 · 생차 · 숙차 …), only when there are two or more kinds.
+- Row date is month.day (26.10.5 when the sort has no year card).
+- Opened: ★ rating and 한줄평 on one line → facts 장소 · 양 · 물 온도 · 다기 · 우림 → text items 향 · 맛 · 수색 · 엽저 · 메모 → one row "찻장 | tea name" that opens the tea in 찻장.
+
+### 찻장
+
+- One card of teas the owner has (`status: owned`), with the sort menu (최근 들인 순 · 최근 마신 순 · 이름 순); below it a card labeled "다 마신 차" for finished teas. Pills: 다류 with counts.
+- Opened, in order: photo (tap → full-screen lightbox with pinch zoom) → facts 구매 (price with 100g당 · place) · 적정가격 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 남은 양 (or 상태 다 마심) → 특징 → the dates this tea was drunk (date + 한줄평, or brewing summary; tap opens that record in 기록) → inner ＋ rows 가격 근거 · 시음 노트 · 조사 메모.
+- 가격 근거: the `buy_verdict` lines after 적정가격 in label-column format, then a gray "YYYY.MM.DD 환율 기준" line.
+
+### 사전
+
+- Pills: 다류 · 산지 · 개념, with counts. 산지 and 개념 are split by gray group labels.
+- A collapsed note shows its name (bold) and a gray line: subtitle · "찻장 n개" when teas match.
+- Opened: summary as the first label item (특징 for 다류 · 산지, 뜻 for 개념), then the details, then (다류 · 산지) the matching teas in 찻장, full card width: "보유 중" (bold) or "다 마심" (gray) and the tea name in accent; tapping opens it in 찻장. 보유 중 first.
+- Detail labels: 다류 만들기 · 맛 · 우리기 · 대표; 산지 환경 · 차 · 정보; 개념 설명 · 정보. Don't reuse 특징 or 뜻. One or two plain "~다." sentences each. Write only what you are sure of.
+- Every region in `teas.json` should link: add a note, or an alias for a different spelling. Don't add an alias that names a wider area than the note.
