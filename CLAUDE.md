@@ -1,7 +1,7 @@
 # Tearoom (차 노트)
 
 A personal tea log served by GitHub Pages at https://witchveronica88.github.io/tearoom/.
-It records the teas the owner has (찻장) and every time they drink one (기록). It is public, and separate from the owner's private shared notes (witchveronica88/tea-note): never copy class-note content from there.
+Every tea the owner sends (photos, messages) goes into 기록, with full details; the teas the owner keeps are marked 소장 (★) and also show in 찻장. It is public, and separate from the owner's private shared notes (witchveronica88/tea-note): never copy class-note content from there.
 The UI is in Korean. Write user-facing text in Korean, in plain, natural sentences.
 The structure follows the owner's wine log (witchveronica88/wine); when a rule here is silent, do what that repo's CLAUDE.md does.
 
@@ -40,7 +40,7 @@ Only a photo is needed. The template (also in README.md):
 ```
 사진: 포장이나 병차 앞면 (뒷면이 있으면 같이)
 차 이름:
-마신 날: (비워 두면 찻장에만 들어감)
+마신 날:
 우린 양·물 온도·다기:
 별점:
 한줄평:
@@ -48,10 +48,11 @@ Only a photo is needed. The template (also in README.md):
 산 곳·무게·가격:
 ```
 
-- No 마신 날 → the tea goes into 찻장 only, with `sessions: []`.
-- A tea already in 찻장 drunk again ("○○ 오늘 또 마심, 5g 95도, 별 4") → append one session to that tea's `sessions` and bump `updated_at`. Don't create a second tea.
+- Every tea the owner sends becomes a record in 기록, even with no date (then `sessions: []`, and the row shows the day it was added).
+- 소장: when the owner says they keep the tea ("○○ 소장", "가지고 있어"), set `status: "owned"`; it gets a ★ in 기록 and shows in 찻장. Otherwise `status: "tasted"` (기록 only). The app can't save taps, so the owner marks 소장 in chat.
+- A tea already recorded drunk again ("○○ 오늘 또 마심, 5g 95도, 별 4") → append one session to that tea's `sessions` and bump `updated_at`. Don't create a second tea.
 - "다 마셨어" → `status: "finished"`, `remaining: ""`.
-- Teas only tasted somewhere (a class, a tea house) → `status: "tasted"` with one session. The owner said every tea photographed on 2026-11-30 was tasted only.
+- The owner said every tea photographed on 2026-11-30 was tasted only (`tasted`).
 - When the owner sends photos without dates, the photo's EXIF date may be used as the session date only when it is clear the photo was taken while drinking (cups on the table); say so to the owner.
 - Missing optional fields stay empty. Don't ask again for them.
 
@@ -75,7 +76,7 @@ Empty text is `""`, an unknown number is `null`.
 | | `form` | `산차`, `병차`, `전차`, `타차`, `티백` … |
 | | `weight_g` | package weight in grams (number) |
 | | `photo_url`, `photo_thumbnail_url` | `photos/NNN.webp`, `photos/NNN-thumb.webp` |
-| 내 기록 (owner) | `status` | `owned` (보유 중), `finished` (다 마심) or `tasted` (맛만 봄: drunk at a class or tasting, not owned) |
+| 내 기록 (owner) | `status` | `owned` (소장 ★: in 기록 and 찻장), `finished` (was 소장, now 다 마심: 찻장's 다 마신 차 card) or `tasted` (not kept: 기록 only) |
 | | `remaining` | what's left, the owner's words: `반 편`, `약 50g`, or `""` |
 | | `price_krw`, `purchase_place` | what the owner paid and where. A gift is `purchase_place: "선물"`, `price_krw: null`. The app works out the price per 100g from `price_krw` and `weight_g` |
 | 조사 (research) | `features` | 특징: one or two sentences on what makes this tea itself |
@@ -150,7 +151,7 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 ### Screen
 
 - Title "차 노트" centered at the top (`.brand-row`, `--fs-xl`, weight 500, double lines on both sides). Not sticky.
-- Search box under it on every tab ("차, 다류, 산지, 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("마신 기록 · n번", "찻장 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"). Rows open in place. Clearing the box or switching tabs ends the search.
+- Search box under it on every tab ("차, 다류, 산지, 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Rows open in place. Clearing the box or switching tabs ends the search.
 - Bottom tabs: 기록 · 찻장 · 사전. The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
 
 ### Fold cards (카드 규칙)
@@ -158,31 +159,39 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 - A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
 - Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Radius 16px, padding 20px, 16px between cards.
 - Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 14px behind a 2px gray guide line.
-- Tea rows: photo (40×56, 4px corners, light shadow), `name_ko` (bold), `name` (gray), one gray line (다류 · 연도 · 산지), and on the right the date with ＋ under it (찻장 rows: ＋ only).
+- Tea rows: photo (40×56, 4px corners, light shadow), `name_ko` (bold), `name` (gray), one gray line (다류 · 연도 · 산지), and on the right the date with ＋ under it (찻장 rows: ＋ only). In 기록 and search results a 소장 tea has an accent ★ after its name; 찻장 rows have none (they are all 소장).
 
 ### Opened content (펼친 내용의 공통 서식)
 
 - Label column: label in a 64px left column (`--fs-s` gray bold), content on the right in `--fs-m`; short facts 6px apart (`.facts`), text items 16px apart (`.text-items`). No boxes, no dividers.
-- Spacing: 16px from the title row to the first content and between parts. Ending in text → 20px bottom. Ending in a list of rows (date list, inner ＋ rows) → no extra bottom space; the next row's line closes it.
+- Spacing: 16px from the title row to the first content and between parts. Ending in text → 20px bottom. Ending in a list of rows (inner ＋ rows) → no extra bottom space; the next row's line closes it.
 - Names of 사전 notes inside any text are shown in accent color only (no bold) and open the note (`linkAllNotes`): longer name wins, a note never links to itself, each note once per block, names under two characters never match. 다류 and 산지 facts use their own one-kind matching.
 
-### 기록 (마신 기록)
+### 기록
 
-- Every session of every tea, newest first. One card per year with a gray "2026년" label; the first card's label row holds the sort menu (최근 마신 순 · 별점 높은 순 (once any rating exists) · 이름 순). 별점 높은 순 is one card with no year label.
+- Every tea, one row each, newest first by its date: the last day it was drunk, or the day it was added when never drunk. One card per year with a gray "2026년" label; the first card's label row holds the sort menu (최근 순 · 별점 높은 순 (once any rating exists) · 이름 순). 별점 높은 순 is one card with no year label.
 - Pills: 다류 with counts (전체 · 생차 · 숙차 …), only when there are two or more kinds.
 - Row date is month.day (26.10.5 when the sort has no year card).
-- Opened: ★ rating and 한줄평 on one line → facts 장소 · 양 · 물 온도 · 다기 · 우림 → text items 향 · 맛 · 수색 · 엽저 · 메모 → one row "찻장 | tea name" that opens the tea in 찻장.
 
 ### 찻장
 
-- One card of teas the owner has (`status: owned`), with the sort menu (최근 들인 순 · 최근 마신 순 · 이름 순); below it a card labeled "다 마신 차" for finished teas, then a card labeled "맛본 차" for tasted teas. Pills: 다류 with counts.
-- Opened, in order: photo (tap → full-screen lightbox with pinch zoom) → facts 구매 (price with 100g당 · place) · 적정가격 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 남은 양 (or 상태 다 마심) → 특징 → the dates this tea was drunk (date + 한줄평, or brewing summary; tap opens that record in 기록) → inner ＋ rows 가격 근거 · 시음 노트 · 조사 메모.
+- Only 소장 teas: one card of `owned` teas with the sort menu (최근 들인 순 · 최근 마신 순 · 이름 순), and below it a card labeled "다 마신 차" for `finished`. Pills: 다류 with counts.
+
+### Opened tea (same in 기록, 찻장 and search)
+
+In order, skipping parts with no data:
+1. Photo (tap → full-screen lightbox with pinch zoom).
+2. 내 평가: the latest session's ★ rating and 한줄평 on one line.
+3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 소장 (보유 중, then 남은 양; or 다 마심) · 마신 날 (all dates, newest first) or 들인 날 when never drunk.
+4. 특징.
+5. Inner ＋ rows: one "내 기록" row per session that has more than a date (gray date beside the title; inside: ★ and 한줄평 when there are several sessions, facts 장소 · 양 · 물 온도 · 다기 · 우림, text items 향 · 맛 · 수색 · 엽저 · 메모), newest first → 가격 근거 → 시음 노트 → 조사 메모.
 - 가격 근거: the `buy_verdict` lines after 적정가격 in label-column format, then a gray "YYYY.MM.DD 환율 기준" line.
+- Each tab keeps its own open tea; switching tabs closes the inner rows.
 
 ### 사전
 
 - Pills: 다류 · 산지 · 개념, with counts. 산지 and 개념 are split by gray group labels.
-- A collapsed note shows its name (bold) and a gray line: subtitle · "찻장 n개" when teas match.
-- Opened: summary as the first label item (특징 for 다류 · 산지, 뜻 for 개념), then the details, then (다류 · 산지) the matching teas in 찻장, full card width: "보유 중" (bold), "다 마심" or "맛봄" (gray) and the tea name in accent; tapping opens it in 찻장. 보유 중 first, 맛봄 last.
+- A collapsed note shows its name (bold) and a gray line: subtitle · "기록 n개" when teas match.
+- Opened: summary as the first label item (특징 for 다류 · 산지, 뜻 for 개념), then the details, then (다류 · 산지) the matching teas, full card width, newest first: the row date (gray) and the tea name in accent (★ when 소장); tapping opens it in 기록.
 - Detail labels: 다류 만들기 · 맛 · 우리기 · 대표; 산지 환경 · 차 · 정보; 개념 설명 · 정보. Don't reuse 특징 or 뜻. One or two plain "~다." sentences each. Write only what you are sure of.
 - Every region in `teas.json` should link: add a note, or an alias for a different spelling. Don't add an alias that names a wider area than the note.

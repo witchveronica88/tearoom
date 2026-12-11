@@ -197,6 +197,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .tea-thumb svg { width: 22px; height: 22px; fill: none; stroke: var(--deco); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tea-row-copy { min-width: 0; display: grid; gap: 2px; }
 .tea-row-name { font-size: var(--fs-m); line-height: var(--lh-s); font-weight: 700; overflow-wrap: anywhere; }
+.own-mark { margin-left: 6px; color: var(--accent); font-weight: 400; } /* 소장 표시 */
 .tea-row-orig, .tea-row-meta { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
 .tea-row-side { align-self: start; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 1px; }
 .tea-row-side:not(:has(.tea-row-date)) { align-self: center; padding-top: 0; }
@@ -236,7 +237,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 /* 펼친 내용: 제목 → 첫 내용 16px, 부분 사이 16px, 글로 끝나면 20px, 줄 목록으로 끝나면 그 줄이 끝까지 */
 .tea-body { display: flow-root; padding: 16px var(--card-pad) var(--card-pad); }
-.tea-body:has(> .tea-sections:last-child), .tea-body:has(> .date-list:last-child) { padding-bottom: 0; }
+.tea-body:has(> .tea-sections:last-child) { padding-bottom: 0; }
 .tea-photo { height: 260px; border-radius: 8px; overflow: hidden; background: var(--photo-bg); }
 .tea-mine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .tea-mine .rating { font-weight: 700; }
@@ -399,9 +400,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .pull-refresh-icon { display: grid; place-items: center; }
 .pull-refresh svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: spin .8s linear infinite; }
-/* 펼친 내용의 부분 사이 16px (위 규칙들의 margin: 0보다 나중에 둔다). 날짜 목록 바로 뒤의 ＋ 줄은 붙인다 */
+/* 펼친 내용의 부분 사이 16px (위 규칙들의 margin: 0보다 나중에 둔다) */
 .tea-body > * + * { margin-top: 16px; }
-.tea-body > .date-list + .tea-sections { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .loader, .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: none; }
 }
@@ -628,8 +628,7 @@ const tabScroll = {};
 const typeFilterBy = { records: "all", cabinet: "all" };
 const sortBy = { records: "recent", cabinet: "added" };
 let searchText = "";
-let recordOpenKey = null; /* "차id-순서" */
-let teaOpenId = null;
+const openIdBy = { records: null, cabinet: null, notes: null }; /* 탭마다 펼친 차 하나 */
 let teaOpenSections = new Set();
 let notesKind = "types";
 let notesOpenId = null;
@@ -640,28 +639,10 @@ function teaOriginalName(tea) { return tea.name_ko && tea.name && tea.name !== t
 function typeLabel(tea) { return typeLabels[tea.tea_type] || ""; }
 function teaPlace(tea) { return tea.region || tea.country || ""; }
 function isFinished(tea) { return tea.status === "finished"; }
-function isTasted(tea) { return tea.status === "tasted"; } /* 가지지 않고 맛만 본 차 */
-const statusLabels = { owned: "보유 중", finished: "다 마심", tasted: "맛봄" };
+const statusLabels = { owned: "소장", finished: "다 마심", tasted: "" };
 function teaSessions(tea) { return Array.isArray(tea.sessions) ? tea.sessions : []; }
 function lastDrunk(tea) {
   return teaSessions(tea).reduce(function (max, s) { return String(s.date || "") > max ? String(s.date || "") : max; }, "");
-}
-/* 마신 기록 전체: 차마다 sessions를 펼쳐 하나의 목록으로 */
-function allRecords() {
-  const list = [];
-  teas.forEach(function (tea) {
-    teaSessions(tea).forEach(function (s, i) { if (s && s.date) list.push({ key: tea.id + "-" + i, tea: tea, s: s }); });
-  });
-  return list;
-}
-function getRecord(key) {
-  const parts = String(key).split("-");
-  const tea = getTea(parts[0]);
-  const s = tea ? teaSessions(tea)[Number(parts[1])] : null;
-  return s ? { key: String(key), tea: tea, s: s } : null;
-}
-function brewSummary(s) {
-  return [hasValue(s.amount_g) ? s.amount_g + "g" : "", hasValue(s.water_temp) ? s.water_temp + "도" : "", s.teaware || ""].filter(Boolean).join(" · ");
 }
 
 /* ================= 사진 확대 ================= */
@@ -828,7 +809,7 @@ function rowHTML(opts) {
   return '<article class="tea-item' + (opts.open ? " open" : "") + '" id="' + opts.domId + '">'
     + '<button class="tea-row" data-action="' + opts.action + '" data-id="' + esc(opts.id) + '" aria-expanded="' + opts.open + '">'
     + thumbHTML(tea)
-    + '<span class="tea-row-copy"><strong class="tea-row-name">' + esc(teaTitle(tea)) + "</strong>"
+    + '<span class="tea-row-copy"><strong class="tea-row-name">' + esc(teaTitle(tea)) + (opts.mark ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</strong>"
     + (original ? '<span class="tea-row-orig">' + esc(original) + "</span>" : "")
     + '<span class="tea-row-meta">' + esc(teaMeta(tea)) + "</span></span>"
     + '<span class="tea-row-side">' + (opts.side ? '<span class="tea-row-date">' + esc(opts.side) + "</span>" : "")
@@ -837,11 +818,11 @@ function rowHTML(opts) {
     + (opts.open ? opts.body() : "")
     + "</article>";
 }
-function sectionHTML(owner, key, title, inner) {
+function sectionHTML(owner, key, title, inner, small) {
   const isOpen = teaOpenSections.has(key);
   return '<section class="tea-section' + (isOpen ? " open" : "") + '" id="' + owner + "-" + key + '">'
     + '<button class="fold-row" data-action="toggle-tea-section" data-section="' + key + '" aria-expanded="' + isOpen + '">'
-    + '<span class="fold-row-copy"><strong>' + esc(title) + "</strong></span>"
+    + '<span class="fold-row-copy"><strong>' + esc(title) + "</strong>" + (small ? "<small>" + esc(small) + "</small>" : "") + "</span>"
     + '<span class="fold-sign">' + (isOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
     + (isOpen ? '<div class="tea-section-body">' + inner + "</div>" : "")
     + "</section>";
@@ -850,20 +831,38 @@ function emptyCardHTML(text) {
   return '<div class="fold-card"><div class="empty-card">' + ICON_CUP + "<p>" + esc(text) + "</p></div></div>";
 }
 
-/* ================= 기록 탭: 마신 기록을 날짜순으로, 연도마다 카드 한 장 ================= */
-function recordRowHTML(rec, withYear) {
+/* ================= 기록 · 찻장: 같은 차 줄, 같은 펼친 내용 =================
+   기록은 받은 차 전부(최근 순, 연도마다 카드 한 장), 찻장은 소장(★) 표시한 차만 */
+function isOwned(tea) { return tea.status === "owned" || !(tea.status in statusLabels); }
+function inCabinet(tea) { return isOwned(tea) || isFinished(tea); }
+/* 줄의 날짜: 마지막으로 마신 날, 마신 적이 없으면 들인 날 */
+function recordDate(tea) { return lastDrunk(tea) || String(tea.created_at || "").slice(0, 10); }
+function sessionsNewest(tea) {
+  return teaSessions(tea).map(function (s, i) { return { s: s, i: i }; })
+    .filter(function (x) { return x.s && x.s.date; })
+    .sort(function (a, b) { return String(b.s.date).localeCompare(String(a.s.date)) || b.i - a.i; });
+}
+function latestRated(tea) {
+  const hit = sessionsNewest(tea).find(function (x) { return hasValue(x.s.rating) || x.s.my_comment; });
+  return hit ? hit.s : null;
+}
+function teaRating(tea) { const s = latestRated(tea); return s && hasValue(s.rating) ? s.rating : 0; }
+function teaRowHTML(tea, side, mark) {
   return rowHTML({
-    tea: rec.tea, id: rec.key, domId: "rec-" + rec.key, action: "toggle-record",
-    open: recordOpenKey === rec.key, side: shortDate(rec.s.date, withYear),
-    body: function () { return recordBodyHTML(rec); }
+    tea: tea, id: tea.id, domId: "tea-" + tea.id, action: "toggle-tea",
+    open: openIdBy[activeTab] === String(tea.id), side: side || "", mark: mark && isOwned(tea),
+    body: function () { return teaBodyHTML(tea); }
   });
 }
-function recordBodyHTML(rec) {
-  const s = rec.s;
-  const hasRating = hasValue(s.rating);
-  let html = '<div class="tea-body">';
-  if (hasRating || s.my_comment) {
-    html += '<div class="tea-mine">' + (hasRating ? starsHTML(s.rating) : "") + (s.my_comment ? "<p>" + linkAllNotes(s.my_comment, linkContext()) + "</p>" : "") + "</div>";
+function per100g(tea) {
+  if (!hasValue(tea.price_krw) || !tea.weight_g) return null;
+  return Math.round(tea.price_krw / tea.weight_g * 100 / 100) * 100;
+}
+/* 한 번 마신 기록의 내용: 장소 · 우린 조건 · 향 · 맛 · 수색 · 엽저 · 메모 */
+function sessionInner(s, withMine) {
+  let html = "";
+  if (withMine && (hasValue(s.rating) || s.my_comment)) {
+    html += '<div class="tea-mine">' + (hasValue(s.rating) ? starsHTML(s.rating) : "") + (s.my_comment ? "<p>" + linkAllNotes(s.my_comment, linkContext()) + "</p>" : "") + "</div>";
   }
   const facts = [];
   if (s.place) facts.push(factHTML("장소", esc(s.place)));
@@ -880,80 +879,7 @@ function recordBodyHTML(rec) {
   if (s.leaves) notes.push(["엽저", linkAllNotes(s.leaves, ctx)]);
   if (s.personal_notes) notes.push(["메모", linkAllNotes(s.personal_notes, ctx)]);
   html += textItemsHTML(notes);
-  /* 어떤 차였는지: 누르면 찻장의 그 차로 */
-  html += '<div class="date-list"><button class="date-row" data-action="open-tea" data-id="' + esc(rec.tea.id) + '">'
-    + '<span class="date-cell">찻장</span><span class="link-cell">' + esc(teaTitle(rec.tea)) + "</span></button></div>";
-  return html + "</div>";
-}
-function filteredRecords() {
-  const filter = typeFilterBy.records;
-  const list = allRecords().filter(function (r) { return filter === "all" || r.tea.tea_type === filter; });
-  const mode = sortBy.records;
-  list.sort(function (a, b) {
-    if (mode === "rating") return (b.s.rating || 0) - (a.s.rating || 0) || String(b.s.date).localeCompare(String(a.s.date));
-    if (mode === "name") return String(b.s.date).slice(0, 4).localeCompare(String(a.s.date).slice(0, 4)) || teaTitle(a.tea).localeCompare(teaTitle(b.tea), "ko-KR") || String(b.s.date).localeCompare(String(a.s.date));
-    return String(b.s.date).localeCompare(String(a.s.date)) || b.key.localeCompare(a.key);
-  });
-  return list;
-}
-function sortSelectHTML(tab, options) {
-  return '<label class="sort-control"><span class="sr-only">정렬</span><select data-sort="' + tab + '" aria-label="정렬">'
-    + options.map(function (o) { return '<option value="' + o[0] + '"' + (sortBy[tab] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("")
-    + "</select></label>";
-}
-function recordSortHTML() {
-  const options = [["recent", "최근 마신 순"]];
-  if (allRecords().some(function (r) { return hasValue(r.s.rating); })) options.push(["rating", "별점 높은 순"]);
-  options.push(["name", "이름 순"]);
-  return sortSelectHTML("records", options);
-}
-function typePillsHTML(tab, items) {
-  const counts = {};
-  items.forEach(function (tea) { counts[tea.tea_type] = (counts[tea.tea_type] || 0) + 1; });
-  const kinds = Object.keys(typeLabels).filter(function (k) { return counts[k]; });
-  if (kinds.length < 2) return "";
-  const current = typeFilterBy[tab];
-  return '<div class="pill-row" role="group" aria-label="다류">'
-    + [["all", "전체", items.length]].concat(kinds.map(function (k) { return [k, typeLabels[k], counts[k]]; })).map(function (p) {
-      const on = current === p[0];
-      return '<button type="button" data-action="type-filter" data-tab="' + tab + '" data-type="' + p[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p[1]) + "</span><b>" + p[2] + "</b></button>";
-    }).join("") + "</div>";
-}
-function recordsBodyHTML() {
-  const all = allRecords();
-  if (all.length === 0) return emptyCardHTML("아직 마신 기록이 없습니다");
-  const pills = typePillsHTML("records", all.map(function (r) { return r.tea; }));
-  if (!pills) typeFilterBy.records = "all";
-  const list = filteredRecords();
-  if (list.length === 0) {
-    return pills + '<div class="fold-card"><div class="no-results"><p>해당하는 기록이 없습니다.</p><button class="text-button" data-action="reset-filters">전체 보기</button></div></div>';
-  }
-  const byRating = sortBy.records === "rating";
-  const groups = [];
-  list.forEach(function (rec) {
-    const year = byRating ? "" : String(rec.s.date).slice(0, 4);
-    const last = groups[groups.length - 1];
-    if (last && last.year === year) last.items.push(rec);
-    else groups.push({ year: year, items: [rec] });
-  });
-  return pills + groups.map(function (g, index) {
-    return '<div class="fold-card"><div class="card-head"><span class="group-label">' + (g.year ? esc(g.year) + "년" : "") + "</span>"
-      + (index === 0 ? recordSortHTML() : "") + "</div>"
-      + '<div class="tea-list">' + g.items.map(function (rec) { return recordRowHTML(rec, byRating); }).join("") + "</div></div>";
-  }).join("");
-}
-
-/* ================= 찻장 탭: 가진 차, 다 마신 차는 아래 카드에 따로 ================= */
-function teaRowHTML(tea, side) {
-  return rowHTML({
-    tea: tea, id: tea.id, domId: "tea-" + tea.id, action: "toggle-tea",
-    open: teaOpenId === String(tea.id), side: side || "",
-    body: function () { return teaBodyHTML(tea); }
-  });
-}
-function per100g(tea) {
-  if (!hasValue(tea.price_krw) || !tea.weight_g) return null;
-  return Math.round(tea.price_krw / tea.weight_g * 100 / 100) * 100;
+  return html;
 }
 function teaBodyHTML(tea) {
   /* 가격: 맨 앞의 "적정가격: …" 줄만 기본 정보로, 나머지 "이름: 내용" 줄은 가격 근거로 */
@@ -964,9 +890,15 @@ function teaBodyHTML(tea) {
     if (head) { fairPrice = head[1]; verdict.shift(); }
   }
   const tid = "tea-" + tea.id;
+  const sessions = sessionsNewest(tea);
   let html = '<div class="tea-body">';
   if (tea.photo_url) {
     html += '<div class="tea-photo" data-id="' + esc(tea.id) + '">' + pinchZoomHTML(tea.photo_thumbnail_url || tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
+  }
+  /* 내 평가: 가장 최근에 남긴 별점 · 한줄평 */
+  const mine = latestRated(tea);
+  if (mine) {
+    html += '<div class="tea-mine">' + (hasValue(mine.rating) ? starsHTML(mine.rating) : "") + (mine.my_comment ? "<p>" + linkAllNotes(mine.my_comment, linkContext()) + "</p>" : "") + "</div>";
   }
   const facts = [];
   /* 기록은 산 뒤에 남기니, 맨 앞은 산 값과 적정가격 */
@@ -981,22 +913,22 @@ function teaBodyHTML(tea) {
   if (tea.year) facts.push(factHTML("연도", esc(tea.year)));
   if (tea.form) facts.push(factHTML("형태", linkAllNotes(tea.form, linkContext())));
   if (tea.weight_g) facts.push(factHTML("무게", esc(tea.weight_g) + "g"));
-  if (isFinished(tea)) facts.push(factHTML("상태", "다 마심"));
-  else if (isTasted(tea)) facts.push(factHTML("상태", "맛만 봄"));
-  else if (tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
+  if (isFinished(tea)) facts.push(factHTML("소장", "다 마심"));
+  else if (isOwned(tea)) {
+    facts.push(factHTML("소장", "보유 중"));
+    if (tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
+  }
+  if (sessions.length) facts.push(factHTML("마신 날", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))));
+  else if (tea.created_at) facts.push(factHTML("들인 날", esc(formatDate(String(tea.created_at).slice(0, 10)))));
   html += factsHTML(facts);
   if (tea.features) html += textItemsHTML([["특징", linkAllNotes(tea.features, linkContext())]]);
-  /* 이 차를 마신 날: 누르면 그 기록으로 */
-  const sessions = teaSessions(tea).map(function (s, i) { return { s: s, key: tea.id + "-" + i }; })
-    .filter(function (x) { return x.s && x.s.date; })
-    .sort(function (a, b) { return String(b.s.date).localeCompare(String(a.s.date)); });
-  if (sessions.length > 0) {
-    html += '<div class="date-list">' + sessions.map(function (x) {
-      const label = x.s.my_comment || brewSummary(x.s) || "기록";
-      return '<button class="date-row" data-action="open-record" data-key="' + esc(x.key) + '"><span class="date-cell">' + esc(formatDate(x.s.date)) + '</span><span class="link-cell">' + esc(label) + "</span></button>";
-    }).join("") + "</div>";
-  }
+  /* 안쪽 ＋ 줄: 마신 날마다 내 기록(내용이 있을 때만) → 가격 근거 → 시음 노트 → 조사 메모 */
   let sections = "";
+  const many = sessions.length > 1;
+  sessions.forEach(function (x) {
+    const inner = sessionInner(x.s, many);
+    if (inner) sections += sectionHTML(tid, "s" + x.i, "내 기록", inner, formatDate(x.s.date));
+  });
   if (verdict.length > 0) {
     const ctx = linkContext();
     const rows = [];
@@ -1026,41 +958,88 @@ function teaBodyHTML(tea) {
   if (sections) html += '<div class="tea-sections">' + sections + "</div>";
   return html + "</div>";
 }
+function sortSelectHTML(tab, options) {
+  return '<label class="sort-control"><span class="sr-only">정렬</span><select data-sort="' + tab + '" aria-label="정렬">'
+    + options.map(function (o) { return '<option value="' + o[0] + '"' + (sortBy[tab] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("")
+    + "</select></label>";
+}
+function typePillsHTML(tab, items) {
+  const counts = {};
+  items.forEach(function (tea) { counts[tea.tea_type] = (counts[tea.tea_type] || 0) + 1; });
+  const kinds = Object.keys(typeLabels).filter(function (k) { return counts[k]; });
+  if (kinds.length < 2) return "";
+  const current = typeFilterBy[tab];
+  return '<div class="pill-row" role="group" aria-label="다류">'
+    + [["all", "전체", items.length]].concat(kinds.map(function (k) { return [k, typeLabels[k], counts[k]]; })).map(function (p) {
+      const on = current === p[0];
+      return '<button type="button" data-action="type-filter" data-tab="' + tab + '" data-type="' + p[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p[1]) + "</span><b>" + p[2] + "</b></button>";
+    }).join("") + "</div>";
+}
+function byRecent(a, b) {
+  return recordDate(b).localeCompare(recordDate(a)) || String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id;
+}
+/* 기록 탭: 받은 차 전부 */
+function recordsBodyHTML() {
+  if (teas.length === 0) return emptyCardHTML("아직 기록이 없습니다");
+  const pills = typePillsHTML("records", teas);
+  if (!pills) typeFilterBy.records = "all";
+  const filter = typeFilterBy.records;
+  const mode = sortBy.records;
+  const list = teas.filter(function (t) { return filter === "all" || t.tea_type === filter; });
+  if (list.length === 0) {
+    return pills + '<div class="fold-card"><div class="no-results"><p>해당하는 기록이 없습니다.</p><button class="text-button" data-action="reset-filters">전체 보기</button></div></div>';
+  }
+  list.sort(function (a, b) {
+    if (mode === "rating") return teaRating(b) - teaRating(a) || byRecent(a, b);
+    if (mode === "name") return recordDate(b).slice(0, 4).localeCompare(recordDate(a).slice(0, 4)) || teaTitle(a).localeCompare(teaTitle(b), "ko-KR");
+    return byRecent(a, b);
+  });
+  const options = [["recent", "최근 순"]];
+  if (teas.some(function (t) { return teaRating(t) > 0; })) options.push(["rating", "별점 높은 순"]);
+  options.push(["name", "이름 순"]);
+  const byRating = mode === "rating";
+  const groups = [];
+  list.forEach(function (tea) {
+    const year = byRating ? "" : recordDate(tea).slice(0, 4);
+    const last = groups[groups.length - 1];
+    if (last && last.year === year) last.items.push(tea);
+    else groups.push({ year: year, items: [tea] });
+  });
+  return pills + groups.map(function (g, index) {
+    return '<div class="fold-card"><div class="card-head"><span class="group-label">' + (g.year ? esc(g.year) + "년" : "") + "</span>"
+      + (index === 0 ? sortSelectHTML("records", options) : "") + "</div>"
+      + '<div class="tea-list">' + g.items.map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), byRating), true); }).join("") + "</div></div>";
+  }).join("");
+}
+/* 찻장 탭: 소장(★) 차, 다 마신 차는 아래 카드에 따로 */
 function sortTeas(list) {
   const mode = sortBy.cabinet;
   return list.slice().sort(function (a, b) {
     if (mode === "name") return teaTitle(a).localeCompare(teaTitle(b), "ko-KR");
     if (mode === "drunk") return lastDrunk(b).localeCompare(lastDrunk(a)) || String(b.created_at).localeCompare(String(a.created_at));
-    return String(b.created_at).localeCompare(String(a.created_at));
+    return String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id;
   });
 }
-function cabinetSortHTML() {
-  const options = [["added", "최근 들인 순"]];
-  if (allRecords().length > 0) options.push(["drunk", "최근 마신 순"]);
-  options.push(["name", "이름 순"]);
-  return sortSelectHTML("cabinet", options);
-}
 function cabinetBodyHTML() {
-  if (teas.length === 0) return emptyCardHTML("찻장이 비어 있습니다");
-  const pills = typePillsHTML("cabinet", teas);
+  const mine = teas.filter(inCabinet);
+  if (mine.length === 0) return emptyCardHTML("찻장이 비어 있습니다");
+  const pills = typePillsHTML("cabinet", mine);
   if (!pills) typeFilterBy.cabinet = "all";
   const filter = typeFilterBy.cabinet;
-  const list = sortTeas(teas.filter(function (t) { return filter === "all" || t.tea_type === filter; }));
-  const owned = list.filter(function (t) { return t.status === "owned" || !statusLabels[t.status]; });
+  const list = sortTeas(mine.filter(function (t) { return filter === "all" || t.tea_type === filter; }));
+  const owned = list.filter(isOwned);
   const finished = list.filter(isFinished);
-  const tasted = list.filter(isTasted);
+  const options = [["added", "최근 들인 순"]];
+  if (mine.some(function (t) { return lastDrunk(t); })) options.push(["drunk", "최근 마신 순"]);
+  options.push(["name", "이름 순"]);
   let html = pills;
-  html += '<div class="fold-card"><div class="card-head"><span class="group-label"></span>' + cabinetSortHTML() + "</div>"
+  html += '<div class="fold-card"><div class="card-head"><span class="group-label"></span>' + sortSelectHTML("cabinet", options) + "</div>"
     + (owned.length ? '<div class="tea-list">' + owned.map(function (t) { return teaRowHTML(t); }).join("") + "</div>"
       : '<div class="no-results"><p>가지고 있는 차가 없습니다.</p></div>')
     + "</div>";
   if (finished.length) {
     html += '<div class="fold-card"><div class="card-head"><span class="group-label">다 마신 차</span></div>'
       + '<div class="tea-list">' + finished.map(function (t) { return teaRowHTML(t); }).join("") + "</div></div>";
-  }
-  if (tasted.length) {
-    html += '<div class="fold-card"><div class="card-head"><span class="group-label">맛본 차</span></div>'
-      + '<div class="tea-list">' + tasted.map(function (t) { return teaRowHTML(t); }).join("") + "</div></div>";
   }
   return html;
 }
@@ -1074,7 +1053,7 @@ function linkedTeasFor(note) {
 function noteItemHTML(note) {
   const isOpen = notesOpenId === note.id;
   const linked = linkedTeasFor(note);
-  const summary = [note.subtitle, linked.length ? "찻장 " + linked.length + "개" : ""].filter(Boolean).join(" · ");
+  const summary = [note.subtitle, linked.length ? "기록 " + linked.length + "개" : ""].filter(Boolean).join(" · ");
   let html = '<article class="note-item' + (isOpen ? " open" : "") + '" id="note-' + note.id + '">'
     + '<button class="fold-row" data-action="toggle-note" data-id="' + note.id + '" aria-expanded="' + isOpen + '">'
     + '<span class="fold-row-copy"><strong>' + esc(note.title) + "</strong>" + (summary ? "<small>" + esc(summary) + "</small>" : "") + "</span>"
@@ -1087,14 +1066,10 @@ function noteItemHTML(note) {
     const items = (note.summary ? [[kind.summaryLabel, linkAllNotes(note.summary, ctx)]] : [])
       .concat(note.details.map(function (d) { return [d[0], linkAllNotes(d[1], ctx)]; }));
     html += textItemsHTML(items);
-    /* 찻장의 이 다류 · 산지 차: 가진 차가 먼저 */
+    /* 기록 속 이 다류 · 산지 차: 최근 순, 소장한 차는 ★ */
     if (linked.length) {
-      html += '<div class="drunk-list">' + linked.slice().sort(function (a, b) {
-        const rank = function (t) { return isTasted(t) ? 2 : isFinished(t) ? 1 : 0; };
-        return rank(a) - rank(b) || teaTitle(a).localeCompare(teaTitle(b), "ko-KR");
-      }).map(function (t) {
-        const owned = !isFinished(t) && !isTasted(t);
-        return '<button class="date-row" data-action="open-tea" data-id="' + esc(t.id) + '"><span class="date-cell' + (owned ? " is-strong" : "") + '">' + (statusLabels[t.status] || "보유 중") + '</span><span class="link-cell">' + esc(teaTitle(t)) + "</span></button>";
+      html += '<div class="drunk-list">' + linked.slice().sort(byRecent).map(function (t) {
+        return '<button class="date-row" data-action="open-tea" data-id="' + esc(t.id) + '"><span class="date-cell">' + esc(formatDate(recordDate(t))) + '</span><span class="link-cell">' + esc(teaTitle(t)) + (isOwned(t) ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</span></button>";
       }).join("") + "</div>";
     }
     html += "</div>";
@@ -1120,13 +1095,9 @@ function notesBodyHTML() {
 
 /* ================= 통합 검색 ================= */
 function isSearching() { return Boolean(searchText.trim()); }
-function recordMatches(rec, needle) {
-  const s = rec.s;
-  return [teaTitle(rec.tea), rec.tea.name, typeLabel(rec.tea), rec.tea.region, rec.tea.country, s.date, s.place, s.teaware, s.steeping, s.aroma, s.taste, s.liquor, s.leaves, s.my_comment, s.personal_notes]
-    .join(" ").toLocaleLowerCase("ko-KR").includes(needle);
-}
 function teaMatches(tea, needle) {
-  return [tea.name, tea.name_ko, typeLabel(tea), tea.country, tea.region, tea.cultivar, tea.year, tea.form, tea.purchase_place, tea.features, tea.aroma, tea.taste, tea.finish, tea.info_notes, tea.buy_verdict]
+  const own = teaSessions(tea).map(function (s) { return [s.date, s.place, s.teaware, s.steeping, s.aroma, s.taste, s.liquor, s.leaves, s.my_comment, s.personal_notes].join(" "); });
+  return [tea.name, tea.name_ko, typeLabel(tea), tea.country, tea.region, tea.cultivar, tea.year, tea.form, tea.purchase_place, tea.features, tea.aroma, tea.taste, tea.finish, tea.info_notes, tea.buy_verdict].concat(own)
     .join(" ").toLocaleLowerCase("ko-KR").includes(needle);
 }
 function noteMatches(note, needle) {
@@ -1137,15 +1108,10 @@ function searchResultsHTML() {
   const needle = query.toLocaleLowerCase("ko-KR");
   const noteNeedle = normalizeText(query);
   let html = "";
-  const recs = allRecords().filter(function (r) { return recordMatches(r, needle); }).sort(function (a, b) { return String(b.s.date).localeCompare(String(a.s.date)); });
-  if (recs.length) {
-    html += '<div class="fold-card"><div class="note-group-label search-label">마신 기록 · ' + recs.length + "번</div>"
-      + '<div class="tea-list">' + recs.map(function (r) { return recordRowHTML(r, true); }).join("") + "</div></div>";
-  }
-  const hits = sortTeas(teas.filter(function (t) { return teaMatches(t, needle); }));
+  const hits = teas.filter(function (t) { return teaMatches(t, needle); }).sort(byRecent);
   if (hits.length) {
-    html += '<div class="fold-card"><div class="note-group-label search-label">찻장 · ' + hits.length + "개</div>"
-      + '<div class="tea-list">' + hits.map(function (t) { return teaRowHTML(t, isFinished(t) || isTasted(t) ? statusLabels[t.status] : ""); }).join("") + "</div></div>";
+    html += '<div class="fold-card"><div class="note-group-label search-label">기록 · ' + hits.length + "개</div>"
+      + '<div class="tea-list">' + hits.map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }).join("") + "</div></div>";
   }
   noteKinds.forEach(function (kind) {
     const found = (noteCollections[kind.key] || []).filter(function (n) { return noteNeedle && noteMatches(n, noteNeedle); });
@@ -1180,8 +1146,7 @@ function stateHTML() {
 function render(options) {
   options = options || {};
   const keepY = options.keepScroll ? window.scrollY : null;
-  if (recordOpenKey && !getRecord(recordOpenKey)) recordOpenKey = null;
-  if (teaOpenId && !getTea(teaOpenId)) { teaOpenId = null; teaOpenSections.clear(); }
+  Object.keys(openIdBy).forEach(function (k) { if (openIdBy[k] && !getTea(openIdBy[k])) openIdBy[k] = null; });
   if (loadState !== "ready") {
     appEl.innerHTML = stateHTML();
     return;
@@ -1243,6 +1208,7 @@ function switchTab(tab) {
   activeTab = tab;
   searchText = "";
   if (tab !== "notes") notesOpenId = null;
+  teaOpenSections.clear();
   render({ scrollTo: tabScroll[tab] || 0 });
 }
 function goTo(tab, domId) {
@@ -1253,19 +1219,13 @@ function goTo(tab, domId) {
   const el = document.getElementById(domId);
   if (el) el.scrollIntoView({ block: "start" });
 }
+/* 사전에서 차로 갈 때: 기록 탭에서 그 차를 펼친다 */
 function openTea(id) {
-  const tea = getTea(id);
-  if (!tea) return;
-  typeFilterBy.cabinet = "all";
-  teaOpenId = String(id);
-  teaOpenSections.clear();
-  goTo("cabinet", "tea-" + id);
-}
-function openRecord(key) {
-  if (!getRecord(key)) return;
+  if (!getTea(id)) return;
   typeFilterBy.records = "all";
-  recordOpenKey = key;
-  goTo("records", "rec-" + key);
+  openIdBy.records = String(id);
+  teaOpenSections.clear();
+  goTo("records", "tea-" + id);
 }
 function openNote(noteId) {
   const note = allNotes.find(function (n) { return n.id === noteId; });
@@ -1282,13 +1242,8 @@ appEl.addEventListener("click", function (event) {
   const id = target.getAttribute("data-id");
   if (action === "retry-load") reloadFresh();
   else if (action === "tab") { if (target.getAttribute("data-tab") !== activeTab) switchTab(target.getAttribute("data-tab")); }
-  else if (action === "toggle-record") {
-    recordOpenKey = recordOpenKey === id ? null : id;
-    render({ keepScroll: true });
-    keepInView(document.getElementById("rec-" + id));
-  }
   else if (action === "toggle-tea") {
-    teaOpenId = teaOpenId === id ? null : id;
+    openIdBy[activeTab] = openIdBy[activeTab] === id ? null : id;
     teaOpenSections.clear();
     render({ keepScroll: true });
     keepInView(document.getElementById("tea-" + id));
@@ -1298,8 +1253,8 @@ appEl.addEventListener("click", function (event) {
     const opening = !teaOpenSections.has(key);
     if (opening) teaOpenSections.add(key); else teaOpenSections.delete(key);
     render({ keepScroll: true });
-    const item = document.getElementById("tea-" + teaOpenId);
-    if (opening && item) keepInView(document.getElementById("tea-" + teaOpenId + "-" + key), item.querySelector(".tea-row"));
+    const item = document.getElementById("tea-" + openIdBy[activeTab]);
+    if (opening && item) keepInView(document.getElementById("tea-" + openIdBy[activeTab] + "-" + key), item.querySelector(".tea-row"));
   }
   else if (action === "toggle-note") {
     notesOpenId = notesOpenId === id ? null : id;
@@ -1311,7 +1266,6 @@ appEl.addEventListener("click", function (event) {
   else if (action === "reset-filters") { typeFilterBy[activeTab] = "all"; render({ keepScroll: true }); }
   else if (action === "clear-search") { searchText = ""; render({ keepScroll: true }); }
   else if (action === "open-tea") openTea(id);
-  else if (action === "open-record") openRecord(target.getAttribute("data-key"));
   else if (action === "open-note") openNote(target.getAttribute("data-note-id"));
 });
 
