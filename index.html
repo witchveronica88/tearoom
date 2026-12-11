@@ -578,7 +578,7 @@ let notesSource = "";
 let teasSource = "";
 let teas = [];
 /* 소장(★) 저장소: GET은 누구나, POST는 비밀번호. 연결되기 전에는 ★ 버튼을 숨긴다 */
-const STAR_API = ""; /* 저장소(Cloudflare Worker tearoom-stars)가 생기면 "https://tearoom-stars.witchveronica88.workers.dev/stars" */
+const STAR_API = "https://tearoom-stars.witchveronica88.workers.dev/stars"; /* Cloudflare Worker tearoom-stars. 비우면 ★ 버튼을 숨기고 요청도 보내지 않는다 */
 const STAR_PASS_KEY = "tea-star-pass";
 let stars = null;
 let starsReady = false;
@@ -911,7 +911,7 @@ function teaRowHTML(tea, side, mark) {
   });
 }
 function per100g(tea) {
-  if (!hasValue(tea.price_krw) || !tea.weight_g) return null;
+  if (!hasValue(tea.price_krw) || !tea.weight_g || tea.weight_g === 100) return null; /* 100g짜리는 값이 곧 100g당 값 */
   return Math.round(tea.price_krw / tea.weight_g * 100 / 100) * 100;
 }
 /* 한 번 마신 기록의 내용: 장소 · 우린 조건 · 향 · 맛 · 수색 · 엽저 · 메모 */
