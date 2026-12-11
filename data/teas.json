@@ -13,7 +13,7 @@
     "weight_g": null,
     "photo_url": "photos/001.webp",
     "photo_thumbnail_url": "photos/001-thumb.webp",
-    "status": "owned",
+    "status": "tasted",
     "remaining": "",
     "price_krw": null,
     "purchase_place": "",
@@ -27,7 +27,7 @@
     "info_notes": "• 부생반일은 운남 산지의 보이차를 내는 메이커로, 노반장 · 경매 망경촌 · 의방 · 혁등 같은 산지 차를 낸다.\n• 부생반일 노반장은 원료에 따라 차왕수지 · 국유림 · 4호 단주 · 1호 단주처럼 나눠 내며, 차왕수지와 국유림이 가장 비싸다.\n• 차왕수지는 차왕수가 있는 원생태 고차원의 원료를 가리킨다.\n• 부생반일은 여름에 딴 잎은 쓰지 않는다.\n• 보관 봉투 손글씨: 26 부생 노반장 차왕수지 단주.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T17:00:00+09:00"
+    "updated_at": "2026-12-11T18:00:00+09:00"
   },
   {
     "id": 2,
@@ -43,7 +43,7 @@
     "weight_g": 100,
     "photo_url": "photos/002.webp",
     "photo_thumbnail_url": "photos/002-thumb.webp",
-    "status": "owned",
+    "status": "tasted",
     "remaining": "",
     "price_krw": 249150,
     "purchase_place": "서울 석가명차",
@@ -57,7 +57,7 @@
     "info_notes": "• 오운산(OWOONSAN)은 석가명차가 내는 보이차 브랜드로, 본사는 울산 울주군 상북면에, 매장은 서울 강남구 삼성동에 있다.\n• 오운산은 노반장 차농 집안과 오래 인연을 이어 왔다고 소개하며, 2018 조춘특제 노반장은 그 집의 300년 넘은 고수 잎으로 만들었다고 적었다.\n• 서울점에서는 2015(차왕수) · 2017 · 2018(조춘) · 2019 · 2020 · 2022(조춘) 노반장을 판다(2026년 12월 기준).\n• 포장에 한정 180편, 무게 100g이라고 적혀 있다.\n• 상자 스티커: 249,150원 · 서울 석가명차 · 23.03.03.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T17:00:00+09:00"
+    "updated_at": "2026-12-11T18:00:00+09:00"
   },
   {
     "id": 3,
@@ -73,7 +73,7 @@
     "weight_g": null,
     "photo_url": "photos/003.webp",
     "photo_thumbnail_url": "photos/003-thumb.webp",
-    "status": "owned",
+    "status": "tasted",
     "remaining": "",
     "price_krw": null,
     "purchase_place": "",
@@ -87,7 +87,7 @@
     "info_notes": "• 오운산(OWOONSAN)은 석가명차가 내는 보이차 브랜드로, 본사는 울산 울주군 상북면에, 매장은 서울 강남구 삼성동에 있다.\n• 오운산은 노반장 차농 집안과 오래 인연을 이어 왔다고 소개하며, 2018 조춘특제 노반장은 그 집의 300년 넘은 고수 잎으로 만들었다고 적었다.\n• 서울점에서는 2015(차왕수) · 2017 · 2018(조춘) · 2019 · 2020 · 2022(조춘) 노반장을 판다(2026년 12월 기준).",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T17:00:00+09:00"
+    "updated_at": "2026-12-11T18:00:00+09:00"
   },
   {
     "id": 4,
@@ -103,7 +103,7 @@
     "weight_g": null,
     "photo_url": "photos/004.webp",
     "photo_thumbnail_url": "photos/004-thumb.webp",
-    "status": "owned",
+    "status": "tasted",
     "remaining": "",
     "price_krw": null,
     "purchase_place": "",
@@ -117,7 +117,7 @@
     "info_notes": "• 순료(純料)는 다른 산지 잎을 섞지 않았다는 뜻이다.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T17:00:00+09:00"
+    "updated_at": "2026-12-11T18:00:00+09:00"
   },
   {
     "id": 5,
@@ -133,7 +133,7 @@
     "weight_g": null,
     "photo_url": "photos/005.webp",
     "photo_thumbnail_url": "photos/005-thumb.webp",
-    "status": "owned",
+    "status": "tasted",
     "remaining": "",
     "price_krw": null,
     "purchase_place": "",
@@ -147,7 +147,7 @@
     "info_notes": "",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T17:00:00+09:00"
+    "updated_at": "2026-12-11T18:00:00+09:00"
   },
   {
     "id": 6,
@@ -163,7 +163,7 @@
     "weight_g": null,
     "photo_url": "photos/006.webp",
     "photo_thumbnail_url": "photos/006-thumb.webp",
-    "status": "owned",
+    "status": "tasted",
     "remaining": "",
     "price_krw": null,
     "purchase_place": "",
@@ -177,7 +177,7 @@
     "info_notes": "• 보관 봉투에 '제주'라고 적혀 있다.",
     "sessions": [],
     "created_at": "2026-12-11T10:30:00+09:00",
-    "updated_at": "2026-12-11T17:00:00+09:00"
+    "updated_at": "2026-12-11T18:00:00+09:00"
   },
   {
     "id": 7,

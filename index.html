@@ -142,6 +142,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .pill-row button b { margin-left: 6px; color: var(--dim); font-weight: 650; }
 .pill-row button.active { border-color: var(--accent-soft); background: var(--accent-soft); color: var(--accent); }
 .pill-row button.active b { color: var(--accent); }
+.pill-row button.is-empty:not(.active) { background: transparent; } /* 아직 차가 없는 다류 */
 
 /* 카드: 머리 없이 가는 줄로 나눈 줄들 */
 .fold-card { overflow: clip; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--surface); }
@@ -967,13 +968,13 @@ function sortSelectHTML(tab, options) {
 function typePillsHTML(tab, items) {
   const counts = {};
   items.forEach(function (tea) { counts[tea.tea_type] = (counts[tea.tea_type] || 0) + 1; });
-  const kinds = Object.keys(typeLabels).filter(function (k) { return counts[k]; });
-  if (kinds.length < 2) return "";
+  /* 다류는 늘 같은 순서로 모두 둔다(없는 다류는 0). 블렌드는 있을 때만 */
+  const kinds = Object.keys(typeLabels).filter(function (k) { return k !== "blend" || counts[k]; });
   const current = typeFilterBy[tab];
   return '<div class="pill-row" role="group" aria-label="다류">'
     + [["all", "전체", items.length]].concat(kinds.map(function (k) { return [k, typeLabels[k], counts[k]]; })).map(function (p) {
       const on = current === p[0];
-      return '<button type="button" data-action="type-filter" data-tab="' + tab + '" data-type="' + p[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p[1]) + "</span><b>" + p[2] + "</b></button>";
+      return '<button type="button" data-action="type-filter" data-tab="' + tab + '" data-type="' + p[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + (p[2] ? "" : " is-empty") + '"><span>' + esc(p[1]) + "</span><b>" + (p[2] || 0) + "</b></button>";
     }).join("") + "</div>";
 }
 function byRecent(a, b) {

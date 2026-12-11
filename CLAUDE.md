@@ -52,7 +52,7 @@ Only a photo is needed. The template (also in README.md):
 - 소장: when the owner says they keep the tea ("○○ 소장", "가지고 있어"), set `status: "owned"`; it gets a ★ in 기록 and shows in 찻장. Otherwise `status: "tasted"` (기록 only). The app can't save taps, so the owner marks 소장 in chat.
 - A tea already recorded drunk again ("○○ 오늘 또 마심, 5g 95도, 별 4") → append one session to that tea's `sessions` and bump `updated_at`. Don't create a second tea.
 - "다 마셨어" → `status: "finished"`, `remaining: ""`.
-- The owner said every tea photographed on 2026-11-30 was tasted only (`tasted`).
+- Nothing is 소장 until the owner marks it. The owner said every tea photographed on 2026-11-30 was tasted only, and on 2026-12-11 asked to take the six 노반장 out of 찻장 as well, so every tea starts as `tasted` (기록 only).
 - 부생반일 (a pu-erh maker): the owner asked to take maker facts and prices from their tea-note (witchveronica88/tea-note, 부생반일 시음노트). Take only facts about the maker and its prices, in your own words; never copy class-note text or the owner's class tasting comments.
 - When the owner sends photos without dates, the photo's EXIF date may be used as the session date only when it is clear the photo was taken while drinking (cups on the table); say so to the owner.
 - Missing optional fields stay empty. Don't ask again for them.
@@ -172,12 +172,12 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 ### 기록
 
 - Every tea, one row each, newest first by its date: the last day it was drunk, or the day it was added when never drunk. One card per year with a gray "2026년" label; the first card's label row holds the sort menu (최근 순 · 별점 높은 순 (once any rating exists) · 이름 순). 별점 높은 순 is one card with no year label.
-- Pills: 다류 with counts (전체 · 생차 · 숙차 …), only when there are two or more kinds.
+- Pills (the owner asked for them at the top): 전체, then every 다류 in a fixed order with counts (녹차 · 백차 · 황차 · 우롱 · 홍차 · 생차 · 숙차 · 흑차, 블렌드 only when there is one). A 다류 with no tea yet shows 0 on a plain pill (no fill).
 - Row date is month.day (26.10.5 when the sort has no year card).
 
 ### 찻장
 
-- Only 소장 teas: one card of `owned` teas with the sort menu (최근 들인 순 · 최근 마신 순 · 이름 순), and below it a card labeled "다 마신 차" for `finished`. Pills: 다류 with counts.
+- Only 소장 teas: one card of `owned` teas with the sort menu (최근 들인 순 · 최근 마신 순 · 이름 순), and below it a card labeled "다 마신 차" for `finished`. Pills: the same 다류 pills as 기록. An empty 찻장 shows only an empty card.
 
 ### Opened tea (same in 기록, 찻장 and search)
 
