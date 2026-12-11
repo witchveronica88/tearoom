@@ -161,7 +161,7 @@ Warm cream like tea paper: `--bg` #f4efea and card `--surface` #fbf8f5, set apar
 - A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
 - Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Radius 16px, padding 20px, 16px between cards.
 - Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 14px behind a 2px gray guide line.
-- Tea rows: photo (40×56, 4px corners, light shadow), `name_ko` (bold), `name` (gray), one gray line (다류 · 연도 · 산지), and on the right the date with ＋ under it (찻장 rows: ＋ only). In 기록 and search results a 소장 tea has an accent ★ after its name; 찻장 rows have none (they are all 소장).
+- Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding. `name` (the package name) shows only in an opened row. In 최근 순, when several teas share a day, only the first row of that day shows the date. In 기록 and search results a 소장 tea has an accent ★ after its name; 찻장 rows have none (they are all 소장).
 
 ### Opened content (펼친 내용의 공통 서식)
 
