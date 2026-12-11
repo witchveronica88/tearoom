@@ -59,7 +59,7 @@ Only a photo is needed. The template (also in README.md):
 
 ### What you fill in
 
-Read the wrapper first (name, year, maker, weight, mountain/region), including seals and handwritten labels, then research the rest: 특징, 시음 노트, 가격, 조사 메모. Write plain "~다." sentences. When the tasting text comes from another year or a general source, say so once in `basis_note`. Convert foreign prices to KRW and record the date in `exchange_rate_date`.
+Read the wrapper first (name, year, maker, weight, mountain/region), including seals and handwritten labels. Then go to the producer's own website or shop (the owner asked for this every time): search for the maker or brand name, read its about page and the product page for this tea, and take the maker facts, product details and its price from there, naming the site in the price line. Only then research the rest: 특징, 시음 노트, 가격, 조사 메모. Write plain "~다." sentences. When the tasting text comes from another year or a general source, say so once in `basis_note`. Convert foreign prices to KRW and record the date in `exchange_rate_date`.
 
 ### Tea fields (in this order; `tools/check.py` enforces it)
 
