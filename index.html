@@ -1001,8 +1001,16 @@ function teaBodyHTML(tea) {
   if (sessions.length) facts.push(factHTML("시음일", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))));
   else if (tea.created_at) facts.push(factHTML("시음일", esc(formatDate(String(tea.created_at).slice(0, 10)))));
   html += factsHTML(facts);
-  if (tea.features) html += textItemsHTML([["특징", linkAllNotes(tea.features, linkContext())]]);
-  /* 안쪽 ＋ 줄: 마신 날마다 내 기록(내용이 있을 때만) → 가격 근거 → 시음 노트 → 조사 메모 */
+  /* 특징, 그 아래 참고(조사한 사실들)를 기본 정보 맨 아래에 바로 보인다 */
+  const about = [];
+  if (tea.features) about.push(["특징", linkAllNotes(tea.features, linkContext())]);
+  const info = textBullets(tea.info_notes);
+  if (info.length > 0) {
+    const ictx = linkContext();
+    about.push(["참고", '<ul class="note-list">' + info.map(function (b) { return "<li>" + linkAllNotes(b, ictx) + "</li>"; }).join("") + "</ul>"]);
+  }
+  html += textItemsHTML(about);
+  /* 안쪽 ＋ 줄: 마신 날마다 내 기록(내용이 있을 때만) → 가격 근거 → 시음 노트 */
   let sections = "";
   const many = sessions.length > 1;
   sessions.forEach(function (x) {
@@ -1029,11 +1037,6 @@ function teaBodyHTML(tea) {
   if (tea.finish) tasting.push(["여운", linkAllNotes(tea.finish, tctx)]);
   if (tasting.length > 0) {
     sections += sectionHTML(tid, "tasting", "시음 노트", textItemsHTML(tasting) + (tea.basis_note ? '<p class="gray-line">' + esc(tea.basis_note) + "</p>" : ""));
-  }
-  const info = textBullets(tea.info_notes);
-  if (info.length > 0) {
-    const ictx = linkContext();
-    sections += sectionHTML(tid, "info", "조사 메모", '<ul class="note-list">' + info.map(function (b) { return "<li>" + linkAllNotes(b, ictx) + "</li>"; }).join("") + "</ul>");
   }
   if (sections) html += '<div class="tea-sections">' + sections + "</div>";
   return html + "</div>";

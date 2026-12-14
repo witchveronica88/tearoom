@@ -84,7 +84,7 @@ Only a photo is needed. The template (also in README.md):
 
 ### What you fill in
 
-Read the wrapper first (name, year, maker, weight, mountain/region), including seals and handwritten labels. Then go to the producer's own website or shop (the owner asked for this every time): search for the maker or brand name, read its about page and the product page for this tea, and take the maker facts, product details and its price from there, naming the site in the price line. Only then research the rest: 특징, 시음 노트, 가격, 조사 메모. Write plain "~다." sentences. Tasting notes (향 · 맛 · 여운) and tea facts (특징 · 조사 메모) must always come from a fresh search, never from general knowledge (the owner asked for this): look for this exact product first (the producer's page, other shops selling the same tea), then read several tasting notes for the same kind of tea (at least three sources, in Korean, English and Chinese) and write one synthesis that keeps what the sources agree on and mentions notable differences ("시음기에 따라 …로도 적는다"). Say in `basis_note` what the synthesis is based on ("향·맛은 대우령 고산차 여러 시음기를 종합했으며, 이 차 자체가 아닌 같은 종류 차의 자료다."). When nothing reliable is found, leave the field empty and say so in the 특징 or to the owner; don't fill it from memory. Convert foreign prices to KRW and record the date in `exchange_rate_date`.
+Read the wrapper first (name, year, maker, weight, mountain/region), including seals and handwritten labels. Then go to the producer's own website or shop (the owner asked for this every time): search for the maker or brand name, read its about page and the product page for this tea, and take the maker facts, product details and its price from there, naming the site in the price line. Only then research the rest: 특징, 시음 노트, 가격, 참고 (`info_notes`). Write plain "~다." sentences. Tasting notes (향 · 맛 · 여운) and tea facts (특징 · 참고) must always come from a fresh search, never from general knowledge (the owner asked for this): look for this exact product first (the producer's page, other shops selling the same tea), then read several tasting notes for the same kind of tea (at least three sources, in Korean, English and Chinese) and write one synthesis that keeps what the sources agree on and mentions notable differences ("시음기에 따라 …로도 적는다"). Say in `basis_note` what the synthesis is based on ("향·맛은 대우령 고산차 여러 시음기를 종합했으며, 이 차 자체가 아닌 같은 종류 차의 자료다."). When nothing reliable is found, leave the field empty and say so in the 특징 or to the owner; don't fill it from memory. Convert foreign prices to KRW and record the date in `exchange_rate_date`.
 
 ### Tea fields (in this order; `tools/check.py` enforces it)
 
@@ -203,8 +203,8 @@ In order, skipping parts with no data:
 1. Photo (tap → full-screen lightbox with pinch zoom).
 2. 내 평가: the latest session's ★ rating and 한줄평 on one line.
 3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 생산자 · 다류 · 산지 · 품종 · 연도 · 무게 · 남은 양 (소장) or 소장 다 마심 (no 보유 중 text: the row's ★ shows it) · 시음일 (all the days it was drunk, newest first, or the day it was added when never drunk). `form` stays in the data and search but is not shown (the owner didn't need it).
-4. 특징.
-5. Inner ＋ rows: one "내 기록" row per session that has more than a date (gray date beside the title; inside: ★ and 한줄평 when there are several sessions, facts 장소 · 양 · 물 온도 · 다기 · 우림, text items 향 · 맛 · 수색 · 엽저 · 메모), newest first → 가격 근거 → 시음 노트 → 조사 메모.
+4. 특징, then 참고: the `info_notes` bullets in the same label column, right at the bottom of the main info (the owner didn't want a separate 조사 메모 row).
+5. Inner ＋ rows: one "내 기록" row per session that has more than a date (gray date beside the title; inside: ★ and 한줄평 when there are several sessions, facts 장소 · 양 · 물 온도 · 다기 · 우림, text items 향 · 맛 · 수색 · 엽저 · 메모), newest first → 가격 근거 → 시음 노트.
 - 가격 근거: the `buy_verdict` lines after 적정가격 in label-column format, then a gray "YYYY.MM.DD 환율 기준" line.
 - Each tab keeps its own open tea; switching tabs closes the inner rows.
 
