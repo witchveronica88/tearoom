@@ -6,6 +6,21 @@
 - 맡는 것: 북마크(https://bookmark.witchveronica88.workers.dev)의 '기록 › 나의 찻장' 링크, https://witchveronica88.github.io/tearoom/, 저장소 witchveronica88/tearoom
 - 이 저장소 일은 이 채팅에서 한다.
 
+## 공통 뼈대 (북마크의 모든 사이트가 함께 맞추는 뼈대)
+
+The owner decided on 2026-12-12 (font sizes changed on 2026-12-13) that every site in the bookmark shares one skeleton. The source is `DESIGN.md` in witchveronica88/bookmark; when it changes, update this section and the site. Colors, title fonts, icons and decoration stay free.
+
+- Font sizes, only these six tokens (no raw px in `font-size`): `--fs-xl` 20px (screen title, big numbers; the screen title is bold so it stands apart from 18px) · `--fs-l` 18px (subheadings) · `--fs-m` 16px (body, inputs) · `--fs-s` 14px (secondary text, tables, tabs) · `--fs-xs` 12px (tiny marks and badges only, never reading text) · `--fs-xxs` 10px (tiny footnotes such as sources or units, only where really needed; never for text that must be read or for buttons). This site uses neither 12 nor 10 for now.
+- Weights 400 and 700 only.
+- Body font Pretendard (listed first in `font-family`, as on the bookmark site; no web font is loaded). Title and decoration fonts are free.
+- Text colors have three roles: body (dark), secondary (gray), accent (where you are). Gray text must reach 4.5:1 in light and dark.
+- Phone side margin 16px. Spacing values from 4 · 8 · 12 · 16 · 24 · 32.
+- Buttons, tabs and chips have a tap area of at least 44×44px (the visible shape may be smaller; widen it with padding). Inline links inside text are the only exception.
+- Corners: small buttons and chips 8px (`--radius`) · cards and gray panels 12px (`--card-radius`) · big panels 16px · pills half their height · round buttons 50%.
+- Dark mode follows the phone setting; only colors change.
+- Phone: no sideways scroll at 360px; `word-break: keep-all`; nothing overflows with large text (check with every `--fs-*` × 1.3); never block pinch zoom (no `maximum-scale` / `user-scalable`); hover color changes only inside `@media (hover: hover)`.
+- This site's exception: none.
+
 A personal tea log served by GitHub Pages at https://witchveronica88.github.io/tearoom/.
 Every tea the owner sends (photos, messages) goes into 기록, with full details; the teas the owner keeps are marked 소장 (★) and also show in 찻장. It is public, and separate from the owner's private shared notes (witchveronica88/tea-note): never copy class-note content from there.
 The UI is in Korean. Write user-facing text in Korean, in plain, natural sentences.
@@ -143,14 +158,7 @@ python3 -m http.server 8765   # then open http://localhost:8765/
 
 ## Design rules (디자인 규칙)
 
-Text uses exactly four sizes, as tokens on `:root`; every `font-size` uses one of them, with its line-height token:
-
-| token | size | use |
-| --- | --- | --- |
-| `--fs-xl` | 24px | screen title |
-| `--fs-l` | 18px | headings |
-| `--fs-m` | 16px | body text (never smaller) |
-| `--fs-s` | 14px | dates, labels, tabs, gray lines |
+Text sizes, weights, spacing, tap areas and corners follow the 공통 뼈대 section above. In this site: the screen title is `--fs-xl` bold, row titles `--fs-m` bold, gray lines and labels `--fs-s`. Pair each size with its line-height token (`--lh-*`).
 
 - Width: content and the fixed bottom tab bar share `--content-max` (720px), centered; phones fill the screen. Sticky things (tab bar, pill row, opened titles) line up with the content edges.
 - No explanation text on screen (no how-to sentences, captions or "검색 결과" lines). Titles, labels and buttons are complete words or noun phrases. Dates, sources and caveats go in a gray line only where needed.
@@ -158,24 +166,24 @@ Text uses exactly four sizes, as tokens on `:root`; every `font-size` uses one o
 
 ### Colors (빈티지 찻가게)
 
-The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray-beige background `--bg` #e8e2d8 with a faint paper grain (`--grain`, an inline SVG noise used on `html`, `body` and the sticky pill row with `background-attachment: fixed`); the reading area stays bright: cards are near-white paper `--surface` #fffdf9 (the owner found yellowish cards tiring to read; keep them bright) framed by a `3px double` `--border` like an old tea-box label, with small corners (`--card-radius` 8px, `--radius` 6px, pills 4px like paper tags). The bottom tab bar has the same double line on top. Text is ink brown-black (`--text`), secondary a warm brown-gray (`--dim`). The one accent is a seal-stamp red (`--accent` #8e2a1c; #e3967c in dark mode, where the background is dark roasted brown #1b1611) for links, the selected tab and pills, the filled ★ and the opened bar. Every color is a `:root` token with a dark-mode value; the icon and `theme-color` follow the same colors. Keep text/accent contrast at 4.5:1 or more on `--bg`, `--surface`, `--disclosure-bg` in both modes. Don't change `font-family`.
+The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray-beige background `--bg` #e8e2d8 with a faint paper grain (`--grain`, an inline SVG noise used on `html`, `body` and the sticky pill row with `background-attachment: fixed`); the reading area stays bright: cards are near-white paper `--surface` #fffdf9 (the owner found yellowish cards tiring to read; keep them bright) framed by a `3px double` `--border` like an old tea-box label, with the skeleton's corners (`--card-radius` 12px, `--radius` 8px for the pills, which look like paper tags). The bottom tab bar has the same double line on top. Text is ink brown-black (`--text`), secondary a warm brown-gray (`--dim`). The one accent is a seal-stamp red (`--accent` #8e2a1c; #e3967c in dark mode, where the background is dark roasted brown #1b1611) for links, the selected tab and pills, the filled ★ and the opened bar. Every color is a `:root` token with a dark-mode value; the icon and `theme-color` follow the same colors. Keep text/accent contrast at 4.5:1 or more on `--bg`, `--surface`, `--disclosure-bg` in both modes. Don't change `font-family`.
 
 ### Screen
 
-- Title "차 노트" centered at the top (`.brand-row`, `--fs-xl`, weight 500, double lines on both sides). Not sticky.
+- Title "차 노트" centered at the top (`.brand-row`, `--fs-xl` bold, double lines on both sides). Not sticky.
 - Search box under it on every tab ("차, 다류, 산지, 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Rows open in place. Clearing the box or switching tabs ends the search.
 - Bottom tabs: 기록 · 찻장 · 사전. The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
 
 ### Fold cards (카드 규칙)
 
 - A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
-- Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Double border, radius 8px, padding 20px, 16px between cards.
-- Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 14px behind a 2px gray guide line.
-- Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding. `name` (the package name) shows only in an opened row. In 최근 순, when several teas share a day, only the first row of that day shows the date. The 소장 mark is that ★ icon (the row and the icon sit in `.tea-head`, which is what sticks when opened); only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
+- Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Double border, radius 12px, padding 16px (`--card-pad`), 16px between cards.
+- Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 12px behind a 2px gray guide line.
+- Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding and at least 72px tall, so the ★'s 44×44 tap area fits under ＋ without covering it. `name` (the package name) shows only in an opened row. In 최근 순, when several teas share a day, only the first row of that day shows the date. The 소장 mark is that ★ icon (the row and the icon sit in `.tea-head`, which is what sticks when opened); only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
 
 ### Opened content (펼친 내용의 공통 서식)
 
-- Label column: label in a 64px left column (`--fs-s` gray bold), content on the right in `--fs-m`; short facts 6px apart (`.facts`), text items 16px apart (`.text-items`). No boxes, no dividers.
+- Label column: label in a 64px left column (`--fs-s` gray bold), content on the right in `--fs-m`; short facts 8px apart (`.facts`), text items 16px apart (`.text-items`). No boxes, no dividers.
 - Spacing: 16px from the title row to the first content and between parts. Ending in text → 20px bottom. Ending in a list of rows (inner ＋ rows) → no extra bottom space; the next row's line closes it.
 - Names of 사전 notes inside any text are shown in accent color only (no bold) and open the note (`linkAllNotes`): longer name wins, a note never links to itself, each note once per block, names under two characters never match. 다류 and 산지 facts use their own one-kind matching.
 
