@@ -152,7 +152,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 /* 카드: 머리 없이 가는 줄로 나눈 줄들 */
 .fold-card { overflow: clip; border: 3px double var(--border); border-radius: var(--card-radius); background: var(--surface); } /* 옛 차 상자 라벨 같은 두 줄 테두리 */
-#tab-body > .fold-card + .fold-card { margin-top: 16px; }
+#tab-body > .fold-card + .fold-card { margin-top: 24px; } /* 시음일 카드끼리 또렷이 띄운다 */
 .card-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--card-pad) 0; }
 .group-label { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
 .note-group-label { padding: 12px var(--card-pad) 4px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
@@ -449,6 +449,13 @@ function shortDate(date, withYear) {
   const p = String(date).split("-");
   if (!p[0] || !p[1] || !p[2]) return String(date);
   return (withYear ? p[0].slice(2) + "." : "") + Number(p[1]) + "." + Number(p[2]);
+}
+/* 시음일 카드 머리: 올해는 "12월 11일", 다른 해는 "2025년 12월 20일" */
+function dayLabel(date) {
+  const p = String(date).split("-");
+  if (!p[0] || !p[1] || !p[2]) return String(date);
+  const md = Number(p[1]) + "월 " + Number(p[2]) + "일";
+  return Number(p[0]) === new Date().getFullYear() ? md : p[0] + "년 " + md;
 }
 function formatWon(amount) { return new Intl.NumberFormat("ko-KR").format(amount) + "원"; }
 function hasValue(v) { return v !== null && v !== undefined && v !== ""; }
@@ -985,14 +992,14 @@ function teaBodyHTML(tea) {
   if (place) facts.push(factHTML("산지", linkNotesInText(place, "regions")));
   if (tea.cultivar) facts.push(factHTML("품종", linkAllNotes(tea.cultivar, linkContext())));
   if (tea.year) facts.push(factHTML("연도", esc(tea.year)));
-  if (tea.form) facts.push(factHTML("형태", linkAllNotes(tea.form, linkContext())));
   if (tea.weight_g) facts.push(factHTML("무게", esc(tea.weight_g) + "g"));
   /* 소장 여부는 줄의 ★ 아이콘이 보여 준다. 다 마신 차만 글로 적는다 */
   const owned = isOwned(tea);
   if (!owned && isFinished(tea)) facts.push(factHTML("소장", "다 마심"));
   if (owned && tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
-  if (sessions.length) facts.push(factHTML("마신 날", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))));
-  else if (tea.created_at) facts.push(factHTML("들인 날", esc(formatDate(String(tea.created_at).slice(0, 10)))));
+  /* 시음일: 마신 날들(최근 먼저), 마신 기록이 없으면 기록한 날 */
+  if (sessions.length) facts.push(factHTML("시음일", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))));
+  else if (tea.created_at) facts.push(factHTML("시음일", esc(formatDate(String(tea.created_at).slice(0, 10)))));
   html += factsHTML(facts);
   if (tea.features) html += textItemsHTML([["특징", linkAllNotes(tea.features, linkContext())]]);
   /* 안쪽 ＋ 줄: 마신 날마다 내 기록(내용이 있을 때만) → 가격 근거 → 시음 노트 → 조사 메모 */
@@ -1070,21 +1077,22 @@ function recordsBodyHTML() {
   const options = [["recent", "최근 순"]];
   if (teas.some(function (t) { return teaRating(t) > 0; })) options.push(["rating", "별점 높은 순"]);
   options.push(["name", "이름 순"]);
+  /* 최근 순: 시음일마다 카드 한 장(날짜는 카드 머리에만). 이름 순: 연도마다 카드. 별점 순: 카드 하나 */
   const byRating = mode === "rating";
+  const byDay = mode === "recent";
   const groups = [];
   list.forEach(function (tea) {
-    const year = byRating ? "" : recordDate(tea).slice(0, 4);
+    const key = byRating ? "" : byDay ? recordDate(tea) : recordDate(tea).slice(0, 4);
     const last = groups[groups.length - 1];
-    if (last && last.year === year) last.items.push(tea);
-    else groups.push({ year: year, items: [tea] });
+    if (last && last.key === key) last.items.push(tea);
+    else groups.push({ key: key, items: [tea] });
   });
   return pills + groups.map(function (g, index) {
-    return '<div class="fold-card"><div class="card-head"><span class="group-label">' + (g.year ? esc(g.year) + "년" : "") + "</span>"
+    const label = byDay ? dayLabel(g.key) : g.key ? g.key + "년" : "";
+    return '<div class="fold-card"><div class="card-head"><span class="group-label">' + esc(label) + "</span>"
       + (index === 0 ? sortSelectHTML("records", options) : "") + "</div>"
-      + '<div class="tea-list">' + g.items.map(function (t, i) {
-        /* 최근 순에서는 같은 날 마신 차가 이어지면 날짜를 첫 줄에만 */
-        const same = mode === "recent" && i > 0 && recordDate(g.items[i - 1]) === recordDate(t);
-        return teaRowHTML(t, same ? "" : shortDate(recordDate(t), byRating), true);
+      + '<div class="tea-list">' + g.items.map(function (t) {
+        return teaRowHTML(t, byDay ? "" : shortDate(recordDate(t), byRating), true);
       }).join("") + "</div></div>";
   }).join("");
 }

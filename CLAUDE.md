@@ -177,9 +177,9 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 ### Fold cards (카드 규칙)
 
 - A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
-- Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Double border, radius 12px, padding 16px (`--card-pad`), 16px between cards.
+- Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Double border, radius 12px, padding 16px (`--card-pad`), 24px between cards (the owner wanted the 시음일 cards clearly apart).
 - Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 12px behind a 2px gray guide line.
-- Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding and at least 72px tall, so the ★'s 44×44 tap area fits under ＋ without covering it. `name` (the package name) shows only in an opened row. In 최근 순, when several teas share a day, only the first row of that day shows the date. The 소장 mark is that ★ icon (the row and the icon sit in `.tea-head`, which is what sticks when opened); only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
+- Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding and at least 72px tall, so the ★'s 44×44 tap area fits under ＋ without covering it. `name` (the package name) shows only in an opened row. The 소장 mark is that ★ icon (the row and the icon sit in `.tea-head`, which is what sticks when opened); only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
 
 ### Opened content (펼친 내용의 공통 서식)
 
@@ -189,9 +189,9 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 
 ### 기록
 
-- Every tea, one row each, newest first by its date: the last day it was drunk, or the day it was added when never drunk. One card per year with a gray "2026년" label; the first card's label row holds the sort menu (최근 순 · 별점 높은 순 (once any rating exists) · 이름 순). 별점 높은 순 is one card with no year label.
+- Every tea, one row each, newest first by its 시음일: the last day it was drunk, or the day it was added when never drunk. In 최근 순 each 시음일 is its own card (the owner wanted the days set apart), with a gray day label ("12월 11일"; "2025년 12월 20일" for another year) and no date in the rows. 이름 순 is one card per year ("2026년"), 별점 높은 순 one card with no label. The first card's label row holds the sort menu (최근 순 · 별점 높은 순 (once any rating exists) · 이름 순).
 - Pills (the owner asked for them at the top): 전체, then every 다류 in a fixed order with counts (녹차 · 백차 · 황차 · 우롱 · 홍차 · 생차 · 숙차 · 흑차, 블렌드 only when there is one). A 다류 with no tea yet shows 0 on a plain pill (no fill).
-- Row date is month.day (26.10.5 when the sort has no year card).
+- Row date: none in 최근 순 (the card says the day), month.day in 이름 순, 26.10.5 in 별점 높은 순.
 
 ### 찻장
 
@@ -202,7 +202,7 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 In order, skipping parts with no data:
 1. Photo (tap → full-screen lightbox with pinch zoom).
 2. 내 평가: the latest session's ★ rating and 한줄평 on one line.
-3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 생산자 · 다류 · 산지 · 품종 · 연도 · 형태 · 무게 · 남은 양 (소장) or 소장 다 마심 (no 보유 중 text: the row's ★ shows it) · 마신 날 (all dates, newest first) or 들인 날 when never drunk.
+3. Facts: 구매 (price with 100g당 · place) · 적정가격 · 생산자 · 다류 · 산지 · 품종 · 연도 · 무게 · 남은 양 (소장) or 소장 다 마심 (no 보유 중 text: the row's ★ shows it) · 시음일 (all the days it was drunk, newest first, or the day it was added when never drunk). `form` stays in the data and search but is not shown (the owner didn't need it).
 4. 특징.
 5. Inner ＋ rows: one "내 기록" row per session that has more than a date (gray date beside the title; inside: ★ and 한줄평 when there are several sessions, facts 장소 · 양 · 물 온도 · 다기 · 우림, text items 향 · 맛 · 수색 · 엽저 · 메모), newest first → 가격 근거 → 시음 노트 → 조사 메모.
 - 가격 근거: the `buy_verdict` lines after 적정가격 in label-column format, then a gray "YYYY.MM.DD 환율 기준" line.
