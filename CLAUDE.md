@@ -160,7 +160,9 @@ python3 -m http.server 8765   # then open http://localhost:8765/
 
 Text sizes, weights, spacing, tap areas and corners follow the 공통 뼈대 section above. In this site: the screen title is `--fs-xl` bold, row titles `--fs-m` bold, gray lines and labels `--fs-s`. Pair each size with its line-height token (`--lh-*`).
 
-- Width: content and the fixed bottom tab bar share `--content-max` (720px), centered; phones fill the screen. Sticky things (tab bar, pill row, opened titles) line up with the content edges.
+- Width: content and the fixed bottom tab bar share `--content-max` (720px; 960px from 768px wide), centered; phones fill the screen. Sticky things (tab bar, pill row, opened titles) line up with the content edges.
+- Tablet landscape (owner chose 시안 C on 2026-12-17): from 1100px wide in landscape, `--content-max` is 1200px, the list sits in a 440px left column, and an opened tea's or note's content shows in a fixed panel on the right (an empty panel when nothing is open). Phone layout stays the same.
+- Touch: anything tappable has a hit area of at least 44px (wider hidden padding is fine; the visible size can stay small).
 - No explanation text on screen (no how-to sentences, captions or "검색 결과" lines). Titles, labels and buttons are complete words or noun phrases. Dates, sources and caveats go in a gray line only where needed.
 - No repeated information: a count on a pill is not repeated, no card title repeats the picked pill.
 

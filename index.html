@@ -416,6 +416,44 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: spin .8s linear infinite; }
 /* 펼친 내용의 부분 사이 16px (위 규칙들의 margin: 0보다 나중에 둔다) */
 .tea-body > * + * { margin-top: 16px; }
+
+/* 손가락으로 누르기 쉽게: 글 속 사전 링크와 정렬 메뉴의 눌리는 영역을 넓힌다(보이는 크기는 그대로) */
+.inline-note-link { padding-block: 8px; margin-block: -8px; }
+.sort-control select { padding-top: 12px; padding-bottom: 12px; margin-block: -8px; }
+
+/* 태블릿: 세로는 넓은 한 줄 */
+@media (min-width: 768px) { :root { --content-max: 960px; } }
+/* 태블릿 가로 · 넓은 화면: 왼쪽 목록, 오른쪽에 펼친 내용 */
+@media (min-width: 1100px) and (orientation: landscape) {
+  :root { --content-max: 1200px; --list-w: 440px; --panel-gap: 20px; }
+  .page {
+    --page-w: min(100vw, var(--content-max));
+    --panel-left: calc(50vw - var(--page-w) / 2 + 16px + var(--list-w) + var(--panel-gap));
+    --panel-w: calc(var(--page-w) - 32px - var(--list-w) - var(--panel-gap));
+  }
+  #tab-body { width: var(--list-w); }
+  .pill-row { max-width: calc(var(--list-w) + 32px); }
+  .tea-item.open > .tea-body, .note-item.open > .note-content, .page::after {
+    position: fixed;
+    z-index: 5;
+    top: 122px;
+    bottom: calc(env(safe-area-inset-bottom) + 84px);
+    left: var(--panel-left);
+    width: var(--panel-w);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border: 3px double var(--border);
+    border-radius: var(--card-radius);
+  }
+  .note-item.open > .note-content { padding: 16px var(--card-pad) var(--card-pad); }
+  .page::after { content: ""; z-index: 0; background: color-mix(in srgb, var(--surface) 45%, transparent); }
+  .page:has(.tea-item.open, .note-item.open)::after { display: none; }
+  .tea-item.open, .note-item.open { box-shadow: none; }
+  .tea-section { scroll-margin-top: 0; }
+  .tea-section.open > .fold-row { top: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .loader, .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: none; }
 }
