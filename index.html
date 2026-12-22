@@ -6,13 +6,13 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#e8e2d8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1b1611" media="(prefers-color-scheme: dark)" />
-    <meta name="apple-mobile-web-app-title" content="차 노트" />
+    <meta name="apple-mobile-web-app-title" content="나의 찻장" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <title>차 노트</title>
+    <title>나의 찻장</title>
     <style>
 :root {
   color-scheme: light dark;
@@ -102,13 +102,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .page:not(:has(.pill-row)), .page.is-searching { --stick: 0px; }
 
 /* 화면 맨 위 제목: 가운데, 보통 굵기, 양옆에 두 줄 장식. 위에 고정하지 않는다 */
-.brand-row { display: flex; justify-content: center; margin: 0 0 12px; padding: 16px 0 0; }
+.brand-row { display: flex; justify-content: center; margin: 0 0 12px; padding: 12px 0 0; }
 .brand-row h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .04em; }
-.brand-row h1::before, .brand-row h1::after { content: ""; width: 52px; height: 0; border-top: 3px double var(--deco); }
+.brand-row h1::before, .brand-row h1::after { content: ""; width: 40px; height: 0; border-top: 3px double var(--deco); }
 
 /* 검색 */
-.search-box { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 12px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
-.search-box > svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: var(--dim); stroke-width: 1.8; }
+.search-box { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 12px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); }
+.search-box > svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: var(--dim); stroke-width: 1.8; }
 .search-box input { min-width: 0; flex: 1; align-self: stretch; border: 0; background: transparent; color: var(--text); outline: 0; font-size: var(--fs-m); }
 .search-box input::placeholder { color: var(--dim); }
 .search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
@@ -134,9 +134,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .pill-row button {
   flex: 0 0 auto;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 16px;
   border: 1px solid var(--border);
-  border-radius: var(--radius); /* 찻가게 이름표 같은 칩 */
+  border-radius: 999px;
   background: var(--surface);
   color: var(--dim);
   font-size: var(--fs-s);
@@ -148,7 +148,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .pill-row button b { margin-left: 4px; color: var(--dim); font-weight: 400; }
 .pill-row button.active { border-color: var(--accent-soft); background: var(--accent-soft); color: var(--accent); }
 .pill-row button.active b { color: var(--accent); }
-.pill-row button.is-empty:not(.active) { background: transparent; } /* 아직 차가 없는 다류 */
 
 /* 카드: 머리 없이 가는 줄로 나눈 줄들 */
 .fold-card { overflow: clip; border: 3px double var(--border); border-radius: var(--card-radius); background: var(--surface); } /* 옛 차 상자 라벨 같은 두 줄 테두리 */
@@ -181,6 +180,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .empty-card { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px var(--card-pad); color: var(--dim); text-align: center; }
 .empty-card svg { width: 44px; height: 44px; fill: none; stroke: var(--deco); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .empty-card p { margin: 0; }
+#tab-body > .empty-card:first-child { margin-top: 16px; }
 
 /* 차 한 줄: 작은 사진 · 한글 이름 · 원래 이름 · 회색 한 줄, 오른쪽에 날짜와 ＋ */
 .tea-item { scroll-margin-top: var(--stick); }
@@ -315,7 +315,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .note-content.has-list { padding-bottom: 0; }
 .note-photo { margin: 0 0 16px; }
 .note-photo:has(.pinch-image.is-pending) { display: none; }
-.note-photo figcaption { margin-top: 6px; font-size: var(--fs-s); line-height: var(--lh-s); color: var(--dim); }
+.note-photo figcaption { margin-top: 4px; font-size: var(--fs-xxs); line-height: var(--lh-xxs); color: var(--dim); }
 /* 노트 안의 찻장 차 목록: 카드 끝까지 이어진 선 */
 .drunk-list { margin: 16px calc(-1 * var(--card-pad)) 0 calc(3px - var(--card-pad)); }
 .drunk-list .date-row { padding: 12px var(--card-pad) 12px calc(var(--card-pad) - 3px); }
@@ -349,33 +349,32 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   bottom: 0;
   width: 100%;
   max-width: var(--content-max);
-  min-height: calc(env(safe-area-inset-bottom) + 68px);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px);
+  padding: 0 16px env(safe-area-inset-bottom);
   border-top: 3px double var(--border);
   background: var(--surface);
   transform: translateX(-50%) translateZ(0);
   backface-visibility: hidden;
 }
 .bottom-nav button {
-  min-height: 52px;
+  min-height: 58px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  padding: 4px 0;
   border: 0;
   background: transparent;
   color: var(--dim);
   font-size: var(--fs-s);
-  line-height: var(--lh-s);
+  line-height: 1.25;
   font-weight: 700;
   cursor: pointer;
 }
 .bottom-nav button.active { color: var(--accent); }
-.bottom-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bottom-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 불러오는 중 · 실패 */
 .state-panel { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 44px 16px; }
@@ -425,7 +424,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @media (min-width: 768px) { :root { --content-max: 960px; } }
 /* 태블릿 가로 · 넓은 화면: 왼쪽 목록, 오른쪽에 펼친 내용 */
 @media (min-width: 1100px) and (orientation: landscape) {
-  :root { --content-max: 1200px; --list-w: 440px; --panel-gap: 20px; }
+  :root { --content-max: 1200px; --list-w: 440px; --panel-gap: 24px; }
   .page {
     --page-w: min(100vw, var(--content-max));
     --panel-left: calc(50vw - var(--page-w) / 2 + 16px + var(--list-w) + var(--panel-gap));
@@ -436,8 +435,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .tea-item.open > .tea-body, .note-item.open > .note-content, .page::after {
     position: fixed;
     z-index: 5;
-    top: 122px;
-    bottom: calc(env(safe-area-inset-bottom) + 84px);
+    top: 114px;
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
     left: var(--panel-left);
     width: var(--panel-w);
     margin: 0;
@@ -1087,13 +1086,13 @@ function sortSelectHTML(tab, options) {
 function typePillsHTML(tab, items) {
   const counts = {};
   items.forEach(function (tea) { counts[tea.tea_type] = (counts[tea.tea_type] || 0) + 1; });
-  /* 다류는 늘 같은 순서로 모두 둔다(없는 다류는 0). 블렌드는 있을 때만 */
-  const kinds = Object.keys(typeLabels).filter(function (k) { return k !== "blend" || counts[k]; });
+  /* 다류는 늘 같은 순서로, 차가 있는 것만 둔다(와인과 같다) */
   const current = typeFilterBy[tab];
+  const kinds = Object.keys(typeLabels).filter(function (k) { return counts[k] || k === current; });
   return '<div class="pill-row" role="group" aria-label="다류">'
     + [["all", "전체", items.length]].concat(kinds.map(function (k) { return [k, typeLabels[k], counts[k]]; })).map(function (p) {
       const on = current === p[0];
-      return '<button type="button" data-action="type-filter" data-tab="' + tab + '" data-type="' + p[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + (p[2] ? "" : " is-empty") + '"><span>' + esc(p[1]) + "</span><b>" + (p[2] || 0) + "</b></button>";
+      return '<button type="button" data-action="type-filter" data-tab="' + tab + '" data-type="' + p[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p[1]) + "</span><b>" + (p[2] || 0) + "</b></button>";
     }).join("") + "</div>";
 }
 function byRecent(a, b) {
@@ -1257,7 +1256,7 @@ function tabBodyHTML() {
   return recordsBodyHTML();
 }
 function bottomNavHTML() {
-  return '<nav class="bottom-nav" aria-label="주요 메뉴">' + [["records", "기록", ICON_CUP], ["cabinet", "찻장", ICON_CABINET], ["notes", "사전", ICON_BOOK]].map(function (t) {
+  return '<nav class="bottom-nav" aria-label="주요 메뉴">' + [["notes", "사전", ICON_BOOK], ["cabinet", "찻장", ICON_CABINET], ["records", "기록", ICON_CUP]].map(function (t) {
     const on = activeTab === t[0];
     return '<button data-action="tab" data-tab="' + t[0] + '" class="' + (on ? "active" : "") + '"' + (on ? ' aria-current="page"' : "") + ">" + t[2] + "<span>" + t[1] + "</span></button>";
   }).join("") + "</nav>";
@@ -1278,9 +1277,9 @@ function render(options) {
     return;
   }
   appEl.innerHTML = '<main class="page' + (isSearching() ? " is-searching" : "") + '">'
-    + '<header class="brand-row"><h1>차 노트</h1></header>'
+    + '<header class="brand-row"><h1>나의 찻장</h1></header>'
     + '<div class="search-box">' + ICON_SEARCH
-    + '<input id="search" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(searchText) + '" aria-label="검색" placeholder="차, 다류, 산지, 개념 검색" />'
+    + '<input id="search" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(searchText) + '" aria-label="검색" placeholder="차 · 다류 · 산지 · 개념 검색" />'
     + '<button id="search-clear" data-action="clear-search" aria-label="검색어 지우기"' + (searchText ? "" : " hidden") + ">" + ICON_CLOSE + "</button></div>"
     + '<div id="tab-body">' + tabBodyHTML() + "</div></main>"
     + bottomNavHTML();

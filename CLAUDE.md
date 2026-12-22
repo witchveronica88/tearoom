@@ -1,4 +1,4 @@
-# Tearoom (차 노트)
+# Tearoom (나의 찻장)
 
 ## 이 채팅창
 
@@ -172,9 +172,10 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 
 ### Screen
 
-- Title "차 노트" centered at the top (`.brand-row`, `--fs-xl` bold, double lines on both sides). Not sticky.
-- Search box under it on every tab ("차, 다류, 산지, 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Rows open in place. Clearing the box or switching tabs ends the search.
-- Bottom tabs: 기록 · 찻장 · 사전. The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
+- Title "나의 찻장" (renamed from "차 노트" on 2026-12-22 to match the bookmark and not mix up with tea-note) centered at the top (`.brand-row`, `--fs-xl` bold, double lines on both sides). Not sticky.
+- Search box under it on every tab ("차 · 다류 · 산지 · 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Rows open in place. Clearing the box or switching tabs ends the search.
+- Shared with the wine repo: title row, search box (44px), pills, the 58px bottom tab bar and the tab order are the same shape in both; change both together. Colors and card borders differ.
+- Bottom tabs: 사전 · 찻장 · 기록 (the same order as the wine log). The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
 
 ### Fold cards (카드 규칙)
 
@@ -192,7 +193,7 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 ### 기록
 
 - Every tea, one row each, newest first by its 시음일: the last day it was drunk, or the day it was added when never drunk. In 최근 순 each 시음일 is its own card (the owner wanted the days set apart), with a gray day label ("12월 11일"; "2025년 12월 20일" for another year) and no date in the rows. 이름 순 is one card per year ("2026년"), 별점 높은 순 one card with no label. The first card's label row holds the sort menu (최근 순 · 별점 높은 순 (once any rating exists) · 이름 순).
-- Pills (the owner asked for them at the top): 전체, then every 다류 in a fixed order with counts (녹차 · 백차 · 황차 · 우롱 · 홍차 · 생차 · 숙차 · 흑차, 블렌드 only when there is one). A 다류 with no tea yet shows 0 on a plain pill (no fill).
+- Pills (the owner asked for them at the top): 전체, then the 다류 that have a tea, in a fixed order with counts (녹차 · 백차 · 황차 · 우롱 · 홍차 · 생차 · 숙차 · 흑차, 블렌드 only when there is one). A 다류 with no tea yet has no pill (as in the wine log).
 - Row date: none in 최근 순 (the card says the day), month.day in 이름 순, 26.10.5 in 별점 높은 순.
 
 ### 찻장
