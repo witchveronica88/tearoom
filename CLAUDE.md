@@ -181,13 +181,14 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 
 - A sticky pill row under the search box, scrollable sideways; the selected pill is scrolled into view.
 - Cards (`.fold-card`) have no head: full-width rows split by thin lines, at least 44px tall, gray group labels (`--fs-s` bold). Double border, radius 12px, padding 16px (`--card-pad`), 24px between cards (the owner wanted the 시음일 cards clearly apart).
-- Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 12px behind a 2px gray guide line.
+- Tapping a row opens it in place; one item open at a time per tab. Opened: ＋ becomes －, the title row gets `--disclosure-bg` and sticks under the pill row, a 3px accent bar runs down the left of the opened range. Inner ＋ rows open independently, stick under the item row, content indented 16px behind a 2px gray guide line.
 - Tea rows are compact because the owner drinks many teas: a small photo (28×36, 3px corners), then two lines — `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown) — and on the right the date and ＋ side by side (찻장 rows: ＋ only). 8px top and bottom padding and at least 72px tall, so the ★'s 44×44 tap area fits under ＋ without covering it. `name` (the package name) shows only in an opened row. The 소장 mark is that ★ icon (the row and the icon sit in `.tea-head`, which is what sticks when opened); only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
 
 ### Opened content (펼친 내용의 공통 서식)
 
 - Label column: label in a 64px left column (`--fs-s` gray bold), content on the right in `--fs-m`; short facts 8px apart (`.facts`), text items 16px apart (`.text-items`). No boxes, no dividers.
-- Spacing: 16px from the title row to the first content and between parts. Ending in text → 20px bottom. Ending in a list of rows (inner ＋ rows) → no extra bottom space; the next row's line closes it.
+- Choose spacing by role (2026-12-22, the owner found the sites too cramped): 16px inside cards and opened content, 16px or more between different groups (card → card, photo → facts → text), 4–8px between lines of one group (up to 12px for paragraphs). When in doubt take the larger step.
+- Spacing: 16px from the title row to the first content and between parts. Ending in text → 16px bottom. Ending in a list of rows (inner ＋ rows) → no extra bottom space; the next row's line closes it.
 - Names of 사전 notes inside any text are shown in accent color only (no bold) and open the note (`linkAllNotes`): longer name wins, a note never links to itself, each note once per block, names under two characters never match. 다류 and 산지 facts use their own one-kind matching.
 
 ### 기록
