@@ -432,7 +432,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }
   #tab-body { width: var(--list-w); }
   .pill-row { max-width: calc(var(--list-w) + 32px); }
-  .tea-item.open > .tea-body, .note-item.open > .note-content, .page::after {
+  /* 보여 줄 줄이 하나도 없으면(빈 찻장, 결과 없는 검색) 칸을 나누지 않는다 */
+  #tab-body:not(:has(.tea-item, .note-item)) { width: auto; }
+  /* 고른 줄은 늘 하나 있으니, 줄마다의 ＋ · － 표시는 안쪽 줄에만 둔다 */
+  .tea-row .fold-sign, .note-item > .fold-row .fold-sign { display: none; }
+  .tea-item.open > .tea-body, .note-item.open > .note-content {
     position: fixed;
     z-index: 5;
     top: 114px;
@@ -447,8 +451,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     border-radius: var(--card-radius);
   }
   .note-item.open > .note-content { padding: 16px var(--card-pad) var(--card-pad); }
-  .page::after { content: ""; z-index: 0; background: color-mix(in srgb, var(--surface) 45%, transparent); }
-  .page:has(.tea-item.open, .note-item.open)::after { display: none; }
   .tea-item.open, .note-item.open { box-shadow: none; }
   .tea-section { scroll-margin-top: 0; }
   .tea-section.open > .fold-row { top: 0; }
@@ -718,7 +720,8 @@ function loadData() {
       if (tab === "cabinet" || (tab === "notes" && !notesFailed)) activeTab = tab;
     } catch (e) {}
     if (location.search) history.replaceState(history.state, "", location.pathname);
-    render();
+    if (history.state && history.state.app) showState(history.state.app);
+    else render();
     checkForNewVersion();
     loadStars();
   }).catch(function () {
@@ -866,6 +869,7 @@ function setupPinchZoom(root) {
 function initPinchZooms(scope) { scope.querySelectorAll(".pinch-image").forEach(setupPinchZoom); }
 
 let lightboxOpen = false;
+let photoStep = false; /* 사진을 열면서 방문 기록을 한 칸 쌓았는지 */
 function openLightbox(tea) {
   if (!tea || !tea.photo_url || lightboxOpen) return;
   lightboxOpen = true;
@@ -884,12 +888,20 @@ function openLightbox(tea) {
   document.body.style.overflow = "hidden";
   initPinchZooms(el);
   el.querySelector(".lightbox-close").focus();
+  saveHere();
+  try { history.pushState({ photo: true }, ""); photoStep = true; } catch (e) { photoStep = false; }
 }
-function closeLightbox() {
+function hideLightbox() {
   const el = document.getElementById("lightbox");
   if (el) el.remove();
   document.body.style.overflow = "";
   lightboxOpen = false;
+}
+/* 닫기 버튼 · 사진 바깥 · Esc: 사진을 열 때 쌓은 방문 기록 한 칸도 같이 되돌린다 */
+function closeLightbox() {
+  if (!lightboxOpen) return;
+  hideLightbox();
+  if (photoStep) { photoStep = false; skipPop = true; history.back(); }
 }
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape" && lightboxOpen) closeLightbox();
@@ -1283,6 +1295,7 @@ function render(options) {
     + '<button id="search-clear" data-action="clear-search" aria-label="검색어 지우기"' + (searchText ? "" : " hidden") + ">" + ICON_CLOSE + "</button></div>"
     + '<div id="tab-body">' + tabBodyHTML() + "</div></main>"
     + bottomNavHTML();
+  fillPanel();
   afterRender(appEl);
   bindSearch();
   if (options.scrollTo !== undefined) {
@@ -1291,11 +1304,34 @@ function render(options) {
     requestAnimationFrame(function () { window.scrollTo(0, Math.min(y, Math.max(0, document.documentElement.scrollHeight - innerHeight))); });
   } else if (keepY !== null) window.scrollTo(0, keepY);
 }
+/* 가로로 넓은 화면(오른쪽 칸이 있는 화면): 고른 줄이 없으면 목록의 첫 줄을 골라 오른쪽 칸을 채운다 */
+const wideQuery = window.matchMedia("(min-width: 1100px) and (orientation: landscape)");
+let firstPicked = ""; /* 앱이 대신 고른 줄. 좁은 화면으로 바뀌면 다시 접는다 */
+function fillPanel() {
+  const body = document.getElementById("tab-body");
+  if (!wideQuery.matches || body.querySelector(".tea-item.open, .note-item.open")) return;
+  const row = body.querySelector('[data-action="toggle-tea"], [data-action="toggle-note"]');
+  if (!row) return;
+  firstPicked = row.getAttribute("data-id");
+  if (row.getAttribute("data-action") === "toggle-tea") { openIdBy[activeTab] = firstPicked; teaOpenSections.clear(); }
+  else notesOpenId = firstPicked;
+  body.innerHTML = tabBodyHTML();
+}
+wideQuery.addEventListener("change", function () {
+  if (loadState !== "ready") return;
+  if (!wideQuery.matches && firstPicked) {
+    if (openIdBy[activeTab] === firstPicked) openIdBy[activeTab] = null;
+    if (notesOpenId === firstPicked) notesOpenId = null;
+  }
+  firstPicked = "";
+  render({ keepScroll: true });
+});
 /* 검색어만 바뀔 때는 검색창 아래만 다시 그려 한글 입력이 끊기지 않게 한다 */
 function refreshBody() {
   const body = document.getElementById("tab-body");
   if (!body) { render({ keepScroll: true }); return; }
   body.innerHTML = tabBodyHTML();
+  fillPanel();
   appEl.querySelector("main").classList.toggle("is-searching", isSearching());
   document.getElementById("search-clear").hidden = !searchText;
   afterRender(body);
@@ -1328,6 +1364,39 @@ function keepInView(el, under) {
   const top = el.getBoundingClientRect().top;
   if (top < stick) window.scrollTo(0, window.scrollY + top - stick);
 }
+/* ---- 휴대폰 뒤로 가기 ----
+   탭을 바꾸거나, 글 속 이름으로 건너뛰거나, 사진을 크게 볼 때마다 방문 기록을 한 칸씩 쌓는다(step).
+   뒤로 가면 앞 화면의 탭 · 검색어 · 펼친 줄 · 스크롤이 그대로 돌아오고, 첫 화면에서 한 번 더 가면 앱을 나간다 */
+let skipPop = false;
+function here() {
+  return {
+    tab: activeTab, q: searchText, y: window.scrollY,
+    types: Object.assign({}, typeFilterBy), open: Object.assign({}, openIdBy), parts: Array.from(teaOpenSections),
+    kind: notesKind, note: notesOpenId
+  };
+}
+function saveHere() { try { history.replaceState({ app: here() }, ""); } catch (e) {} }
+function step(move) {
+  saveHere();
+  try { history.pushState(null, ""); } catch (e) {}
+  move();
+  saveHere();
+}
+function showState(s) {
+  activeTab = s.tab;
+  searchText = s.q || "";
+  Object.assign(typeFilterBy, s.types);
+  Object.assign(openIdBy, s.open);
+  teaOpenSections = new Set(s.parts);
+  notesKind = s.kind;
+  notesOpenId = s.note;
+  render({ scrollTo: s.y });
+}
+window.addEventListener("popstate", function (event) {
+  if (skipPop) { skipPop = false; return; }
+  if (lightboxOpen) { photoStep = false; hideLightbox(); return; }
+  if (loadState === "ready" && event.state && event.state.app) showState(event.state.app);
+});
 function switchTab(tab) {
   tabScroll[activeTab] = window.scrollY;
   activeTab = tab;
@@ -1340,24 +1409,29 @@ function goTo(tab, domId) {
   tabScroll[activeTab] = window.scrollY;
   activeTab = tab;
   searchText = "";
-  render({ scrollTo: 0 });
+  render();
   const el = document.getElementById(domId);
   if (el) el.scrollIntoView({ block: "start" });
+  else window.scrollTo(0, 0);
 }
 /* 사전에서 차로 갈 때: 기록 탭에서 그 차를 펼친다 */
 function openTea(id) {
   if (!getTea(id)) return;
-  typeFilterBy.records = "all";
-  openIdBy.records = String(id);
-  teaOpenSections.clear();
-  goTo("records", "tea-" + id);
+  step(function () {
+    typeFilterBy.records = "all";
+    openIdBy.records = String(id);
+    teaOpenSections.clear();
+    goTo("records", "tea-" + id);
+  });
 }
 function openNote(noteId) {
   const note = allNotes.find(function (n) { return n.id === noteId; });
   if (!note) return;
-  notesKind = note.kind;
-  notesOpenId = note.id;
-  goTo("notes", "note-" + note.id);
+  step(function () {
+    notesKind = note.kind;
+    notesOpenId = note.id;
+    goTo("notes", "note-" + note.id);
+  });
 }
 
 appEl.addEventListener("click", function (event) {
@@ -1366,8 +1440,12 @@ appEl.addEventListener("click", function (event) {
   const action = target.getAttribute("data-action");
   const id = target.getAttribute("data-id");
   if (action === "retry-load") reloadFresh();
-  else if (action === "tab") { if (target.getAttribute("data-tab") !== activeTab) switchTab(target.getAttribute("data-tab")); }
+  else if (action === "tab") {
+    const tab = target.getAttribute("data-tab");
+    if (tab !== activeTab) step(function () { switchTab(tab); });
+  }
   else if (action === "toggle-tea") {
+    if (wideQuery.matches) { if (openIdBy[activeTab] === id) return; notesOpenId = null; firstPicked = ""; }
     openIdBy[activeTab] = openIdBy[activeTab] === id ? null : id;
     teaOpenSections.clear();
     render({ keepScroll: true });
@@ -1382,6 +1460,7 @@ appEl.addEventListener("click", function (event) {
     if (opening && item) keepInView(document.getElementById("tea-" + openIdBy[activeTab] + "-" + key), item.querySelector(".tea-head"));
   }
   else if (action === "toggle-note") {
+    if (wideQuery.matches) { if (notesOpenId === id) return; openIdBy[activeTab] = null; firstPicked = ""; }
     notesOpenId = notesOpenId === id ? null : id;
     render({ keepScroll: true });
     keepInView(document.getElementById("note-" + id));

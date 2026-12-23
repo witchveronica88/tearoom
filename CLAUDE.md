@@ -161,7 +161,7 @@ python3 -m http.server 8765   # then open http://localhost:8765/
 Text sizes, weights, spacing, tap areas and corners follow the 공통 뼈대 section above. In this site: the screen title is `--fs-xl` bold, row titles `--fs-m` bold, gray lines and labels `--fs-s`. Pair each size with its line-height token (`--lh-*`).
 
 - Width: content and the fixed bottom tab bar share `--content-max` (720px; 960px from 768px wide), centered; phones fill the screen. Sticky things (tab bar, pill row, opened titles) line up with the content edges.
-- Tablet landscape (owner chose 시안 C on 2026-12-17): from 1100px wide in landscape, `--content-max` is 1200px, the list sits in a 440px left column, and an opened tea's or note's content shows in a fixed panel on the right (an empty panel when nothing is open). Phone layout stays the same.
+- Tablet landscape (owner chose 시안 C on 2026-12-17): from 1100px wide in landscape, `--content-max` is 1200px, the list sits in a 440px left column, and an opened tea's or note's content shows in a fixed panel on the right. The panel is never empty (2026-12-23): with nothing picked, the first row of the list is picked (`fillPanel`); the picked row can't be folded there, so list rows have no ＋/－. With no rows at all (an empty 찻장, a search with no hits) the list uses the full width. Phone layout stays the same.
 - Touch: anything tappable has a hit area of at least 44px (wider hidden padding is fine; the visible size can stay small).
 - No explanation text on screen (no how-to sentences, captions or "검색 결과" lines). Titles, labels and buttons are complete words or noun phrases. Dates, sources and caveats go in a gray line only where needed.
 - No repeated information: a count on a pill is not repeated, no card title repeats the picked pill.
@@ -176,6 +176,7 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 - Search box under it on every tab ("차 · 다류 · 산지 · 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Rows open in place. Clearing the box or switching tabs ends the search.
 - Shared with the wine repo: title row, search box (44px), pills, the 58px bottom tab bar and the tab order are the same shape in both; change both together. Colors and card borders differ.
 - Bottom tabs: 사전 · 찻장 · 기록 (the same order as the wine log). The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
+- The phone's back button (2026-12-23): changing the tab, tapping a tea or 사전 name that jumps elsewhere, and opening a photo each add one browser-history entry (`step`, `here`, `showState`). Back brings back the previous screen as it was (tab, search text, open row, scroll) or closes the photo; from the first screen it leaves the app. Opening and folding rows and picking pills add nothing. Any new way of moving between screens must go through `step`.
 
 ### Fold cards (카드 규칙)
 
