@@ -36,19 +36,21 @@ The structure follows the owner's wine log (witchveronica88/wine); when a rule h
 
 Browsers may keep the previous `index.html` for up to 10 minutes after a deploy (GitHub Pages sends `max-age=600`), while `data/*.json` is fetched fresh. So:
 - When the shape of a data file changes, the new `index.html` must still read the old shape (prefer adding fields over renaming or removing them).
-- Refreshing: browser pull-to-refresh is blocked (`overscroll-behavior: none`), so the app has its own: pulling down at the top past 72px reloads a fresh page (`?r=…`) and keeps the current bottom tab. Coming back to the app after more than a minute re-fetches `teas.json` and `notes.json` and redraws in place when something changed.
-- Old copies of the app: on start and on coming back, the app fetches `index.html?v=…` (no-store) and compares its `<style>` and `<script>` with its own. If they differ it reloads a fresh page (at most once per 5 minutes, sessionStorage `tea-stale-reload`). No version number to bump.
-- If loading fails, the app reloads itself once at a fresh URL (sessionStorage `tea-fresh-reload`), then shows the error screen with 다시 시도. 기록 and 찻장 never wait on `notes.json`: if only the notes fail, 사전 says so.
+- Refreshing: browser pull-to-refresh is blocked (`overscroll-behavior: none`), so the app has its own: pulling down at the top past 72px reloads a fresh page (`?r=…`) and keeps the current bottom tab. Coming back to the app after more than a minute re-fetches `teas.json`, `notes.json` and `quiz.json` and redraws in place when something changed.
+- Old copies of the app: on start and on coming back, the app fetches `index.html?v=…` (no-store) and compares its `<style>` and `<script>` with its own. If they differ it reloads a fresh page (at most once per 5 minutes, sessionStorage `tea-stale-reload`; never while a quiz is open). No version number to bump.
+- If loading fails, the app reloads itself once at a fresh URL (sessionStorage `tea-fresh-reload`), then shows the error screen with 다시 시도. 기록 and 찻장 never wait on `notes.json`: if only the notes fail, 사전 says so. If only `quiz.json` fails, just the two quiz buttons are missing.
 
 ## Layout
 
-- `index.html`: the whole app (CSS + vanilla JS, no build step). It loads `data/teas.json` and `data/notes.json` with `fetch`.
+- `index.html`: the whole app (CSS + vanilla JS, no build step). It loads `data/teas.json`, `data/notes.json` and `data/quiz.json` with `fetch`. Its last line loads `/hanja/2027/share.js` from the `witchveronica88/hanja` repo (see 오늘의 퀴즈).
 - `data/teas.json`: every tea, with its drinking sessions inside. The source of truth.
 - The 2027 plan page (`witchveronica88/hanja`, `2027/index.html`) also reads `data/teas.json`: each session's `date` and the tea's `name_ko` become 마신 차 on its calendar. If you move the file or rename these fields, change `LOGS` there too.
 - `data/notes.json`: the dictionary (사전), 371 notes: `types` (다류), `teas` (차 이름), `regions` (산지), `basics` (개념). Keep one note per line. Each row is `[title, subtitle, summary, [aliases], group]`: subtitle is the original name (Chinese characters, or English); group is the gray label it sits under (차 이름: `중국 녹차`, `한국 차` …; 산지: `중국 운남`, `한국` …; 다류: `""`) and, for 개념, its own pill (`품종` · `만들기` · `맛과 향` · `우리기` · `다기` · `보이차` · `보관` · `역사와 문화` · `브랜드`). `details.<kind>.<title>` holds `[label, text]` pairs. `images` holds the photos (see Note photos). Titles and aliases are unique across all kinds.
 - `photos/NNN.webp` and `photos/NNN-thumb.webp`: the photo for tea id NNN (3 digits). The thumb (40×56 in the row) should be mostly the wrapper or cake face; crop tighter when the photo shows a lot of table.
 - `tools/add_photo.py <image> <id>`: makes the two webp files.
-- `tools/check.py`: validates both data files (field order, detail labels, unique names, photo addresses and licenses). Run it before every commit; it must say `ok`.
+- `data/quiz.json`: the questions of 오늘의 퀴즈, one per line (see Quiz questions).
+- `tools/check.py`: validates the three data files (field order, detail labels, unique names, photo addresses and licenses, quiz questions). Run it before every commit; it must say `ok`.
+- `tools/quiz.py`: checks quiz questions (`check.py` runs it), makes new ones (`add`) and prints them (`show N M`).
 - `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png`: home-screen app.
 
 ## 입력 규칙 (Adding a tea or a session)
@@ -177,7 +179,7 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 - Search box under it on every tab ("차 · 다류 · 산지 · 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "차 이름 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Notes come in this order: same name, name contains it, one-line summary, details (`noteMatchRank`); a match never runs across punctuation. Rows open in place. Clearing the box or switching tabs ends the search.
 - Shared with the wine repo: title row, search box (44px), pills, the 58px bottom tab bar and the tab order are the same shape in both; change both together. Colors and card borders differ.
 - Bottom tabs: 사전 · 찻장 · 기록 (the same order as the wine log). The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
-- The phone's back button (2026-12-23): changing the tab, tapping a tea or 사전 name that jumps elsewhere, and opening a photo each add one browser-history entry (`step`, `here`, `showState`). Back brings back the previous screen as it was (tab, search text, open row, scroll) or closes the photo; from the first screen it leaves the app. Opening and folding rows and picking pills add nothing. Any new way of moving between screens must go through `step`.
+- The phone's back button (2026-12-23): changing the tab, tapping a tea or 사전 name that jumps elsewhere, opening a quiz window and opening a photo each add one browser-history entry (`step`, `here`, `showState`). Back brings back the previous screen as it was (tab, search text, open row, scroll) or closes the photo; from the first screen it leaves the app. Opening and folding rows and picking pills add nothing. Any new way of moving between screens must go through `step`.
 
 ### Fold cards (카드 규칙)
 
@@ -218,13 +220,36 @@ In order, skipping parts with no data:
 
 The owner asked for a big dictionary like the wine log's, with everything about tea and many photos (2026-12-24).
 
-- First card: 오늘의 차 상식 (`todayCardHTML`), the same shape as the wine log's 오늘의 와인 상식: photo on the left, name · gray line · one-line summary on the right, "다른 상식" on the photo. One note a day from the notes that have a photo, in a fixed shuffled order (`todayNote`), so none comes back until all have been shown. Tapping opens the note in place.
+- First card, right under the quiz buttons: 오늘의 차 상식 (`todayCardHTML`), the same shape as the wine log's 오늘의 와인 상식: photo on the left, name · gray line · one-line summary on the right, "다른 상식" on the photo. One note a day from the notes that have a photo, in a fixed shuffled order (`todayNote`), so none comes back until all have been shown. Tapping opens the note in place.
 - Pills with counts: 다류 · 차 이름 · 산지, then one per 개념 group (품종 · 만들기 · 맛과 향 · 우리기 · 다기 · 보이차 · 보관 · 역사와 문화 · 브랜드). 차 이름 and 산지 are split by gray group labels; 개념 pills need none.
 - A collapsed note shows a 44px photo (a leaf drawing when it has none), its name (bold) and a gray line: subtitle · "기록 n개" when teas match.
 - Opened: the photo with its credit, up to three more small photos (tap → full screen with name and credit), summary as the first label item (특징 for 다류 · 차 이름 · 산지, 뜻 for 개념), then the details, then the matching teas (다류 · 차 이름 · 산지 · 품종), full card width, newest first: the row date (gray) and the tea name in accent (★ when 소장); tapping opens it in 기록.
 - Detail labels (`tools/check.py` enforces them): 다류 만들기 · 맛 · 우리기 · 대표 · 정보 · 주의; 차 이름 산지 · 만들기 · 맛 · 우리기 · 정보; 산지 환경 · 차 · 정보; 개념 종류 · 설명 · 방법 · 정보. Don't reuse 특징 or 뜻. One or two plain "~다." sentences each.
 - Write only what you are sure of: check facts in public sources and write in your own words; when sources differ, say so or leave it out. Class handouts forbid copying and sharing: use them only to see which topics matter, never copy their text, tables, pictures or handwriting.
 - Every region in `teas.json` should link: add a note, or an alias for a different spelling. Don't add an alias that names a wider area than the note.
+
+### 오늘의 퀴즈
+
+The owner asked for the wine log's quiz here (2026-12-24). Same shape and same way of working as in `witchveronica88/wine`; change both together.
+
+- At the very top of 사전, above 오늘의 차 상식 (hidden while searching): two half-width buttons (`quizButtonsHTML`). 오늘의 퀴즈 has the picked-pill colors and says "5문제" → "이어서 풀기 2 / 5" → "4 / 5 정답" (then a plain button with ✓). 퀴즈 기록 says "틀린 문제 3개", "푼 문제 5개" or "기록 없음".
+- A button opens a full-screen window (`#quiz-sheet`), one browser-history entry: back, 닫기 or Esc closes only the window. Tapping a source, or a question in 퀴즈 기록, opens that note in 사전; back then brings the window back as it was (`showQuiz`, `quizHere`).
+- Five a day (`quizToday`, `quizPick`): up to 2 reviews that are due ("복습" badge), then new ones, `blank` and `which` in turn. The same note or answer never comes twice in a day. The day's five are fixed when 사전 is first opened that day; closing mid-way resumes at the first unanswered one. A window left open past midnight finishes its own day.
+- Wrong → back the next day; right → 3, 7, 21, 60 days later. No "알았어요" buttons, no settings, no how-to text.
+- After answering: ✓ and accent on the right option, a line through the picked wrong one, "정답" / "오답", then one block per option (정답 → 고른 답 → the rest) with that note's 특징/뜻 and its source as a link. In a `blank` question the line above the sentence (노트 · 항목) also becomes a link. The question number comes last.
+- 퀴즈 기록: 최근 7일 with 연속 N일 → 푼 · 맞힌 · 틀린 문제 (each question once, by its last answer) → from 10 answers on 정답률, 분야별 정답률, 많이 틀린 단원 (up to 3) → 지난 퀴즈 by day → 틀린 문제.
+- Records live in the browser under `tearoom-quiz-rec-v1`, `-day-v1`, `-log-v1`, in the shape the history, classic, art, valley and tea-note quizzes share (only wine's differs). On devices the owner connected in 2027 계획, `share.js` keeps them the same everywhere: `quizSyncStart` gives it `window.P27quiz` with the box name `tearoom`. Other browsers send nothing. If the names or the shape change, `share.js` must still understand them.
+- 2027 계획 does not show this quiz on its calendar. That needs `QUIZ` and `QUIZ_LOG` in the hanja repo, which belongs to the 📅 2027 chat.
+
+### Quiz questions (`data/quiz.json`)
+
+- A question is `{id, type, note, item, kind, answer, options}`. The text is never copied into it: the app and `tools/quiz.py` read it from the note's item, so a question can only say what the dictionary says.
+  - `which`: the item as it is, and which 다류 · 차 이름 · 산지 · 개념 it describes. The item is the 특징/뜻 line, or another one when that line gives the name away (안길백차 ← "안길에서 나는").
+  - `blank`: the item with another note's exact name taken out. Pick the word worth learning, not any word that happens to match.
+- Exactly one option may be right. Wrong options are of the same kind and group and close enough to be worth thinking about, but never fit the sentence: not a name that means the same or lies inside the answer (`SAME`, `INSIDE` in `tools/quiz.py`; add the pair when you find one), and in a `blank` not a name the note mentions anywhere. When a particle follows the blank, all four must take it.
+- `id` is permanent (the owner says "퀴즈 12번", and records use it): never renumber or reuse one. Drop a published question with `"retired": true`.
+- After adding notes: `python3 tools/quiz.py add` makes questions for notes that have none. Read every new one with `show`, and fix the options or delete it before publishing. A note with no good question goes into `skip`.
+- Editing a note changes its questions too. `tools/check.py` fails when the answer is gone from the sentence or a wrong option has slipped into it: fix the options, or retire the question.
 
 ### Note photos (노트 사진)
 

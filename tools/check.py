@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate data/teas.json and data/notes.json before committing.
+"""Validate data/teas.json, data/notes.json and data/quiz.json before committing.
 
 usage: python3 tools/check.py
 
@@ -9,6 +9,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True  # tools/__pycache__를 남기지 않는다
+import quiz
 
 ROOT = Path(__file__).resolve().parent.parent
 TYPES = {"green", "white", "yellow", "oolong", "black", "sheng", "shou", "dark", "blend"}
@@ -207,6 +210,8 @@ def main():
         for i, s in enumerate(tea_sessions):
             check_session("%s session %d" % (label, i), s, problems, warnings)
         sessions += len(tea_sessions)
+    # 오늘의 퀴즈(data/quiz.json): 문제마다 노트가 있는지, 답이 하나로 정해지는지, 번호가 겹치지 않는지
+    problems += quiz.check(verbose=False)
     for line in warnings:
         print("warning:", line)
     if problems:
@@ -214,8 +219,9 @@ def main():
         sys.exit(1)
     owned = sum(1 for t in teas if t.get("status") == "owned")
     count = sum(len(notes.get(kind) or []) for kind in NOTE_KINDS)
-    print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo"
-          % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {})))
+    questions = sum(1 for q in quiz.load_quiz()["questions"] if not q.get("retired"))
+    print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo; %d quiz questions"
+          % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {}), questions))
 
 
 if __name__ == "__main__":
