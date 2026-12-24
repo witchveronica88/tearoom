@@ -44,6 +44,7 @@ Browsers may keep the previous `index.html` for up to 10 minutes after a deploy 
 
 - `index.html`: the whole app (CSS + vanilla JS, no build step). It loads `data/teas.json` and `data/notes.json` with `fetch`.
 - `data/teas.json`: every tea, with its drinking sessions inside. The source of truth.
+- The 2027 plan page (`witchveronica88/hanja`, `2027/index.html`) also reads `data/teas.json`: each session's `date` and the tea's `name_ko` become 마신 차 on its calendar. If you move the file or rename these fields, change `LOGS` there too.
 - `data/notes.json`: the dictionary (사전): `types` (다류), `regions` (산지), `basics` (개념). Each row is `[title, subtitle, summary, [aliases], group]`: subtitle is the original name (Chinese characters, or English), group is the gray label it sits under (산지: `중국 운남`, `한국` …; 개념: `만들기` · `맛과 향` · `우리기` · `보관`; 다류: `""`). `details.<kind>.<title>` holds `[label, text]` pairs. `images` is `{ "kind:title": { url, credit } }`, empty for now (same rules as the wine repo's "Note photos").
 - `photos/NNN.webp` and `photos/NNN-thumb.webp`: the photo for tea id NNN (3 digits). The thumb (40×56 in the row) should be mostly the wrapper or cake face; crop tighter when the photo shows a lot of table.
 - `tools/add_photo.py <image> <id>`: makes the two webp files.
