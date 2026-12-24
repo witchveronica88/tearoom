@@ -35,15 +35,49 @@ CAVEAT = re.compile(r"(자료\s*기준|자료(를)?\s*보면|출처)")
 # 가격 근거는 값만 다룬다. 점수 · 평점 이야기는 넣지 않는다
 SCORE_TALK = re.compile(r"(점수|평점|평가|\d\s*점\b|별점)")
 VERDICT_LINE = re.compile(r"^• [^:：]{1,6}: .+")
-NOTE_KINDS = ["types", "regions", "basics"]
+NOTE_KINDS = ["types", "teas", "regions", "basics"]
+# 펼친 노트의 이름표. 요약 줄이 '특징'(개념은 '뜻')을 쓰므로 여기에는 넣지 않는다
+DETAIL_LABELS = {
+    "types": ["만들기", "맛", "우리기", "대표", "정보", "주의"],
+    "teas": ["산지", "만들기", "맛", "우리기", "정보"],
+    "regions": ["환경", "차", "정보"],
+    "basics": ["종류", "설명", "방법", "정보"],
+}
 SEPARATORS = r"[\s·.,()\-_/]"
+# 노트 사진은 위키미디어 공용의 500px 그림을 주소로만 쓴다(파일을 저장소에 넣지 않는다)
+PHOTO_URL = re.compile(r"^https://thumb\.wikimedia\.org/wikipedia/commons/thumb/[0-9a-f]/[0-9a-f]{2}/[^/]+/500px-[^/]+$")
+FOCUS = re.compile(r"^\d{1,3}% \d{1,3}%$")
+FREE_LICENSE = re.compile(r", (CC0|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?)$")
 
 
 def norm(text):
     return re.sub(SEPARATORS, "", str(text).lower())
 
 
+def check_photo(label, photo, problems, inner=False):
+    if not isinstance(photo, dict):
+        problems.append("%s: a photo is an object" % label)
+        return
+    unknown = [k for k in photo if k not in (("url", "credit", "ratio", "caption", "small") if inner else ("url", "credit", "ratio", "caption", "small", "focus", "more"))]
+    if unknown:
+        problems.append("%s: unknown fields %s" % (label, unknown))
+    if not PHOTO_URL.match(str(photo.get("url") or "")):
+        problems.append("%s: url must be a 500px thumbnail on thumb.wikimedia.org: %s" % (label, photo.get("url")))
+    if not FREE_LICENSE.search(str(photo.get("credit") or "")):
+        problems.append("%s: credit is 'author, license' and only CC0, Public domain, CC BY or CC BY-SA: %s" % (label, photo.get("credit")))
+    if not isinstance(photo.get("ratio"), (int, float)):
+        problems.append("%s: ratio is width / height" % label)
+    if "small" in photo and photo["small"] is not True:
+        problems.append("%s: small is true (original no wider than 960px) or left out" % label)
+    if "focus" in photo and not FOCUS.match(str(photo["focus"])):
+        problems.append("%s: focus is 'x%% y%%'" % label)
+    for i, extra in enumerate(photo.get("more") or []):
+        check_photo("%s more %d" % (label, i), extra, problems, inner=True)
+
+
 def check_notes(notes, problems):
+    names = {}
+    known = set()
     for kind in NOTE_KINDS:
         rows = notes.get(kind)
         if not isinstance(rows, list):
@@ -57,14 +91,25 @@ def check_notes(notes, problems):
             if row[0] in titles:
                 problems.append("notes.json %s: duplicate title %s" % (kind, row[0]))
             titles.add(row[0])
+            known.add("%s:%s" % (kind, row[0]))
+            if kind != "types" and not row[4]:
+                problems.append("notes.json %s: %s has no group" % (kind, row[0]))
+            for name in [row[0], *row[3]]:
+                owner = names.setdefault(norm(name), row[0])
+                if owner != row[0]:
+                    problems.append("notes.json %s: the name %s belongs to both %s and %s" % (kind, name, owner, row[0]))
         for title, pairs in (notes.get("details", {}).get(kind) or {}).items():
             if title not in titles:
                 problems.append("notes.json details.%s: no note called %s" % (kind, title))
             for pair in pairs:
                 if not (isinstance(pair, list) and len(pair) == 2):
                     problems.append("notes.json details.%s.%s: items are [label, text]" % (kind, title))
-                elif pair[0] in ("특징", "뜻"):
-                    problems.append("notes.json details.%s.%s: label %s is taken by the summary" % (kind, title, pair[0]))
+                elif pair[0] not in DETAIL_LABELS[kind]:
+                    problems.append("notes.json details.%s.%s: label %s is not one of %s" % (kind, title, pair[0], DETAIL_LABELS[kind]))
+    for key, photo in (notes.get("images") or {}).items():
+        if key not in known:
+            problems.append("notes.json images: no note called %s" % key)
+        check_photo("notes.json images %s" % key, photo, problems)
 
 
 def region_names(notes):
@@ -168,7 +213,9 @@ def main():
         print("\n".join(problems))
         sys.exit(1)
     owned = sum(1 for t in teas if t.get("status") == "owned")
-    print("ok: %d teas (%d owned), %d sessions, next id %d" % (len(teas), owned, sessions, max(seen | {0}) + 1))
+    count = sum(len(notes.get(kind) or []) for kind in NOTE_KINDS)
+    print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo"
+          % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {})))
 
 
 if __name__ == "__main__":

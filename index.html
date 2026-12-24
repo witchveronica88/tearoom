@@ -248,6 +248,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .fold-row-copy { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .fold-row-copy strong { font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; overflow-wrap: anywhere; }
 .fold-row-copy small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
+/* 사전 목록: 줄마다 작은 사진. 사진이 없는 항목은 찻잎 그림 */
+.note-item > .fold-row { min-height: 60px; padding-block: 8px; }
+.note-thumb { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius); overflow: hidden; background: var(--photo-bg); color: var(--deco); }
+.note-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.note-thumb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 펼친 내용: 제목 → 첫 내용 16px, 부분 사이 16px, 글로 끝나면 20px, 줄 목록으로 끝나면 그 줄이 끝까지 */
 .tea-body { display: flow-root; padding: 16px var(--card-pad) var(--card-pad); }
@@ -313,9 +318,45 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 /* 펼친 노트 */
 .note-content { padding: 16px var(--card-pad) var(--card-pad); }
 .note-content.has-list { padding-bottom: 0; }
+/* 노트 사진: 가로 꽉 차게. 세로로 긴 사진은 높이 480px 안쪽에서 멈춘다(--ratio는 가로 ÷ 세로) */
 .note-photo { margin: 0 0 16px; }
-.note-photo:has(.pinch-image.is-pending) { display: none; }
+.note-photo .pinch-image { max-width: calc(480px * var(--ratio, 1.5)); aspect-ratio: var(--ratio, auto); background: var(--photo-bg); }
+.note-photo .pinch-image.is-pending { display: block; }
+.note-photo .pinch-image.is-pending img { opacity: 0; }
+.note-photo .pinch-image-frame, .note-photo img { height: 100%; }
+.note-photo img { object-fit: cover; }
+.note-photo:not(:has(.pinch-image)) { display: none; } /* 사진을 못 불러오면 출처 줄도 숨긴다 */
 .note-photo figcaption { margin-top: 4px; font-size: var(--fs-xxs); line-height: var(--lh-xxs); color: var(--dim); }
+.note-photo figcaption b { display: block; font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 400; }
+/* 사진이 더 있으면 아래에 작은 사진 줄. 누르면 크게 */
+.more-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 720px; margin: 0 0 16px; }
+.more-photos button { min-height: 44px; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--photo-bg); cursor: zoom-in; }
+.more-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.more-photos:empty { display: none; }
+img[data-tries] { opacity: 0; } /* 다시 부르는 동안 깨진 그림 표시를 감춘다 */
+.lightbox-caption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0, 0, 0, .72)); color: #fff; font-size: var(--fs-s); line-height: var(--lh-s); text-align: center; pointer-events: none; }
+.lightbox-caption small { display: block; font-size: var(--fs-xxs); line-height: var(--lh-xxs); }
+.note-photo figcaption a, .lightbox-caption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; pointer-events: auto; }
+
+/* 사전 맨 위: 오늘의 차 상식. 접히면 왼쪽 사진(카드 높이 가득) + 오른쪽 이름 · 한 줄 설명, 펼치면 펼친 노트와 같은 내용 */
+.today-card { position: relative; margin-bottom: 16px; }
+.today-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 0 var(--card-pad); color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
+.today-next { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; cursor: pointer; }
+.today-head { width: 100%; min-height: 44px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 0 var(--card-pad) 16px; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.today-copy { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.today-copy strong { font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; overflow-wrap: anywhere; }
+.today-copy small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
+.today-summary { flex: 0 0 100%; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
+.today-card.open > .today-head { padding-bottom: 0; }
+.today-card.has-photo .today-head { display: grid; grid-template-columns: minmax(112px, 36%) minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 184px; padding: 0; }
+.today-photo { position: relative; background: var(--photo-bg); }
+.today-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.today-card.has-photo .today-copy { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 0; padding: 16px; }
+.today-kicker { margin-bottom: 8px; padding-right: 28px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
+.today-card.has-photo .today-summary { flex: none; margin-top: 8px; }
+.today-card.has-photo .fold-sign { position: absolute; right: 16px; top: 16px; }
+.today-next.on-photo { position: absolute; z-index: 1; left: 0; bottom: 0; padding: 0 8px 0 16px; color: #fff; }
+.today-next.on-photo::before { content: ""; position: absolute; z-index: -1; inset: 8px 0 8px 8px; border-radius: 999px; background: rgba(42, 32, 23, .72); }
 /* 노트 안의 찻장 차 목록: 카드 끝까지 이어진 선 */
 .drunk-list { margin: 16px calc(-1 * var(--card-pad)) 0 calc(3px - var(--card-pad)); }
 .drunk-list .date-row { padding: 12px var(--card-pad) 12px calc(var(--card-pad) - 3px); }
@@ -434,9 +475,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .pill-row { max-width: calc(var(--list-w) + 32px); }
   /* 보여 줄 줄이 하나도 없으면(빈 찻장, 결과 없는 검색) 칸을 나누지 않는다 */
   #tab-body:not(:has(.tea-item, .note-item)) { width: auto; }
+  .today-card.has-photo .fold-sign { display: none; }
   /* 고른 줄은 늘 하나 있으니, 줄마다의 ＋ · － 표시는 안쪽 줄에만 둔다 */
   .tea-row .fold-sign, .note-item > .fold-row .fold-sign { display: none; }
-  .tea-item.open > .tea-body, .note-item.open > .note-content {
+  .tea-item.open > .tea-body, .note-item.open > .note-content, .today-card.open > .note-content {
     position: fixed;
     z-index: 5;
     top: 114px;
@@ -450,8 +492,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     border: 3px double var(--border);
     border-radius: var(--card-radius);
   }
-  .note-item.open > .note-content { padding: 16px var(--card-pad) var(--card-pad); }
+  .note-item.open > .note-content, .today-card.open > .note-content { padding: 16px var(--card-pad) var(--card-pad); }
   .tea-item.open, .note-item.open { box-shadow: none; }
+  .today-card.open { border-color: var(--accent); }
   .tea-section { scroll-margin-top: 0; }
   .tea-section.open > .fold-row { top: 0; }
 }
@@ -515,12 +558,14 @@ const ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14
 const ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85L12 3.6Z" /></svg>';
 const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>';
+const ICON_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15M5 19l8-8" /></svg>';
 const ICON_REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg>';
 
 /* ================= 사전 (data/notes.json) ================= */
-/* 노트 종류: 다류 · 산지 · 개념. 줄은 [이름, 원어(한자 등), 한 줄 설명, 다른 이름들, 묶음] */
+/* 노트 종류: 다류 · 차 이름 · 산지 · 개념. 줄은 [이름, 원어(한자 등), 한 줄 설명, 다른 이름들, 묶음] */
 const noteKinds = [
   { key: "types", label: "다류", unit: "종", summaryLabel: "특징" },
+  { key: "teas", label: "차 이름", unit: "종", summaryLabel: "특징" },
   { key: "regions", label: "산지", unit: "곳", summaryLabel: "특징" },
   { key: "basics", label: "개념", unit: "개", summaryLabel: "뜻" }
 ];
@@ -546,8 +591,40 @@ function buildNotes(src) {
   noteMatchCache.clear();
   notePatterns = null;
 }
+/* 알약: 다류 · 차 이름 · 산지는 갈래마다 하나, 개념은 묶음(품종 · 만들기 · 맛과 향 …)마다 하나 */
+function pillKey(note) { return note.kind === "basics" ? "basics/" + note.group : note.kind; }
+function dictPills() {
+  const pills = [];
+  noteKinds.forEach(function (kind) {
+    const notes = noteCollections[kind.key] || [];
+    if (!notes.length) return;
+    if (kind.key !== "basics") { pills.push({ key: kind.key, label: kind.label, notes: notes }); return; }
+    notes.forEach(function (note) {
+      const key = pillKey(note);
+      let pill = pills.find(function (p) { return p.key === key; });
+      if (!pill) pills.push(pill = { key: key, label: note.group || kind.label, notes: [] });
+      pill.notes.push(note);
+    });
+  });
+  return pills;
+}
+/* 고른 알약. 예전 주소나 바뀐 묶음 이름이면 그 갈래의 첫 알약으로 */
+function currentPill() {
+  const pills = dictPills();
+  return pills.find(function (p) { return p.key === notesKind; })
+    || pills.find(function (p) { return p.key.split("/")[0] === String(notesKind).split("/")[0]; })
+    || pills[0] || { key: "", label: "", notes: [] };
+}
+/* 두 글자 이름은 다른 낱말의 한 토막일 때가 많다: 앞에 글자가 붙어 있거나("지리산"의 리산, "일반차"의 반차)
+   한자 이름 뒤에 한자가 이어지면 잇지 않고, 사이에 빈칸도 허락하지 않는다("차 기술자"의 차기) */
+function insideWord(text, start, end, size) {
+  if (size > 2) return false;
+  if (start > 0 && /[가-힣一-鿿]/.test(text[start - 1])) return true;
+  if (/^위조[되품]/.test(text.slice(start))) return true; /* 가짜라는 뜻의 위조(僞造)는 찻잎을 시들리는 위조(萎凋)가 아니다 */
+  return /[一-鿿]/.test(text[end - 1]) && /[一-鿿]/.test(text[end] || "");
+}
 function escapeChars(chars) {
-  return new RegExp(chars.map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("[\\s·.,()\\-_/]*"), "gi");
+  return new RegExp(chars.map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join(chars.length < 3 ? "" : "[\\s·.,()\\-_/]*"), "gi");
 }
 /* 다류 · 산지 칸의 글에서 그 종류의 노트 이름을 찾는다(긴 이름 우선, 노트마다 처음 한 번) */
 const noteMatchCache = new Map();
@@ -562,7 +639,10 @@ function matchNotesInText(value, kind) {
       if (chars.length < 2) return;
       const pattern = escapeChars(chars);
       let m;
-      while ((m = pattern.exec(text))) candidates.push({ note: note, start: m.index, end: m.index + m[0].length, size: chars.length });
+      while ((m = pattern.exec(text))) {
+        const end = m.index + m[0].length;
+        if (!insideWord(text, m.index, end, chars.length)) candidates.push({ note: note, start: m.index, end: end, size: chars.length });
+      }
     });
   });
   candidates.sort(function (a, b) { return b.size - a.size || a.start - b.start; });
@@ -607,10 +687,12 @@ function linkAllNotes(value, ctx) {
   const text = String(value || "");
   const candidates = [];
   allNotePatterns().forEach(function (p) {
-    if (p.note.id === ctx.self || ctx.linked.has(p.note.id)) return;
     p.pattern.lastIndex = 0;
     let m;
-    while ((m = p.pattern.exec(text))) candidates.push({ note: p.note, start: m.index, end: m.index + m[0].length, size: p.size, rank: p.rank });
+    while ((m = p.pattern.exec(text))) {
+      const end = m.index + m[0].length;
+      if (!insideWord(text, m.index, end, p.size)) candidates.push({ note: p.note, start: m.index, end: end, size: p.size, rank: p.rank });
+    }
   });
   candidates.sort(function (a, b) { return b.size - a.size || b.rank - a.rank || a.start - b.start; });
   const kept = [];
@@ -618,8 +700,9 @@ function linkAllNotes(value, ctx) {
   kept.sort(function (a, b) { return a.start - b.start; });
   let html = "";
   let at = 0;
+  /* 이미 이은 노트와 지금 노트의 이름도 자리는 차지한다("동정호" 속의 동정이 따로 이어지지 않게) */
   kept.forEach(function (c) {
-    if (ctx.linked.has(c.note.id)) return;
+    if (c.note.id === ctx.self || ctx.linked.has(c.note.id)) return;
     ctx.linked.add(c.note.id);
     html += esc(text.slice(at, c.start)) + noteLinkHTML(c.note, text.slice(c.start, c.end));
     at = c.end;
@@ -739,8 +822,10 @@ const sortBy = { records: "recent", cabinet: "added" };
 let searchText = "";
 const openIdBy = { records: null, cabinet: null, notes: null }; /* 탭마다 펼친 차 하나 */
 let teaOpenSections = new Set();
-let notesKind = "types";
+let notesKind = "types"; /* 고른 알약(pillKey) */
 let notesOpenId = null;
+let todayOffset = 0; /* 오늘의 차 상식에서 '다른 상식'을 누른 횟수(앱을 다시 열면 0) */
+let todayOpen = false; /* 오늘의 차 상식을 펼쳤는지 */
 
 function getTea(id) { return teas.find(function (t) { return String(t.id) === String(id); }) || null; }
 function teaTitle(tea) { return tea.name_ko || tea.name || ""; }
@@ -757,6 +842,16 @@ function lastDrunk(tea) {
 /* ================= 사진 확대 ================= */
 const loadedImages = new Set();
 const missingImages = new Set();
+/* 사진은 신호가 약하거나 서버가 바쁘면 잠깐 안 올 때가 있다: 두 번까지 다시 부르고, 그래도 안 되면 giveUp */
+const PHOTO_RETRIES = 2;
+function retryImage(img, giveUp) {
+  const tries = Number(img.dataset.tries || 0) + 1;
+  if (tries > PHOTO_RETRIES) { giveUp(); return; }
+  const src = img.getAttribute("src");
+  img.dataset.tries = tries;
+  img.onload = function () { delete img.dataset.tries; };
+  setTimeout(function () { if (img.getAttribute("src") === src) img.src = src; }, 1200 * tries);
+}
 function pinchZoomHTML(previewSrc, highResSrc, alt, fit) {
   fit = fit || "page";
   if (fit === "page" && missingImages.has(previewSrc)) return "";
@@ -768,13 +863,28 @@ function pinchZoomHTML(previewSrc, highResSrc, alt, fit) {
 function setupPinchZoom(root) {
   const frame = root.querySelector(".pinch-image-frame");
   const img = root.querySelector("img");
-  img.addEventListener("error", function () { if (!root.classList.contains("is-zoomed")) root.remove(); });
+  img.addEventListener("error", function () {
+    if (!root.classList.contains("is-zoomed") && !root.classList.contains("is-pending")) retryImage(img, function () { root.remove(); });
+  });
   if (root.classList.contains("is-pending")) {
     const src = root.getAttribute("data-preview");
-    const probe = new Image();
-    probe.onload = function () { loadedImages.add(src); root.classList.remove("is-pending"); };
-    probe.onerror = function () { missingImages.add(src); root.remove(); };
-    probe.src = src;
+    let tries = 0;
+    const load = function () {
+      const probe = new Image();
+      probe.onload = function () {
+        loadedImages.add(src);
+        if (img.complete && !img.naturalWidth) img.src = src;
+        root.classList.remove("is-pending");
+      };
+      probe.onerror = function () {
+        tries += 1;
+        if (tries <= PHOTO_RETRIES) { setTimeout(load, 1200 * tries); return; }
+        missingImages.add(src);
+        root.remove();
+      };
+      probe.src = src;
+    };
+    load();
   }
   const highResSrc = root.getAttribute("data-highres");
   let transform = { scale: 1, x: 0, y: 0 };
@@ -858,11 +968,18 @@ function setupPinchZoom(root) {
     applyTransform({ scale: transform.scale * Math.exp(-event.deltaY * 0.01), x: transform.x, y: transform.y });
   }, { passive: false });
   frame.addEventListener("dblclick", reset);
-  /* 펼친 차의 사진은 누르면 화면 가득 크게 본다 */
+  /* 크게 보기에서는 보통 크기 사진을 먼저 보이고, 큰 사진이 오면 바꾼다 */
+  if (root.closest(".lightbox")) requestHighResolution();
+  /* 펼친 차와 노트의 사진은 누르면 화면 가득 크게 본다 */
   if (root.closest(".tea-photo")) {
     frame.addEventListener("click", function () {
       if (root.classList.contains("is-zoomed")) return;
-      openLightbox(getTea(root.closest(".tea-photo").getAttribute("data-id")));
+      const tea = getTea(root.closest(".tea-photo").getAttribute("data-id"));
+      if (tea) openLightbox(tea.photo_url, teaTitle(tea) + " 사진");
+    });
+  } else if (root.closest(".note-photo")) {
+    frame.addEventListener("click", function () {
+      if (!root.classList.contains("is-zoomed")) openNotePhoto(root.closest(".note-photo"));
     });
   }
 }
@@ -870,17 +987,24 @@ function initPinchZooms(scope) { scope.querySelectorAll(".pinch-image").forEach(
 
 let lightboxOpen = false;
 let photoStep = false; /* 사진을 열면서 방문 기록을 한 칸 쌓았는지 */
-function openLightbox(tea) {
-  if (!tea || !tea.photo_url || lightboxOpen) return;
+/* 사전의 사진: 설명과 출처를 사진 아래에 같이 보인다 */
+function openNotePhoto(el) {
+  const note = allNotes.find(function (n) { return n.id === el.getAttribute("data-note"); });
+  const photo = note && notePhotos(note)[Number(el.getAttribute("data-photo") || 0)];
+  if (photo) openLightbox(largePhoto(photo), note.title + " 사진", photo);
+}
+function openLightbox(src, alt, photo) {
+  if (!src || lightboxOpen) return;
   lightboxOpen = true;
   const el = document.createElement("div");
   el.className = "lightbox";
   el.id = "lightbox";
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
-  el.setAttribute("aria-label", teaTitle(tea) + " 사진");
+  el.setAttribute("aria-label", alt);
   el.innerHTML = '<button type="button" class="lightbox-close" aria-label="닫기">' + ICON_CLOSE + "</button>"
-    + '<div class="lightbox-body">' + pinchZoomHTML(tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
+    + '<div class="lightbox-body">' + pinchZoomHTML(photo ? photo.url : src, src, alt, "contain") + "</div>"
+    + (photo ? '<p class="lightbox-caption">' + (photo.caption ? esc(photo.caption) : "") + "<small>" + photoCreditHTML(photo) + "</small></p>" : "");
   el.addEventListener("click", function (event) {
     if (event.target === el || event.target.closest(".lightbox-close")) closeLightbox();
   });
@@ -1182,49 +1306,141 @@ function cabinetBodyHTML() {
 }
 
 /* ================= 사전 탭 ================= */
+/* 이 노트에 해당하는 내 기록: 다류는 다류 칸, 산지는 산지 칸, 차 이름 · 품종은 이름과 품종 칸에서 찾는다 */
 function linkedTeasFor(note) {
-  if (note.kind === "types") return teas.filter(function (t) { return findNotes(typeLabel(t), "types").indexOf(note) !== -1; });
-  if (note.kind === "regions") return teas.filter(function (t) { return findNotes([t.country, t.region].join(" "), "regions").indexOf(note) !== -1; });
-  return [];
+  const where = note.kind === "types" ? function (t) { return typeLabel(t); }
+    : note.kind === "regions" ? function (t) { return [t.country, t.region].join(" "); }
+    : note.kind === "teas" || note.group === "품종" ? function (t) { return [teaTitle(t), t.cultivar].join(" "); }
+    : null;
+  return where ? teas.filter(function (t) { return findNotes(where(t), note.kind).indexOf(note) !== -1; }) : [];
+}
+/* 노트 사진(위키미디어 공용). 주소는 500px 판이고, 목록의 작은 사진은 250px, 크게 볼 때와 넓은 화면(태블릿)은 960px 판을 쓴다. small은 원본이 작아 960px 판이 없는 사진 */
+function largePhoto(photo) { return photo.small ? photo.url : String(photo.url).replace(/\/500px-(?=[^/]+$)/, "/960px-"); }
+function smallPhoto(url) { return String(url).replace(/\/500px-(?=[^/]+$)/, "/250px-"); }
+function notePhotos(note) { return note.image ? [note.image].concat(note.image.more || []) : []; }
+/* 출처: 저작자와 사용 조건, 그리고 원본 파일 쪽으로 가는 링크 */
+function photoCreditHTML(photo) {
+  const file = String(photo.url).split("/").slice(-2)[0];
+  return "사진: " + esc(photo.credit) + ' · <a href="https://commons.wikimedia.org/wiki/File:' + esc(file) + '" target="_blank" rel="noopener">Wikimedia Commons</a>';
+}
+function noteThumbHTML(note) {
+  return '<span class="note-thumb">' + (note.image ? '<img src="' + esc(smallPhoto(note.image.url)) + '" loading="lazy" decoding="async" alt=""' + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " />" : ICON_LEAF) + "</span>";
+}
+/* 펼친 노트 안쪽: 사진 · 뜻/특징과 설명 · 해당하는 내 기록. 노트 줄과 오늘의 차 상식이 같이 쓴다 */
+function noteContentHTML(note, linked) {
+  let html = '<div class="note-content' + (linked.length ? " has-list" : "") + '">';
+  const photos = notePhotos(note);
+  if (photos.length) {
+    const p = photos[0];
+    html += '<figure class="note-photo" data-note="' + note.id + '" data-photo="0"' + (p.ratio ? ' style="--ratio: ' + Number(p.ratio) + '"' : "") + ">"
+      + pinchZoomHTML(window.innerWidth >= 768 ? largePhoto(p) : p.url, largePhoto(p), note.title + " 사진", "page")
+      + "<figcaption>" + (p.caption ? "<b>" + esc(p.caption) + "</b>" : "") + photoCreditHTML(p) + "</figcaption></figure>";
+    if (photos.length > 1) {
+      html += '<div class="more-photos">' + photos.slice(1).map(function (m, i) {
+        return '<button type="button" data-action="note-photo" data-note="' + note.id + '" data-photo="' + (i + 1) + '" aria-label="' + esc(m.caption || note.title + " 사진 " + (i + 2)) + '"><img src="' + esc(smallPhoto(m.url)) + '" loading="lazy" decoding="async" alt="" /></button>';
+      }).join("") + "</div>";
+    }
+  }
+  const ctx = linkContext(note.id);
+  const kind = noteKinds.find(function (k) { return k.key === note.kind; });
+  html += textItemsHTML((note.summary ? [[kind.summaryLabel, linkAllNotes(note.summary, ctx)]] : [])
+    .concat(note.details.map(function (d) { return [d[0], linkAllNotes(d[1], ctx)]; })));
+  /* 내 기록: 최근 순, 소장한 차는 ★ */
+  if (linked.length) {
+    html += '<div class="drunk-list">' + linked.slice().sort(byRecent).map(function (t) {
+      return '<button class="date-row" data-action="open-tea" data-id="' + esc(t.id) + '"><span class="date-cell">' + esc(formatDate(recordDate(t))) + '</span><span class="link-cell">' + esc(teaTitle(t)) + (isOwned(t) ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</span></button>";
+    }).join("") + "</div>";
+  }
+  return html + "</div>";
 }
 function noteItemHTML(note) {
   const isOpen = notesOpenId === note.id;
   const linked = linkedTeasFor(note);
   const summary = [note.subtitle, linked.length ? "기록 " + linked.length + "개" : ""].filter(Boolean).join(" · ");
-  let html = '<article class="note-item' + (isOpen ? " open" : "") + '" id="note-' + note.id + '">'
+  return '<article class="note-item' + (isOpen ? " open" : "") + '" id="note-' + note.id + '">'
     + '<button class="fold-row" data-action="toggle-note" data-id="' + note.id + '" aria-expanded="' + isOpen + '">'
+    + noteThumbHTML(note)
     + '<span class="fold-row-copy"><strong>' + esc(note.title) + "</strong>" + (summary ? "<small>" + esc(summary) + "</small>" : "") + "</span>"
-    + '<span class="fold-sign">' + (isOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>";
-  if (isOpen) {
-    html += '<div class="note-content' + (linked.length ? " has-list" : "") + '">';
-    if (note.image) html += '<figure class="note-photo">' + pinchZoomHTML(note.image.url, note.image.url, note.title + " 사진", "page") + "<figcaption>사진: " + esc(note.image.credit) + " · Wikimedia Commons</figcaption></figure>";
-    const ctx = linkContext(note.id);
-    const kind = noteKinds.find(function (k) { return k.key === note.kind; });
-    const items = (note.summary ? [[kind.summaryLabel, linkAllNotes(note.summary, ctx)]] : [])
-      .concat(note.details.map(function (d) { return [d[0], linkAllNotes(d[1], ctx)]; }));
-    html += textItemsHTML(items);
-    /* 기록 속 이 다류 · 산지 차: 최근 순, 소장한 차는 ★ */
-    if (linked.length) {
-      html += '<div class="drunk-list">' + linked.slice().sort(byRecent).map(function (t) {
-        return '<button class="date-row" data-action="open-tea" data-id="' + esc(t.id) + '"><span class="date-cell">' + esc(formatDate(recordDate(t))) + '</span><span class="link-cell">' + esc(teaTitle(t)) + (isOwned(t) ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</span></button>";
-      }).join("") + "</div>";
-    }
-    html += "</div>";
-  }
-  return html + "</article>";
+    + '<span class="fold-sign">' + (isOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
+    + (isOpen ? noteContentHTML(note, linked) : "")
+    + "</article>";
 }
+/* ---- 사전 맨 위: 오늘의 차 상식(와인 노트의 오늘의 와인 상식과 같은 모양) ----
+   사진이 있는 노트를 뒤섞은 순서로 하루에 하나씩 보여 준다. 그날은 늘 같은 노트이고,
+   모두 한 번씩 나올 때까지 같은 노트가 다시 나오지 않는다. '다른 상식'은 멀리 떨어진 노트로 건너뛴다 */
+function hashText(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  return hash >>> 0;
+}
+function todayNote() {
+  const pool = allNotes.filter(function (note) { return note.image && note.summary; })
+    .map(function (note) { return { note: note, order: hashText(note.title + ":" + note.kind) }; });
+  if (!pool.length) return null;
+  pool.sort(function (a, b) { return a.order - b.order; });
+  const now = new Date();
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  const jump = pool.length % 37 === 0 ? 41 : 37;
+  return pool[(day + todayOffset * jump) % pool.length].note;
+}
+/* 원어 · 갈래 · 묶음. 개념은 묶음 이름만으로 충분하다 */
+function todaySub(note) {
+  const kind = noteKinds.find(function (k) { return k.key === note.kind; });
+  return [note.subtitle, note.kind === "basics" ? note.group : kind.label, note.kind === "basics" ? "" : note.group].filter(Boolean).join(" · ");
+}
+function todayCardHTML() {
+  const note = todayNote();
+  if (!note) return "";
+  const copy = '<strong id="today-title">' + esc(note.title) + "</strong><small>" + esc(todaySub(note)) + "</small>";
+  /* 가로로 넓은 화면에서는 펼친 내용이 오른쪽 칸에 나오니 카드는 접힌 모양 그대로 둔다 */
+  const folded = !todayOpen || wideQuery.matches;
+  if (folded && !missingImages.has(note.image.url)) {
+    const large = largePhoto(note.image);
+    return '<section class="fold-card today-card has-photo' + (todayOpen ? " open" : "") + '" aria-labelledby="today-title">'
+      + '<button type="button" class="today-head" data-action="toggle-today" aria-expanded="' + todayOpen + '">'
+      + '<span class="today-photo"><img src="' + esc(missingImages.has(large) ? note.image.url : large) + '" data-base="' + esc(note.image.url) + '" decoding="async" alt=""'
+      + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " /></span>"
+      + '<span class="today-copy"><span class="today-kicker">오늘의 차 상식</span>' + copy + '<span class="today-summary">' + esc(note.summary) + "</span></span>"
+      + '<span class="fold-sign">' + ICON_PLUS + "</span></button>"
+      + '<button type="button" class="today-next on-photo" data-action="today-next">다른 상식</button>'
+      + (todayOpen ? noteContentHTML(note, linkedTeasFor(note)) : "") + "</section>";
+  }
+  return '<section class="fold-card today-card' + (todayOpen ? " open" : "") + '" aria-labelledby="today-title">'
+    + '<div class="today-label"><span>오늘의 차 상식</span><button type="button" class="today-next" data-action="today-next">다른 상식</button></div>'
+    + '<button type="button" class="today-head" data-action="toggle-today" aria-expanded="' + todayOpen + '">'
+    + '<span class="today-copy">' + copy + (todayOpen ? "" : '<span class="today-summary">' + esc(note.summary) + "</span>") + "</span>"
+    + '<span class="fold-sign">' + (todayOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
+    + (todayOpen ? noteContentHTML(note, linkedTeasFor(note)) : "") + "</section>";
+}
+/* 끝내 못 불러온 사진: 목록의 작은 사진은 찻잎 그림으로, 펼친 노트의 작은 사진은 빼고,
+   카드 사진은 보통 크기 사진으로, 그것도 안 되면 글만 있는 카드로 */
+document.addEventListener("error", function (event) {
+  const img = event.target;
+  const box = img && img.closest && img.closest(".note-thumb, .more-photos button, .today-photo");
+  if (!box) return;
+  retryImage(img, function () {
+    if (box.matches(".note-thumb")) { box.innerHTML = ICON_LEAF; return; }
+    if (box.matches("button")) { box.remove(); return; }
+    const src = img.getAttribute("src");
+    const base = img.getAttribute("data-base");
+    missingImages.add(src);
+    if (src !== base) { delete img.dataset.tries; img.src = base; }
+    else render({ keepScroll: true });
+  });
+}, true);
 function notesBodyHTML() {
   if (notesFailed) {
     return '<div class="fold-card"><div class="no-results"><p>사전을 불러오지 못했습니다.</p><button class="text-button" data-action="retry-load">다시 시도</button></div></div>';
   }
-  let html = '<div class="pill-row" role="group" aria-label="사전">' + noteKinds.map(function (k) {
-    const on = notesKind === k.key;
-    return '<button type="button" data-action="note-kind" data-kind="' + k.key + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + k.label + "</span><b>" + (noteCollections[k.key] || []).length + "</b></button>";
+  const pill = currentPill();
+  let html = todayCardHTML() + '<div class="pill-row" role="group" aria-label="사전">' + dictPills().map(function (p) {
+    const on = p.key === pill.key;
+    return '<button type="button" data-action="note-kind" data-kind="' + esc(p.key) + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p.label) + "</span><b>" + p.notes.length + "</b></button>";
   }).join("") + "</div>";
-  const list = noteCollections[notesKind] || [];
   html += '<div class="fold-card">';
-  list.forEach(function (note, i) {
-    if (note.group && (i === 0 || list[i - 1].group !== note.group)) html += '<div class="note-group-label">' + esc(note.group) + "</div>";
+  pill.notes.forEach(function (note, i) {
+    /* 개념은 묶음 이름이 알약에 있으니 이름표를 두지 않는다 */
+    if (note.kind !== "basics" && note.group && (i === 0 || pill.notes[i - 1].group !== note.group)) html += '<div class="note-group-label">' + esc(note.group) + "</div>";
     html += noteItemHTML(note);
   });
   return html + "</div>";
@@ -1237,8 +1453,17 @@ function teaMatches(tea, needle) {
   return [tea.name, tea.name_ko, tea.producer, typeLabel(tea), tea.country, tea.region, tea.cultivar, tea.year, tea.form, tea.purchase_place, tea.features, tea.aroma, tea.taste, tea.finish, tea.info_notes, tea.buy_verdict].concat(own)
     .join(" ").toLocaleLowerCase("ko-KR").includes(needle);
 }
-function noteMatches(note, needle) {
-  return normalizeText([note.title, note.subtitle, note.summary].concat(note.aliases, note.details.map(function (d) { return d[1]; })).join(" ")).includes(needle);
+/* 0: 이름이 같다, 1: 이름에 들어 있다, 2: 한 줄 설명에 있다, 3: 자세한 설명에 있다, -1: 없다 */
+function noteMatchRank(note, needle) {
+  const names = [note.title, note.subtitle].concat(note.aliases).map(normalizeText);
+  if (names.indexOf(needle) !== -1) return 0;
+  if (names.some(function (n) { return n.includes(needle); })) return 1;
+  if (textIncludes(note.summary, needle)) return 2;
+  return note.details.some(function (d) { return textIncludes(d[1], needle); }) ? 3 : -1;
+}
+/* 글 속에서 찾기: 띄어쓰기는 무시하되 문장부호를 넘어 이어 붙지는 않는다("전홍, 인도"에서 '홍인'이 나오지 않게) */
+function textIncludes(text, needle) {
+  return String(text).split(/[.,·;:()'"]+/).some(function (part) { return normalizeText(part).includes(needle); });
 }
 function searchResultsHTML() {
   const query = searchText.trim();
@@ -1251,7 +1476,10 @@ function searchResultsHTML() {
       + '<div class="tea-list">' + hits.map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }).join("") + "</div></div>";
   }
   noteKinds.forEach(function (kind) {
-    const found = (noteCollections[kind.key] || []).filter(function (n) { return noteNeedle && noteMatches(n, noteNeedle); });
+    const found = (noteNeedle ? noteCollections[kind.key] || [] : []).map(function (n, i) { return { n: n, i: i, rank: noteMatchRank(n, noteNeedle) }; })
+      .filter(function (x) { return x.rank !== -1; })
+      .sort(function (a, b) { return a.rank - b.rank || a.i - b.i; })
+      .map(function (x) { return x.n; });
     if (!found.length) return;
     html += '<div class="fold-card"><div class="note-group-label search-label">' + kind.label + " · " + found.length + kind.unit + "</div>" + found.map(noteItemHTML).join("") + "</div>";
   });
@@ -1304,16 +1532,18 @@ function render(options) {
     requestAnimationFrame(function () { window.scrollTo(0, Math.min(y, Math.max(0, document.documentElement.scrollHeight - innerHeight))); });
   } else if (keepY !== null) window.scrollTo(0, keepY);
 }
-/* 가로로 넓은 화면(오른쪽 칸이 있는 화면): 고른 줄이 없으면 목록의 첫 줄을 골라 오른쪽 칸을 채운다 */
+/* 가로로 넓은 화면(오른쪽 칸이 있는 화면): 고른 줄이 없으면 사전은 오늘의 차 상식을, 나머지는 목록의 첫 줄을 골라 오른쪽 칸을 채운다 */
 const wideQuery = window.matchMedia("(min-width: 1100px) and (orientation: landscape)");
 let firstPicked = ""; /* 앱이 대신 고른 줄. 좁은 화면으로 바뀌면 다시 접는다 */
 function fillPanel() {
   const body = document.getElementById("tab-body");
-  if (!wideQuery.matches || body.querySelector(".tea-item.open, .note-item.open")) return;
-  const row = body.querySelector('[data-action="toggle-tea"], [data-action="toggle-note"]');
+  if (!wideQuery.matches || body.querySelector(".tea-item.open, .note-item.open, .today-card.open")) return;
+  const row = body.querySelector('[data-action="toggle-today"], [data-action="toggle-tea"], [data-action="toggle-note"]');
   if (!row) return;
-  firstPicked = row.getAttribute("data-id");
-  if (row.getAttribute("data-action") === "toggle-tea") { openIdBy[activeTab] = firstPicked; teaOpenSections.clear(); }
+  const action = row.getAttribute("data-action");
+  firstPicked = action === "toggle-today" ? "today" : row.getAttribute("data-id");
+  if (action === "toggle-today") todayOpen = true;
+  else if (action === "toggle-tea") { openIdBy[activeTab] = firstPicked; teaOpenSections.clear(); }
   else notesOpenId = firstPicked;
   body.innerHTML = tabBodyHTML();
 }
@@ -1322,6 +1552,7 @@ wideQuery.addEventListener("change", function () {
   if (!wideQuery.matches && firstPicked) {
     if (openIdBy[activeTab] === firstPicked) openIdBy[activeTab] = null;
     if (notesOpenId === firstPicked) notesOpenId = null;
+    if (firstPicked === "today") todayOpen = false;
   }
   firstPicked = "";
   render({ keepScroll: true });
@@ -1372,7 +1603,7 @@ function here() {
   return {
     tab: activeTab, q: searchText, y: window.scrollY,
     types: Object.assign({}, typeFilterBy), open: Object.assign({}, openIdBy), parts: Array.from(teaOpenSections),
-    kind: notesKind, note: notesOpenId
+    kind: notesKind, note: notesOpenId, today: todayOpen
   };
 }
 function saveHere() { try { history.replaceState({ app: here() }, ""); } catch (e) {} }
@@ -1390,6 +1621,7 @@ function showState(s) {
   teaOpenSections = new Set(s.parts);
   notesKind = s.kind;
   notesOpenId = s.note;
+  todayOpen = Boolean(s.today);
   render({ scrollTo: s.y });
 }
 window.addEventListener("popstate", function (event) {
@@ -1401,7 +1633,7 @@ function switchTab(tab) {
   tabScroll[activeTab] = window.scrollY;
   activeTab = tab;
   searchText = "";
-  if (tab !== "notes") notesOpenId = null;
+  if (tab !== "notes") { notesOpenId = null; todayOpen = false; }
   teaOpenSections.clear();
   render({ scrollTo: tabScroll[tab] || 0 });
 }
@@ -1428,8 +1660,9 @@ function openNote(noteId) {
   const note = allNotes.find(function (n) { return n.id === noteId; });
   if (!note) return;
   step(function () {
-    notesKind = note.kind;
+    notesKind = pillKey(note);
     notesOpenId = note.id;
+    todayOpen = false;
     goTo("notes", "note-" + note.id);
   });
 }
@@ -1462,11 +1695,35 @@ appEl.addEventListener("click", function (event) {
   else if (action === "toggle-note") {
     if (wideQuery.matches) { if (notesOpenId === id) return; openIdBy[activeTab] = null; firstPicked = ""; }
     notesOpenId = notesOpenId === id ? null : id;
+    todayOpen = false;
+    const before = target.getBoundingClientRect().top; /* 위의 카드가 접혀도 누른 줄은 제자리에 */
     render({ keepScroll: true });
-    keepInView(document.getElementById("note-" + id));
+    const row = document.getElementById("note-" + id);
+    if (row) window.scrollBy(0, row.getBoundingClientRect().top - before);
+    keepInView(row);
   }
+  else if (action === "toggle-today") {
+    if (wideQuery.matches) { if (todayOpen) return; firstPicked = ""; }
+    todayOpen = !todayOpen;
+    notesOpenId = null;
+    render({ keepScroll: true });
+  }
+  else if (action === "today-next") {
+    todayOffset += 1;
+    if (wideQuery.matches) { notesOpenId = null; todayOpen = true; }
+    render({ keepScroll: true });
+  }
+  else if (action === "note-photo") openNotePhoto(target);
   else if (action === "type-filter") { typeFilterBy[target.getAttribute("data-tab")] = target.getAttribute("data-type"); render({ keepScroll: true }); }
-  else if (action === "note-kind") { notesKind = target.getAttribute("data-kind"); notesOpenId = null; render({ keepScroll: true }); }
+  else if (action === "note-kind") {
+    notesKind = target.getAttribute("data-kind");
+    notesOpenId = null;
+    render({ keepScroll: true });
+    /* 긴 목록을 내려 보다가 다른 알약을 고르면 그 목록의 맨 위부터 */
+    const row = appEl.querySelector(".pill-row");
+    const card = row && row.nextElementSibling;
+    if (card && card.getBoundingClientRect().top < row.getBoundingClientRect().bottom) window.scrollBy(0, card.getBoundingClientRect().top - row.getBoundingClientRect().bottom);
+  }
   else if (action === "reset-filters") { typeFilterBy[activeTab] = "all"; render({ keepScroll: true }); }
   else if (action === "clear-search") { searchText = ""; render({ keepScroll: true }); }
   else if (action === "open-tea") openTea(id);

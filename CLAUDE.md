@@ -10,7 +10,7 @@
 
 The owner decided on 2026-12-12 (font sizes changed on 2026-12-13) that every site in the bookmark shares one skeleton. The source is `DESIGN.md` in witchveronica88/bookmark; when it changes, update this section and the site. Colors, title fonts, icons and decoration stay free.
 
-- Font sizes, only these six tokens (no raw px in `font-size`): `--fs-xl` 20px (screen title, big numbers; the screen title is bold so it stands apart from 18px) · `--fs-l` 18px (subheadings) · `--fs-m` 16px (body, inputs) · `--fs-s` 14px (secondary text, tables, tabs) · `--fs-xs` 12px (tiny marks and badges only, never reading text) · `--fs-xxs` 10px (tiny footnotes such as sources or units, only where really needed; never for text that must be read or for buttons). This site uses neither 12 nor 10 for now.
+- Font sizes, only these six tokens (no raw px in `font-size`): `--fs-xl` 20px (screen title, big numbers; the screen title is bold so it stands apart from 18px) · `--fs-l` 18px (subheadings) · `--fs-m` 16px (body, inputs) · `--fs-s` 14px (secondary text, tables, tabs) · `--fs-xs` 12px (tiny marks and badges only, never reading text) · `--fs-xxs` 10px (tiny footnotes such as sources or units, only where really needed; never for text that must be read or for buttons). This site uses 10 only for the photo credit line, and does not use 12.
 - Weights 400 and 700 only.
 - Body font Pretendard (listed first in `font-family`, as on the bookmark site; no web font is loaded). Title and decoration fonts are free.
 - Text colors have three roles: body (dark), secondary (gray), accent (where you are). Gray text must reach 4.5:1 in light and dark.
@@ -45,10 +45,10 @@ Browsers may keep the previous `index.html` for up to 10 minutes after a deploy 
 - `index.html`: the whole app (CSS + vanilla JS, no build step). It loads `data/teas.json` and `data/notes.json` with `fetch`.
 - `data/teas.json`: every tea, with its drinking sessions inside. The source of truth.
 - The 2027 plan page (`witchveronica88/hanja`, `2027/index.html`) also reads `data/teas.json`: each session's `date` and the tea's `name_ko` become 마신 차 on its calendar. If you move the file or rename these fields, change `LOGS` there too.
-- `data/notes.json`: the dictionary (사전): `types` (다류), `regions` (산지), `basics` (개념). Each row is `[title, subtitle, summary, [aliases], group]`: subtitle is the original name (Chinese characters, or English), group is the gray label it sits under (산지: `중국 운남`, `한국` …; 개념: `만들기` · `맛과 향` · `우리기` · `보관`; 다류: `""`). `details.<kind>.<title>` holds `[label, text]` pairs. `images` is `{ "kind:title": { url, credit } }`, empty for now (same rules as the wine repo's "Note photos").
+- `data/notes.json`: the dictionary (사전), 371 notes: `types` (다류), `teas` (차 이름), `regions` (산지), `basics` (개념). Keep one note per line. Each row is `[title, subtitle, summary, [aliases], group]`: subtitle is the original name (Chinese characters, or English); group is the gray label it sits under (차 이름: `중국 녹차`, `한국 차` …; 산지: `중국 운남`, `한국` …; 다류: `""`) and, for 개념, its own pill (`품종` · `만들기` · `맛과 향` · `우리기` · `다기` · `보이차` · `보관` · `역사와 문화` · `브랜드`). `details.<kind>.<title>` holds `[label, text]` pairs. `images` holds the photos (see Note photos). Titles and aliases are unique across all kinds.
 - `photos/NNN.webp` and `photos/NNN-thumb.webp`: the photo for tea id NNN (3 digits). The thumb (40×56 in the row) should be mostly the wrapper or cake face; crop tighter when the photo shows a lot of table.
 - `tools/add_photo.py <image> <id>`: makes the two webp files.
-- `tools/check.py`: validates both data files. Run it before every commit; it must say `ok`.
+- `tools/check.py`: validates both data files (field order, detail labels, unique names, photo addresses and licenses). Run it before every commit; it must say `ok`.
 - `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png`: home-screen app.
 
 ## 입력 규칙 (Adding a tea or a session)
@@ -164,7 +164,7 @@ Text sizes, weights, spacing, tap areas and corners follow the 공통 뼈대 sec
 - Width: content and the fixed bottom tab bar share `--content-max` (720px; 960px from 768px wide), centered; phones fill the screen. Sticky things (tab bar, pill row, opened titles) line up with the content edges.
 - Tablet landscape (owner chose 시안 C on 2026-12-17): from 1100px wide in landscape, `--content-max` is 1200px, the list sits in a 440px left column, and an opened tea's or note's content shows in a fixed panel on the right. The panel is never empty (2026-12-23): with nothing picked, the first row of the list is picked (`fillPanel`); the picked row can't be folded there, so list rows have no ＋/－. With no rows at all (an empty 찻장, a search with no hits) the list uses the full width. Phone layout stays the same.
 - Touch: anything tappable has a hit area of at least 44px (wider hidden padding is fine; the visible size can stay small).
-- No explanation text on screen (no how-to sentences, captions or "검색 결과" lines). Titles, labels and buttons are complete words or noun phrases. Dates, sources and caveats go in a gray line only where needed.
+- No explanation text on screen (no how-to sentences, captions or "검색 결과" lines). The one exception is the name of what a note photo shows (see Note photos). Titles, labels and buttons are complete words or noun phrases. Dates, sources and caveats go in a gray line only where needed.
 - No repeated information: a count on a pill is not repeated, no card title repeats the picked pill.
 
 ### Colors (빈티지 찻가게)
@@ -174,7 +174,7 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 ### Screen
 
 - Title "나의 찻장" (renamed from "차 노트" on 2026-12-22 to match the bookmark and not mix up with tea-note) centered at the top (`.brand-row`, `--fs-xl` bold, double lines on both sides). Not sticky.
-- Search box under it on every tab ("차 · 다류 · 산지 · 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Rows open in place. Clearing the box or switching tabs ends the search.
+- Search box under it on every tab ("차 · 다류 · 산지 · 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one card per kind with hits, in tab order, each with a gray label ("기록 · n개", "다류 · n종", "차 이름 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no card of its own). Notes come in this order: same name, name contains it, one-line summary, details (`noteMatchRank`); a match never runs across punctuation. Rows open in place. Clearing the box or switching tabs ends the search.
 - Shared with the wine repo: title row, search box (44px), pills, the 58px bottom tab bar and the tab order are the same shape in both; change both together. Colors and card borders differ.
 - Bottom tabs: 사전 · 찻장 · 기록 (the same order as the wine log). The selected tab only changes color. The app opens on 기록; each tab keeps its scroll position.
 - The phone's back button (2026-12-23): changing the tab, tapping a tea or 사전 name that jumps elsewhere, and opening a photo each add one browser-history entry (`step`, `here`, `showState`). Back brings back the previous screen as it was (tab, search text, open row, scroll) or closes the photo; from the first screen it leaves the app. Opening and folding rows and picking pills add nothing. Any new way of moving between screens must go through `step`.
@@ -191,7 +191,7 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 - Label column: label in a 64px left column (`--fs-s` gray bold), content on the right in `--fs-m`; short facts 8px apart (`.facts`), text items 16px apart (`.text-items`). No boxes, no dividers.
 - Choose spacing by role (2026-12-22, the owner found the sites too cramped): 16px inside cards and opened content, 16px or more between different groups (card → card, photo → facts → text), 4–8px between lines of one group (up to 12px for paragraphs). When in doubt take the larger step.
 - Spacing: 16px from the title row to the first content and between parts. Ending in text → 16px bottom. Ending in a list of rows (inner ＋ rows) → no extra bottom space; the next row's line closes it.
-- Names of 사전 notes inside any text are shown in accent color only (no bold) and open the note (`linkAllNotes`): longer name wins, a note never links to itself, each note once per block, names under two characters never match. 다류 and 산지 facts use their own one-kind matching.
+- Names of 사전 notes inside any text are shown in accent color only (no bold) and open the note (`linkAllNotes`): longer name wins (also over a shorter name inside it), a note never links to itself, each note once per block, names under two characters never match, and a two-character name is skipped when a letter comes right before it. Never add an alias that is also an ordinary word or part of one (차이, 집게, 경매): it would turn accent-colored everywhere. 다류 and 산지 facts use their own one-kind matching.
 
 ### 기록
 
@@ -216,8 +216,23 @@ In order, skipping parts with no data:
 
 ### 사전
 
-- Pills: 다류 · 산지 · 개념, with counts. 산지 and 개념 are split by gray group labels.
-- A collapsed note shows its name (bold) and a gray line: subtitle · "기록 n개" when teas match.
-- Opened: summary as the first label item (특징 for 다류 · 산지, 뜻 for 개념), then the details, then (다류 · 산지) the matching teas, full card width, newest first: the row date (gray) and the tea name in accent (★ when 소장); tapping opens it in 기록.
-- Detail labels: 다류 만들기 · 맛 · 우리기 · 대표; 산지 환경 · 차 · 정보; 개념 설명 · 정보. Don't reuse 특징 or 뜻. One or two plain "~다." sentences each. Write only what you are sure of.
+The owner asked for a big dictionary like the wine log's, with everything about tea and many photos (2026-12-24).
+
+- First card: 오늘의 차 상식 (`todayCardHTML`), the same shape as the wine log's 오늘의 와인 상식: photo on the left, name · gray line · one-line summary on the right, "다른 상식" on the photo. One note a day from the notes that have a photo, in a fixed shuffled order (`todayNote`), so none comes back until all have been shown. Tapping opens the note in place.
+- Pills with counts: 다류 · 차 이름 · 산지, then one per 개념 group (품종 · 만들기 · 맛과 향 · 우리기 · 다기 · 보이차 · 보관 · 역사와 문화 · 브랜드). 차 이름 and 산지 are split by gray group labels; 개념 pills need none.
+- A collapsed note shows a 44px photo (a leaf drawing when it has none), its name (bold) and a gray line: subtitle · "기록 n개" when teas match.
+- Opened: the photo with its credit, up to three more small photos (tap → full screen with name and credit), summary as the first label item (특징 for 다류 · 차 이름 · 산지, 뜻 for 개념), then the details, then the matching teas (다류 · 차 이름 · 산지 · 품종), full card width, newest first: the row date (gray) and the tea name in accent (★ when 소장); tapping opens it in 기록.
+- Detail labels (`tools/check.py` enforces them): 다류 만들기 · 맛 · 우리기 · 대표 · 정보 · 주의; 차 이름 산지 · 만들기 · 맛 · 우리기 · 정보; 산지 환경 · 차 · 정보; 개념 종류 · 설명 · 방법 · 정보. Don't reuse 특징 or 뜻. One or two plain "~다." sentences each.
+- Write only what you are sure of: check facts in public sources and write in your own words; when sources differ, say so or leave it out. Class handouts forbid copying and sharing: use them only to see which topics matter, never copy their text, tables, pictures or handwriting.
 - Every region in `teas.json` should link: add a note, or an alias for a different spelling. Don't add an alias that names a wider area than the note.
+
+### Note photos (노트 사진)
+
+- `images` in `data/notes.json` is `{ "kind:title": { "url", "credit", "ratio", "caption"?, "focus"?, "small"?, "more"? } }`. `more` holds up to three extra photos with the same fields (no `focus`, no `more`).
+  - `url`: a Wikimedia Commons hotlink, the 500px thumb on `thumb.wikimedia.org`. The app makes the 250px (lists) and 960px (full screen, today card, tablets) addresses from it. `"small": true` when the original is 960px wide or less, because then there is no 960px version.
+  - `credit`: `Artist, License` from the file's extmetadata. The app adds a link to the file page.
+  - `ratio`: width ÷ height. `focus`: `"x% y%"` when the middle is not the subject; the square list photo and the tall today-card crop both use it.
+  - `caption`: a short noun phrase naming what the photo shows, only when that is not simply the note's title. No how-to text, no guesses: read the file's description and look at the photo itself first.
+- Same rules as the wine log: only CC0, public domain, CC BY and CC BY-SA (KOGL, FAL, GFDL-only, GPL and "Attribution" files are left out too); no person as the subject, except old portraits in a note about that person and old public-domain pictures as an extra photo. A wrong photo is worse than none: leave the leaf drawing. When nothing on Wikimedia fits, tell the owner "뮤즈에게 부탁해 주세요".
+- Look at every new photo at full size before adding it (labels, shop shelves and backgrounds too), and at both crops.
+- A photo that fails to load is asked for twice more (`retryImage`); then a list photo turns into the leaf, an extra photo goes away, and the today card falls back to the 500px photo, then to text only.
