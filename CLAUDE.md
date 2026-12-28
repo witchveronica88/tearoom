@@ -45,8 +45,8 @@ Browsers may keep the previous `index.html` for up to 10 minutes after a deploy 
 - `index.html`: the whole app (CSS + vanilla JS, no build step). It loads `data/teas.json`, `data/notes.json` and `data/quiz.json` with `fetch`. Its last line loads `/hanja/2027/share.js` from the `witchveronica88/hanja` repo (see 오늘의 퀴즈).
 - `data/teas.json`: every tea, with its drinking sessions inside. The source of truth.
 - The 2027 plan page (`witchveronica88/hanja`, `2027/index.html`) also reads `data/teas.json`: each session's `date` and the tea's `name_ko` become 마신 차 on its calendar. If you move the file or rename these fields, change `LOGS` there too.
-- `data/notes.json`: the dictionary (사전), 371 notes: `types` (다류), `teas` (차 이름), `regions` (산지), `basics` (개념). Keep one note per line. Each row is `[title, subtitle, summary, [aliases], group]`: subtitle is the original name (Chinese characters, or English); group is the gray label it sits under (차 이름: `중국 녹차`, `한국 차` …; 산지: `중국 운남`, `한국` …; 다류: `""`) and, for 개념, its own pill (`품종` · `만들기` · `맛과 향` · `우리기` · `다기` · `보이차` · `보관` · `역사와 문화` · `브랜드`). `details.<kind>.<title>` holds `[label, text]` pairs. `images` holds the photos (see Note photos). Titles and aliases are unique across all kinds.
-- `photos/NNN.webp` and `photos/NNN-thumb.webp`: the photo for tea id NNN (3 digits). The thumb (40×56 in the row) should be mostly the wrapper or cake face; crop tighter when the photo shows a lot of table.
+- `data/notes.json`: the dictionary (사전), 372 notes: `types` (다류), `teas` (차 이름), `regions` (산지), `basics` (개념). Keep one note per line. Each row is `[title, subtitle, summary, [aliases], group]`: subtitle is the original name (Chinese characters, or English); group is the gray label it sits under (차 이름: `중국 녹차`, `한국 차` …; 산지: `중국 운남`, `한국` …; 다류: `""`) and, for 개념, its own pill (`품종` · `만들기` · `맛과 향` · `우리기` · `다기` · `보이차` · `보관` · `역사와 문화` · `브랜드`). `details.<kind>.<title>` holds `[label, text]` pairs. `images` holds the photos (see Note photos). Titles and aliases are unique across all kinds.
+- `photos/NNN.webp` and `photos/NNN-thumb.webp`: the photo for tea id NNN (3 digits). The opened tea shows the full photo; the thumb is only for the rows and should be mostly the wrapper or cake face (crop it tighter, even from another crop than the full photo). When the owner sends the wrapper and the dry leaf, put both side by side in the full photo. Crop other people out.
 - `tools/add_photo.py <image> <id>`: makes the two webp files.
 - `data/quiz.json`: the questions of 오늘의 퀴즈, one per line (see Quiz questions).
 - `tools/check.py`: validates the three data files (field order, detail labels, unique names, photo addresses and licenses, quiz questions). Run it before every commit; it must say `ok`.
@@ -99,7 +99,7 @@ Empty text is `""`, an unknown number is `null`.
 | | `name` | as printed on the wrapper (Chinese, English …) |
 | | `name_ko` | Korean name, bold row title: `노반장 고수 생차`. `name` shows under it in gray |
 | | `producer` | 생산자: the 차창 (factory), 농장 (farm), 다원 (tea garden), maker or brand, written like the wine log: Korean name, then the original in brackets when it has one: `진미다원(臻味茶苑)`, `오운산(OWOONSAN)`. From the package or the owner's label; `""` when unknown. Facts about the maker go in `info_notes` |
-| | `tea_type` | `green` 녹차, `white` 백차, `yellow` 황차, `oolong` 우롱, `black` 홍차, `sheng` 생차, `shou` 숙차, `dark` 흑차, `blend` 블렌드 |
+| | `tea_type` | `green` 녹차, `white` 백차, `yellow` 황차, `oolong` 우롱, `black` 홍차, `sheng` 생차, `shou` 숙차, `dark` 흑차, `blend` 재가공차 (꽃차 · 가향차 · 블렌드, the name the 사전 uses) |
 | | `country`, `region` | Korean. `region` is the area or mountain, using 사전 names so they link: `운남 맹해 노반장` |
 | | `cultivar` | cultivar or grade: `고수`, `단주`, `대홍포`, `우전` |
 | | `year` | year and season as text: `2019`, `2023 봄`, or `""` |
@@ -198,7 +198,7 @@ The owner asked for a vintage, real-tea-shop look (fonts unchanged). A calm gray
 ### 기록
 
 - Every tea, one row each, newest first by its 시음일: the last day it was drunk, or the day it was added when never drunk. In 최근 순 each 시음일 is its own card (the owner wanted the days set apart), with a gray day label ("12월 11일"; "2025년 12월 20일" for another year) and no date in the rows. 이름 순 is one card per year ("2026년"), 별점 높은 순 one card with no label. The first card's label row holds the sort menu (최근 순 · 별점 높은 순 (once any rating exists) · 이름 순).
-- Pills (the owner asked for them at the top): 전체, then the 다류 that have a tea, in a fixed order with counts (녹차 · 백차 · 황차 · 우롱 · 홍차 · 생차 · 숙차 · 흑차, 블렌드 only when there is one). A 다류 with no tea yet has no pill (as in the wine log).
+- Pills (the owner asked for them at the top): 전체, then the 다류 that have a tea, in a fixed order with counts (녹차 · 백차 · 황차 · 우롱 · 홍차 · 생차 · 숙차 · 흑차 · 재가공차). A 다류 with no tea yet has no pill (as in the wine log).
 - Row date: none in 최근 순 (the card says the day), month.day in 이름 순, 26.10.5 in 별점 높은 순.
 
 ### 찻장

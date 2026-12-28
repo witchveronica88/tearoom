@@ -600,7 +600,7 @@ function esc(value) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 /* 다류: 데이터의 tea_type 값 → 화면 이름 (이 순서로 알약을 놓는다) */
-const typeLabels = { green: "녹차", white: "백차", yellow: "황차", oolong: "우롱", black: "홍차", sheng: "생차", shou: "숙차", dark: "흑차", blend: "블렌드" };
+const typeLabels = { green: "녹차", white: "백차", yellow: "황차", oolong: "우롱", black: "홍차", sheng: "생차", shou: "숙차", dark: "흑차", blend: "재가공차" };
 
 function formatDate(date) {
   const p = String(date).split("-");
@@ -1243,7 +1243,7 @@ function teaBodyHTML(tea) {
   const sessions = sessionsNewest(tea);
   let html = '<div class="tea-body">';
   if (tea.photo_url) {
-    html += '<div class="tea-photo" data-id="' + esc(tea.id) + '">' + pinchZoomHTML(tea.photo_thumbnail_url || tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
+    html += '<div class="tea-photo" data-id="' + esc(tea.id) + '">' + pinchZoomHTML(tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
   }
   /* 내 평가: 가장 최근에 남긴 별점 · 한줄평 */
   const mine = latestRated(tea);
