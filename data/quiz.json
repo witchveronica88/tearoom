@@ -615,7 +615,9 @@
   {"id": 613, "type": "which", "note": "basics:관음운", "item": "설명", "kind": "basics", "answer": "관음운", "options": ["호향", "관음운", "진향", "암운"]},
   {"id": 614, "type": "which", "note": "regions:하포", "item": "특징", "kind": "regions", "answer": "하포", "options": ["무이산", "안계", "하포", "봉황산"]},
   {"id": 615, "type": "blank", "note": "regions:하포", "item": "정보", "kind": "teas", "answer": "모리화차", "options": ["얼그레이", "계화차", "연꽃차", "모리화차"]},
-  {"id": 616, "type": "blank", "note": "regions:하포", "item": "환경", "kind": "regions", "answer": "복정", "options": ["안계", "무이산", "동목관", "복정"]}
+  {"id": 616, "type": "blank", "note": "regions:하포", "item": "환경", "kind": "regions", "answer": "복정", "options": ["안계", "무이산", "동목관", "복정"]},
+  {"id": 617, "type": "which", "note": "regions:대칠수", "item": "특징", "kind": "regions", "answer": "대칠수", "options": ["포랑산", "혁등", "대칠수", "만전"]},
+  {"id": 618, "type": "blank", "note": "regions:대칠수", "item": "차", "kind": "regions", "answer": "이무", "options": ["경매산", "맹해", "이무", "포랑산"]}
  ],
  "skip": [
   "teas:몽정감로",
