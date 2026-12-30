@@ -22,7 +22,7 @@ The owner decided on 2026-12-12 (font sizes changed on 2026-12-13) that every si
 - This site's exception: none.
 
 A personal tea log served by GitHub Pages at https://witchveronica88.github.io/tearoom/.
-Every tea the owner sends (photos, messages) goes into 기록, with full details; the teas the owner keeps are marked 소장 (★) and also show in 찻장. It is public, and separate from the owner's private shared notes (witchveronica88/tea-note): never copy class-note content from there.
+Every tea the owner sends (photos, messages) goes into 기록, with full details; the teas the owner keeps are marked 소장 (★) and also show in 찻장. It is public (the owner was offered a login lock on 2026-12-30 and chose to leave it public: don't ask again), and separate from the owner's private shared notes (witchveronica88/tea-note): never copy class-note content from there.
 The UI is in Korean. Write user-facing text in Korean, in plain, natural sentences.
 The structure follows the owner's wine log (witchveronica88/wine); when a rule here is silent, do what that repo's CLAUDE.md does.
 
