@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate data/teas.json, data/notes.json and data/quiz.json before committing.
+"""Validate data/teas.json, data/notes.json and data/quiz.json (and the title font in index.html) before committing.
 
 usage: python3 tools/check.py
 
@@ -115,6 +115,17 @@ def check_notes(notes, problems):
         check_photo("notes.json images %s" % key, photo, problems)
 
 
+def check_title_font(notes, problems):
+    """묶음 이름은 필요한 글자만 넣은 제목 글꼴로 쓴다: 빠진 글자가 있으면 그 글자만 다른 글씨로 보인다"""
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    found = re.search(r"/\* 글자:(.*?) \*/", page)
+    have = set(found.group(1)) if found else set()
+    groups = {str(row[4]) for kind in ("teas", "regions") for row in notes.get(kind) or [] if len(row) > 4}
+    missing = sorted(set("".join(groups)) - have)
+    if missing:
+        problems.append("title font has no letter for: %s → python3 tools/title_font.py" % "".join(missing))
+
+
 def region_names(notes):
     return [norm(n) for r in notes.get("regions", []) for n in [r[0], r[1], *r[3]] if len(norm(n)) > 1]
 
@@ -145,6 +156,7 @@ def main():
     notes = json.loads((ROOT / "data" / "notes.json").read_text(encoding="utf-8"))
     problems, warnings = [], []
     check_notes(notes, problems)
+    check_title_font(notes, problems)
     regions = region_names(notes)
     if not isinstance(teas, list):
         problems.append("teas.json must be a list")

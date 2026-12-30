@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#e8e2d8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1b1611" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#203a2d" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1713" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="나의 찻장" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -17,10 +17,10 @@
 :root {
   color-scheme: light dark;
   /* 글자 크기: 공통 뼈대의 여섯 단계만 쓴다(12 · 10은 아주 작은 표시 · 덧붙임용, 읽는 글에는 안 쓴다) */
-  --fs-xl: 20px; /* 화면 제목(굵게) */
-  --fs-l: 18px;  /* 소제목 */
+  --fs-xl: 20px; /* 화면 제목(굵게), 큰 숫자 */
+  --fs-l: 18px;  /* 날짜 · 묶음 이름 */
   --fs-m: 16px;  /* 본문 */
-  --fs-s: 14px;  /* 보조 글: 날짜 · 이름표 · 탭 */
+  --fs-s: 14px;  /* 보조 글: 이름표 · 탭 */
   --fs-xs: 12px; /* 작은 표시 · 배지 */
   --fs-xxs: 10px; /* 아주 작은 덧붙임 */
   --lh-xl: 1.35;
@@ -29,20 +29,29 @@
   --lh-s: 1.5;
   --lh-xs: 1.5;
   --lh-xxs: 1.4;
-  /* 색: 빈티지 찻가게. 차분한 회베이지 바탕(옅은 종이 결), 읽는 카드는 밝은 흰 종이에 두 줄 테두리, 글자는 먹색, 포인트는 낙관 같은 붉은 갈색 */
-  --bg: #e8e2d8;
-  --surface: #fffdf9;
-  --text: #2a2017;
-  --dim: #665747;
-  --border: #d6cab9;
-  --deco: #b3a089; /* 맨 위 제목 양옆 두 줄 */
-  --shadow: rgba(60, 40, 20, .25);
-  --accent: #8e2a1c;
-  --accent-soft: #f6e4dc;
-  --photo-bg: #efe9e0;
-  --disclosure-bg: #f7f0ea; /* 펼친 제목 줄 배경 */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .27 0 0 0 0 .13 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --radius: 8px; /* 작은 단추 · 칩 · 입력창 */
+  /* 색: 사전의 보성 찻잎 사진에서 뽑았다. 바탕은 묵은 잎의 깊은 초록, 읽는 글은 모두 흰 카드 위에, 고른 것 · 먼저 누를 것은 새순의 연둣빛 하나 */
+  --bg: #203a2d;
+  --bar-bg: #1a3025;     /* 아래 탭 */
+  --on-bg: #f3f6ed;      /* 초록 바탕에 바로 놓이는 글 */
+  --on-bg-dim: #b5c6b6;
+  --line-on-bg: #35503f;
+  --chip-bg: #2e4a3b;    /* 검색창, 고르지 않은 알약 */
+  --pick-bg: #dbe79f;
+  --pick-text: #1b2f22;
+  --mark: #dbe79f;       /* 초록 바탕 위의 고른 표시: 아래 탭의 글씨, 초점 테두리 */
+  --surface: #ffffff;    /* --text부터는 카드 안에서만 쓴다 */
+  --text: #1d241f;
+  --dim: #5c695f;
+  --faint: #83907f;      /* ＋ · 빈 별 같은 아이콘 */
+  --border: #e5e9e2;
+  --accent: #2f6b46;     /* 글 속 링크, 맞힌 표시 */
+  --accent-soft: #e6efdb;
+  --tint: #f3f7ee;       /* 펼친 제목 줄 */
+  --photo-bg: #ebf0e7;
+  --star: #b07f1c;       /* 별: 우린 차의 금빛 */
+  --shadow: rgba(16, 36, 25, .2);
+  --serif: "Tearoom Title", "Gowun Batang", "Nanum Myeongjo", "Noto Serif KR", serif; /* 초록 바탕 위의 제목만 */
+  --radius: 8px; /* 작은 단추 · 칩 */
   --content-max: 720px;
   --card-radius: 12px; /* 카드 */
   --card-pad: 16px;
@@ -52,48 +61,55 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1611;
-    --surface: #241d16;
-    --text: #eee3cf;
-    --dim: #b3a48d;
-    --border: #45382a;
-    --deco: #66543f;
+    --bg: #0f1713;
+    --bar-bg: #0b120e;
+    --on-bg: #e9eee5;
+    --on-bg-dim: #9fb0a2;
+    --line-on-bg: #26332b;
+    --chip-bg: #1d2922;
+    --pick-bg: #3b5237;
+    --pick-text: #e3eeb0;
+    --mark: #d3e29b;
+    --surface: #19231d;
+    --text: #e7ece4;
+    --dim: #a3b1a5;
+    --faint: #75857a;
+    --border: #2b382f;
+    --accent: #b6d38d;
+    --accent-soft: #2c3e2d;
+    --tint: #212d25;
+    --photo-bg: #222e27;
+    --star: #dcb155;
     --shadow: rgba(0, 0, 0, .5);
-    --accent: #e3967c;
-    --accent-soft: #3a2820;
-    --photo-bg: #2c2319;
-    --disclosure-bg: #2e241b;
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .88 0 0 0 0 .75 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { min-height: 100%; background: var(--bg) var(--grain); overscroll-behavior-y: none; }
+html { min-height: 100%; background: var(--bg); overscroll-behavior-y: none; }
 body {
   min-height: calc(100dvh + 1px);
   margin: 0;
   min-width: 320px;
   overflow-x: clip;
-  background: var(--bg) var(--grain);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--text);
   font-size: var(--fs-m);
   line-height: var(--lh-m);
   letter-spacing: -0.01em;
   word-break: keep-all;
   overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
 }
-button, input, select { font: inherit; }
+button, input, select { font: inherit; letter-spacing: inherit; }
 button { color: inherit; }
-button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  outline-offset: 2px;
-}
+.pill-row button:active, .bottom-nav button:active, .quiz-btn:active, .star-btn:active, .today-next:active, .quiz-next:active, .text-button:active { opacity: .7; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pill-row button:focus-visible, .quiz-btn:focus-visible, .bottom-nav button:focus-visible, .group-head select:focus-visible, .quiz-close:focus-visible { outline-color: var(--mark); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .page {
-  --stick: 56px; /* 위에 붙는 알약 줄 높이: 펼친 제목이 그 아래에 붙는다 */
+  --stick: 52px; /* 위에 붙는 알약 줄 높이: 펼친 제목이 그 아래에 붙는다 */
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
@@ -101,95 +117,103 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .page:not(:has(.pill-row)), .page.is-searching { --stick: 0px; }
 
-/* 화면 맨 위 제목: 가운데, 보통 굵기, 양옆에 두 줄 장식. 위에 고정하지 않는다 */
-.brand-row { display: flex; justify-content: center; margin: 0 0 12px; padding: 12px 0 0; }
-.brand-row h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .04em; }
-.brand-row h1::before, .brand-row h1::after { content: ""; width: 40px; height: 0; border-top: 3px double var(--deco); }
+/* 화면 맨 위 제목: 가운데, 명조. 위에 고정하지 않는다 */
+.brand-row { padding: 16px 0 12px; text-align: center; }
+.brand-row h1 { margin: 0; padding-left: .12em; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .12em; }
 
 /* 검색 */
-.search-box { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 12px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); }
-.search-box > svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: var(--dim); stroke-width: 1.8; }
-.search-box input { min-width: 0; flex: 1; align-self: stretch; border: 0; background: transparent; color: var(--text); outline: 0; font-size: var(--fs-m); }
-.search-box input::placeholder { color: var(--dim); }
+.search-box { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 16px; margin-bottom: 8px; background: var(--chip-bg); border-radius: var(--card-radius); color: var(--on-bg-dim); }
+.search-box:focus-within { box-shadow: inset 0 0 0 1px var(--on-bg-dim); }
+.search-box > svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.search-box input { min-width: 0; flex: 1; align-self: stretch; border: 0; background: transparent; color: var(--on-bg); outline: 0; font-size: var(--fs-m); }
+.search-box input::placeholder { color: var(--on-bg-dim); opacity: 1; }
 .search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.search-box button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; padding: 0; color: var(--dim); cursor: pointer; }
-.search-box button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; display: block; }
+.search-box button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.search-box button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; display: block; }
 
-/* 알약 줄: 위에 붙고 옆으로 밀린다 */
+/* 알약 줄: 위에 붙고 옆으로 밀린다. 눌리는 높이는 44px, 보이는 높이는 36px */
 .pill-row {
   position: sticky;
   top: 0;
   z-index: 4;
   display: flex;
   gap: 8px;
-  margin: 0 -16px 8px;
-  padding: 8px 16px;
-  background: var(--bg) var(--grain);
-  background-attachment: fixed;
+  margin: 0 -16px;
+  padding: 4px 16px;
+  background: var(--bg);
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent); /* 양 끝에서 흐려지며 사라진다 */
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
 .pill-row::-webkit-scrollbar { display: none; }
 .pill-row button {
+  position: relative;
+  z-index: 0;
   flex: 0 0 auto;
+  min-width: 44px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--dim);
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.pill-row button b { margin-left: 4px; color: var(--dim); font-weight: 400; }
-.pill-row button.active { border-color: var(--accent-soft); background: var(--accent-soft); color: var(--accent); }
-.pill-row button.active b { color: var(--accent); }
-
-/* 카드: 머리 없이 가는 줄로 나눈 줄들 */
-.fold-card { overflow: clip; border: 3px double var(--border); border-radius: var(--card-radius); background: var(--surface); } /* 옛 차 상자 라벨 같은 두 줄 테두리 */
-#tab-body > .fold-card + .fold-card { margin-top: 24px; } /* 시음일 카드끼리 또렷이 띄운다 */
-.card-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--card-pad) 0; }
-.group-label { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
-.note-group-label { padding: 16px var(--card-pad) 4px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
-.note-group-label:first-child { padding-top: 16px; }
-.note-item + .note-group-label { border-top: 1px solid var(--border); }
-.search-label { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.sort-control select {
-  appearance: none;
   border: 0;
-  background-color: transparent;
-  color: var(--dim);
-  min-height: 44px;
-  padding: 0 20px 0 4px;
+  border-radius: 999px;
+  background: none;
+  color: var(--on-bg);
   font-size: var(--fs-s);
   line-height: var(--lh-s);
   font-weight: 400;
-  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
-  background-position: calc(100% - 8px) 50%, calc(100% - 4px) 50%;
-  background-size: 4px 4px, 4px 4px;
-  background-repeat: no-repeat;
+  white-space: nowrap;
   cursor: pointer;
 }
+.pill-row button::before { content: ""; position: absolute; z-index: -1; inset: 4px 0; border-radius: 999px; background: var(--chip-bg); }
+.pill-row button b { margin-left: 4px; color: var(--on-bg-dim); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pill-row button.active { color: var(--pick-text); font-weight: 700; }
+.pill-row button.active::before { background: var(--pick-bg); }
+.pill-row button.active b { color: inherit; }
+
+/* 묶음: 초록 바탕 위의 제목(날짜 · 연도 · 산지 …)과 그 아래 흰 카드 한 장 */
+.group + .group { margin-top: 16px; }
+.group-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.group-head h2 { min-width: 0; margin: 0; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; letter-spacing: .02em; }
+.fold-card { overflow: clip; border-radius: var(--card-radius); background: var(--surface); }
+.pill-row + .fold-card { margin-top: 8px; }
+#tab-body > .fold-card:first-child { margin-top: 16px; }
+.sort-control { position: relative; display: flex; align-items: center; margin-left: auto; color: var(--on-bg-dim); }
+.sort-control select {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 24px 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-s);
+  line-height: var(--lh-s);
+  text-align: right;
+  cursor: pointer;
+}
+.sort-control option { background: var(--surface); color: var(--text); }
+.sort-control svg { position: absolute; right: 0; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .no-results { padding: 32px var(--card-pad); text-align: center; color: var(--dim); }
 .no-results p { margin: 0 0 4px; }
 .text-button { min-height: 44px; border: 0; background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; padding: 0 8px; }
 .empty-card { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px var(--card-pad); color: var(--dim); text-align: center; }
-.empty-card svg { width: 44px; height: 44px; fill: none; stroke: var(--deco); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.empty-card svg { width: 44px; height: 44px; fill: none; stroke: var(--faint); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .empty-card p { margin: 0; }
-#tab-body > .fold-card:first-child { margin-top: 16px; }
 
-/* 차 한 줄: 작은 사진 · 한글 이름 · 원래 이름 · 회색 한 줄, 오른쪽에 날짜와 ＋ */
-.tea-item { scroll-margin-top: var(--stick); }
-.tea-list > .tea-item + .tea-item { border-top: 1px solid var(--border); }
+/* 줄 사이 가는 선: 사진 오른쪽, 글이 시작하는 자리부터 */
+.tea-item, .note-item { position: relative; scroll-margin-top: var(--stick); }
+.tea-item + .tea-item::before, .note-item + .note-item::before { content: ""; position: absolute; top: 0; left: calc(var(--card-pad) + var(--thumb-w) + 12px); right: var(--card-pad); height: 1px; background: var(--border); }
+.tea-item { --thumb-w: 44px; }
+.note-item { --thumb-w: 48px; }
+
+/* 차 한 줄: 사진 · 이름 · 회색 한 줄, 오른쪽에 소장 별. 차가 많아도 한 화면에 많이 보이게 72px 높이를 지킨다 */
+.tea-head { position: relative; }
 .tea-row {
   width: 100%;
   min-height: 72px;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: var(--thumb-w) minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   padding: 8px var(--card-pad);
@@ -199,39 +223,37 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   text-align: left;
   cursor: pointer;
 }
-.tea-row:active { background: color-mix(in srgb, var(--border) 30%, transparent); }
-/* 목록 줄은 작은 사진(28×36)과 이름 · 회색 한 줄만: 차가 많아도 한 화면에 많이 보이게. 큰 사진은 펼치면 나온다 */
-.tea-thumb { width: 28px; height: 36px; border-radius: var(--radius); overflow: hidden; background: var(--photo-bg); box-shadow: 0 1px 2px var(--shadow); }
+.tea-row:active, .fold-row:active, .date-row:active { background: var(--tint); }
+.tea-thumb { width: 44px; height: 56px; display: grid; place-items: center; border-radius: var(--radius); overflow: hidden; background: var(--photo-bg); }
 .tea-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 사진이 없는 차: 위에서 내려다본 찻잔. 속은 그 다류의 수색 */
+.cup { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle, var(--liquor) 0 60%, #fff 64%); box-shadow: 0 1px 4px var(--shadow); }
 .tea-row-copy { min-width: 0; display: grid; gap: 4px; }
 .tea-row-name { font-size: var(--fs-m); line-height: var(--lh-s); font-weight: 700; overflow-wrap: anywhere; }
-.own-mark { margin-left: 4px; color: var(--accent); font-weight: 400; } /* 소장 표시 */
-/* 소장 ★: 줄 오른쪽 아래(＋ 아래)의 작은 아이콘. 빈 별은 회색, 소장은 채운 초록 별 */
-.tea-head { position: relative; }
-.star-btn { position: absolute; right: calc(var(--card-pad) - 12px); bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; }
-.star-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.star-btn.on { color: var(--accent); }
-.star-btn.on svg { fill: currentColor; }
+.own-mark { margin-left: 4px; color: var(--star); font-weight: 400; } /* 소장 표시 */
 .tea-row-orig, .tea-row-meta { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
 /* 포장 이름(.tea-row-orig)은 펼친 줄에서만 */
-.tea-row-side { align-self: start; display: flex; align-items: center; gap: 8px; }
-.tea-row-date { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fold-sign { flex: 0 0 auto; display: grid; place-items: center; width: 20px; height: 20px; color: var(--dim); }
-.fold-sign svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+/* 오른쪽 칸: 보통은 가운데에 별 하나. 날짜가 있거나 펼친 줄은 위에 날짜 · －, 아래에 별 */
+.tea-row-side { align-self: start; min-width: 20px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.tea-row-date { color: var(--dim); font-size: var(--fs-s); line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.star-btn { position: absolute; right: 4px; top: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; margin: auto 0; padding: 0; border: 0; background: none; color: var(--faint); cursor: pointer; }
+.star-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.star-btn.on { color: var(--star); }
+.star-btn.on svg { fill: currentColor; }
+.tea-head.has-side .star-btn { top: auto; margin: 0; }
+.fold-sign { flex: 0 0 auto; display: grid; place-items: center; width: 20px; height: 24px; color: var(--faint); }
+.fold-sign svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 
-/* 펼친 줄: 카드 폭 배경 + 왼쪽 색 막대, 제목이 알약 줄 아래에 붙는다 */
-.tea-item.open, .note-item.open { box-shadow: inset 3px 0 0 var(--accent); }
+/* 펼친 줄: 제목에 옅은 바탕이 깔리고 알약 줄 아래에 붙는다 */
 .tea-item.open > .tea-head, .note-item.open > .fold-row {
   position: sticky;
   top: var(--stick);
   z-index: 3;
-  background: var(--disclosure-bg);
-  box-shadow: inset 3px 0 0 var(--accent), 0 1px 0 var(--border);
+  background: var(--tint);
 }
+.tea-item.open > .tea-row { background: transparent; }
 
 /* ＋ 줄 (노트 · 안쪽 줄) */
-.note-item { scroll-margin-top: var(--stick); }
-.note-item + .note-item { border-top: 1px solid var(--border); }
 .fold-row {
   width: 100%;
   min-height: 52px;
@@ -240,44 +262,48 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 12px;
   padding: 12px var(--card-pad);
   border: 0;
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
   text-align: left;
   cursor: pointer;
 }
 .fold-row-copy { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.fold-row-copy strong { font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; overflow-wrap: anywhere; }
+.fold-row-copy strong { font-size: var(--fs-m); line-height: var(--lh-s); font-weight: 700; overflow-wrap: anywhere; }
 .fold-row-copy small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
-/* 사전 목록: 줄마다 작은 사진. 사진이 없는 항목은 찻잎 그림 */
-.note-item > .fold-row { min-height: 60px; padding-block: 8px; }
-.note-thumb { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius); overflow: hidden; background: var(--photo-bg); color: var(--deco); }
+/* 사전 목록: 줄마다 작은 사진. 사진이 없는 항목은 새순 그림 */
+.note-item > .fold-row { min-height: 64px; padding-block: 8px; }
+.note-item > .fold-row > .fold-row-copy { display: grid; gap: 0; }
+.note-thumb { flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius); overflow: hidden; background: var(--photo-bg); color: var(--faint); }
 .note-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.note-thumb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.note-thumb svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 펼친 내용: 제목 → 첫 내용 16px, 부분 사이 16px, 글로 끝나면 20px, 줄 목록으로 끝나면 그 줄이 끝까지 */
+/* 펼친 내용: 사진은 카드 폭 가득, 그 아래 16px 간격 */
 .tea-body { display: flow-root; padding: 16px var(--card-pad) var(--card-pad); }
 .tea-body:has(> .tea-sections:last-child) { padding-bottom: 0; }
-.tea-photo { height: 260px; border-radius: var(--card-radius); overflow: hidden; background: var(--photo-bg); }
+/* 사진 칸: 사진은 잘리지 않게 넣고, 남는 자리는 같은 사진을 흐리게 깔아 채운다 */
+.tea-photo, .note-photo .pinch-image { position: relative; isolation: isolate; overflow: hidden; background: var(--photo-bg); }
+.tea-photo::before, .note-photo .pinch-image::before { content: ""; position: absolute; z-index: -1; inset: -32px; background: var(--backdrop, none) center / cover; filter: blur(24px) brightness(.78); }
+.pinch-image.fills img { object-fit: cover; }
+.tea-body > .tea-photo { height: 340px; margin: -16px calc(-1 * var(--card-pad)) 0; }
 .tea-mine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.tea-mine .rating { font-weight: 700; }
 .tea-mine p { margin: 0; flex: 1 1 200px; }
-.rating { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-size: var(--fs-m); line-height: var(--lh-m); }
-.rating::before { content: "★"; color: var(--accent); }
-/* 왼쪽 64px 이름 칸 + 오른쪽 내용: 짧은 사실(6px 간격)과 글 항목(16px 간격) */
+.rating { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rating::before { content: "★"; color: var(--star); font-weight: 400; }
+/* 왼쪽 64px 이름 칸 + 오른쪽 내용: 짧은 사실(8px 간격)과 글 항목(16px 간격) */
 .facts { display: grid; gap: 8px; margin: 0; }
 .facts > div, .text-items > div { min-width: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: baseline; }
-.facts dt, .text-items dt { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; word-break: keep-all; }
+.facts dt, .text-items dt { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); word-break: keep-all; }
 .facts dd, .text-items dd { margin: 0; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
 .text-items { display: grid; gap: 16px; margin: 0; }
-.note-list { display: grid; gap: 8px; margin: 0; padding-left: 16px; }
-.note-list li { padding-left: 4px; white-space: pre-wrap; }
-.note-list li::marker { color: var(--accent); }
+.note-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.note-list li { position: relative; padding-left: 12px; white-space: pre-wrap; }
+.note-list li::before { content: ""; position: absolute; left: 0; top: .72em; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
 .gray-line { margin: 8px 0 0; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .facts + .note-list { margin-top: 16px; }
 /* 글 속 노트 이름: 색만 바꾼다 */
 .inline-note-link { display: inline; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: inherit; cursor: pointer; }
 
-/* 날짜 목록(펼친 차의 마신 날, 펼친 기록의 차): 가는 줄로 나눈 줄 */
+/* 날짜 목록(펼친 노트의 차): 가는 줄로 나눈 줄 */
 .date-row {
   width: 100%;
   display: grid;
@@ -293,40 +319,40 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   text-align: left;
   cursor: pointer;
 }
-.date-row:active { background: var(--disclosure-bg); }
 .date-cell { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-m); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.date-cell.is-strong { color: var(--text); font-weight: 700; }
 .link-cell { color: var(--accent); font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
 
 /* 안쪽 ＋ 줄 */
-.tea-sections { border-top: 1px solid var(--border); }
-.tea-section + .tea-section { border-top: 1px solid var(--border); }
-.tea-section { scroll-margin-top: calc(var(--stick) + var(--row-h, 72px)); }
-.tea-section > .fold-row { padding: 12px 0; background: transparent; }
+.tea-section { border-top: 1px solid var(--border); scroll-margin-top: calc(var(--stick) + var(--row-h, 72px)); }
+.tea-section > .fold-row { padding: 12px 0; }
 .tea-section.open > .fold-row {
   position: sticky;
   top: calc(var(--stick) + var(--row-h, 72px));
   z-index: 2;
   width: calc(100% + 2 * var(--card-pad));
   margin: 0 calc(-1 * var(--card-pad));
-  padding: 12px var(--card-pad);
-  background: var(--disclosure-bg);
-  box-shadow: inset 3px 0 0 var(--accent), 0 1px 0 var(--border);
+  min-height: 44px;
+  padding: 12px var(--card-pad) 4px;
+  background: var(--surface);
 }
-.tea-section-body { margin: 16px 0; padding: 0 0 0 16px; border-left: 2px solid var(--border); }
+/* 붙은 제목 아래로 글이 흐려지며 들어간다 */
+.tea-section.open > .fold-row::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: linear-gradient(var(--surface), transparent); pointer-events: none; }
+.tea-section-body { padding: 12px 0 16px; }
+.tea-section-body > * + :not(.gray-line) { margin-top: 16px; }
 
 /* 펼친 노트 */
 .note-content { padding: 16px var(--card-pad) var(--card-pad); }
 .note-content.has-list { padding-bottom: 0; }
-/* 노트 사진: 가로 꽉 차게. 세로로 긴 사진은 높이 480px 안쪽에서 멈춘다(--ratio는 가로 ÷ 세로) */
+/* 노트 사진: 카드 폭 가득. 세로로 긴 사진은 높이 440px에서 멈추고 양옆은 흐린 사진(--ratio는 가로 ÷ 세로) */
 .note-photo { margin: 0 0 16px; }
-.note-photo .pinch-image { max-width: calc(480px * var(--ratio, 1.5)); aspect-ratio: var(--ratio, auto); background: var(--photo-bg); }
+.note-content > .note-photo:first-child { margin: -16px calc(-1 * var(--card-pad)) 16px; }
+.note-photo .pinch-image { aspect-ratio: var(--ratio, 1.5); max-height: 440px; width: 100%; border-radius: 0; }
 .note-photo .pinch-image.is-pending { display: block; }
 .note-photo .pinch-image.is-pending img { opacity: 0; }
 .note-photo .pinch-image-frame, .note-photo img { height: 100%; }
-.note-photo img { object-fit: cover; }
+.note-photo img { object-fit: contain; }
 .note-photo:not(:has(.pinch-image)) { display: none; } /* 사진을 못 불러오면 출처 줄도 숨긴다 */
-.note-photo figcaption { margin-top: 4px; font-size: var(--fs-xxs); line-height: var(--lh-xxs); color: var(--dim); }
+.note-photo figcaption { padding: 8px var(--card-pad) 0; font-size: var(--fs-xxs); line-height: var(--lh-xxs); color: var(--dim); }
 .note-photo figcaption b { display: block; font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 400; }
 /* 사진이 더 있으면 아래에 작은 사진 줄. 누르면 크게 */
 .more-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 720px; margin: 0 0 16px; }
@@ -339,57 +365,58 @@ img[data-tries] { opacity: 0; } /* 다시 부르는 동안 깨진 그림 표시�
 .note-photo figcaption a, .lightbox-caption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; pointer-events: auto; }
 
 /* 사전 맨 위: 오늘의 차 상식. 접히면 왼쪽 사진(카드 높이 가득) + 오른쪽 이름 · 한 줄 설명, 펼치면 펼친 노트와 같은 내용 */
-.today-card { position: relative; margin-bottom: 16px; }
-.today-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 0 var(--card-pad); color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
-.today-next { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; cursor: pointer; }
+.today-card { position: relative; margin-bottom: 12px; }
+.today-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 0 var(--card-pad); color: var(--accent); font-size: var(--fs-s); line-height: var(--lh-s); }
+.today-next { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); cursor: pointer; }
 .today-head { width: 100%; min-height: 44px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 0 var(--card-pad) 16px; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
 .today-copy { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .today-copy strong { font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; overflow-wrap: anywhere; }
 .today-copy small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .today-summary { flex: 0 0 100%; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
-.today-card.open > .today-head { padding-bottom: 0; }
-.today-card.has-photo .today-head { display: grid; grid-template-columns: minmax(112px, 36%) minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 184px; padding: 0; }
+.today-card.has-photo .today-head { display: grid; grid-template-columns: minmax(112px, 40%) minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 192px; padding: 0; }
 .today-photo { position: relative; background: var(--photo-bg); }
 .today-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .today-card.has-photo .today-copy { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 0; padding: 16px; }
-.today-kicker { margin-bottom: 8px; padding-right: 28px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
+.today-kicker { margin-bottom: 8px; padding-right: 28px; color: var(--accent); font-size: var(--fs-s); line-height: var(--lh-s); }
 .today-card.has-photo .today-summary { flex: none; margin-top: 8px; }
 .today-card.has-photo .fold-sign { position: absolute; right: 16px; top: 16px; }
-.today-next.on-photo { position: absolute; z-index: 1; left: 0; bottom: 0; padding: 0 8px 0 16px; color: #fff; }
-.today-next.on-photo::before { content: ""; position: absolute; z-index: -1; inset: 8px 0 8px 8px; border-radius: 999px; background: rgba(42, 32, 23, .72); }
+.today-next.on-photo { position: absolute; z-index: 1; left: 0; bottom: 0; padding: 0 16px 0 24px; color: #fff; }
+.today-next.on-photo::before { content: ""; position: absolute; z-index: -1; inset: 4px 4px 12px 12px; border-radius: 999px; background: rgba(16, 28, 21, .66); }
+.today-next.on-photo { padding-bottom: 8px; }
 
 /* 오늘의 퀴즈: 사전 맨 위 반씩 나눈 버튼 둘(아이콘 + 굵은 이름 + 아래 줄)과 화면 전체를 덮는 창. 와인 노트와 같은 모양, 색은 찻장 것 */
-.quiz-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
-.quiz-btn { min-width: 0; min-height: 64px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 3px double var(--border); border-radius: var(--card-radius); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
-.quiz-btn svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--dim); }
-.quiz-btn svg, .quiz-sheet svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.quiz-btn.is-go { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.quiz-btn.is-go svg, .quiz-btn.is-done svg { color: var(--accent); }
+.quiz-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.quiz-btn { min-width: 0; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 16px; border: 0; border-radius: var(--card-radius); background: var(--chip-bg); color: var(--on-bg); text-align: left; cursor: pointer; }
+.quiz-btn svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--on-bg-dim); }
+.quiz-btn svg, .quiz-sheet svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.quiz-btn.is-go { background: var(--pick-bg); color: var(--pick-text); }
+.quiz-btn.is-go svg { color: inherit; }
+.quiz-btn.is-done svg { color: var(--mark); }
 .quiz-btn span { min-width: 0; }
 .quiz-btn strong { display: block; font-size: var(--fs-m); line-height: var(--lh-xl); font-weight: 700; }
-.quiz-btn small { display: block; margin-top: 4px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-xl); font-variant-numeric: tabular-nums; }
+.quiz-btn small { display: block; margin-top: 4px; color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-xl); font-variant-numeric: tabular-nums; }
 .quiz-btn.is-go small { color: inherit; }
-.quiz-sheet { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: var(--bg) var(--grain); color: var(--text); }
+.quiz-sheet { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: var(--bg); color: var(--text); }
 .quiz-inner { max-width: 560px; margin: 0 auto; padding: 12px 16px 32px; }
 .quiz-bar { min-height: 44px; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.quiz-bar h2 { min-width: 0; flex: 1; margin: 0; font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
-.quiz-count { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-variant-numeric: tabular-nums; }
-.quiz-close { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--dim); cursor: pointer; }
+.quiz-bar h2 { min-width: 0; flex: 1; margin: 0; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .04em; }
+.quiz-count { color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-s); font-variant-numeric: tabular-nums; }
+.quiz-close { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--on-bg); cursor: pointer; }
 .quiz-close svg { width: 22px; height: 22px; }
-.quiz-card, .quiz-list, .quiz-week, .quiz-sum { border: 3px double var(--border); border-radius: var(--card-radius); background: var(--surface); }
+.quiz-card, .quiz-list, .quiz-week, .quiz-sum { border-radius: var(--card-radius); background: var(--surface); }
 .quiz-card { padding: var(--card-pad); }
 .quiz-tag { display: inline-block; margin-bottom: 8px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
 .quiz-ask { margin: 0 0 8px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .quiz-ask button { position: relative; min-width: 44px; padding: 0; border: 0; background: transparent; color: var(--accent); text-align: left; cursor: pointer; }
 .quiz-ask button::after { content: ""; position: absolute; inset: -12px 0; }
-.quiz-text { margin: 0 0 16px; }
+.quiz-text { margin: 0 0 24px; font-size: var(--fs-l); line-height: var(--lh-m); }
 .quiz-blank { display: inline-block; min-width: 3em; padding: 0 8px; border-bottom: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; text-align: center; }
 .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.quiz-option { min-width: 0; min-height: 48px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); line-height: var(--lh-s); overflow-wrap: anywhere; cursor: pointer; }
+.quiz-option { min-width: 0; min-height: 52px; padding: 8px 12px; border: 1px solid transparent; border-radius: var(--radius); background: var(--tint); color: var(--text); line-height: var(--lh-s); overflow-wrap: anywhere; cursor: pointer; }
 .quiz-option:disabled { opacity: 1; cursor: default; }
 .quiz-option.is-right { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .quiz-option.is-mine { color: var(--dim); text-decoration: line-through; }
-.quiz-result { margin: 16px 0 0; outline: 0; font-weight: 700; }
+.quiz-result { margin: 24px 0 0; outline: 0; font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
 .quiz-whys { margin-top: 16px; border-top: 1px solid var(--border); }
 .quiz-why { margin-top: 16px; }
 .quiz-why h3 { margin: 0; font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; }
@@ -397,42 +424,43 @@ img[data-tries] { opacity: 0; } /* 다시 부르는 동안 깨진 그림 표시�
 .quiz-why p { margin: 4px 0 0; }
 .quiz-src { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--accent); font-size: var(--fs-s); line-height: var(--lh-s); text-align: left; cursor: pointer; }
 .quiz-num { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
-.quiz-next { width: 100%; min-height: 48px; margin-top: 16px; padding: 8px 16px; border: 0; border-radius: var(--card-radius); background: var(--accent); color: var(--surface); font-weight: 700; cursor: pointer; }
-.quiz-score { margin: 0 0 16px; font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; }
+.quiz-next { width: 100%; min-height: 52px; margin-top: 16px; padding: 8px 16px; border: 0; border-radius: var(--card-radius); background: var(--accent); color: var(--surface); font-weight: 700; cursor: pointer; }
+.quiz-inner > .quiz-next { background: var(--pick-bg); color: var(--pick-text); }
+.quiz-score { margin: 0 0 16px; color: var(--on-bg); font-size: var(--fs-l); line-height: var(--lh-l); }
 /* 퀴즈 기록: 최근 7일(다 푼 날 채운 동그라미 + ✓, 조금 푼 날 진한 테두리) → 숫자 셋 → 정답률 → 분야별 → 많이 틀린 단원 → 지난 퀴즈 → 틀린 문제 */
-.quiz-week { margin-bottom: 16px; padding: var(--card-pad); }
+.quiz-week { margin-bottom: 12px; padding: var(--card-pad); }
 .quiz-week-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .quiz-week-top b { color: var(--text); font-size: var(--fs-m); font-weight: 700; font-variant-numeric: tabular-nums; }
 .quiz-week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; }
 .quiz-week li { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
-.quiz-week i { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; }
-.quiz-week i svg { width: 16px; height: 16px; stroke-width: 3; }
+.quiz-week i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--tint); }
+.quiz-week i svg { width: 16px; height: 16px; stroke-width: 2.4; }
 .quiz-week .is-part i { border: 2px solid var(--accent); }
-.quiz-week .is-full i { border-color: var(--accent); background: var(--accent); color: var(--surface); }
+.quiz-week .is-full i { background: var(--accent); color: var(--surface); }
 .quiz-week .is-today { color: var(--text); font-weight: 700; }
-.quiz-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.quiz-sum div { min-width: 0; padding: 16px 8px; border-left: 1px solid var(--border); text-align: center; }
+.quiz-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 0; }
+.quiz-sum div { min-width: 0; padding: 0 8px; border-left: 1px solid var(--border); text-align: center; }
 .quiz-sum div:first-child { border-left: 0; }
 .quiz-sum b { display: block; font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
 .quiz-sum span { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
-.quiz-h { margin: 24px 0 8px; font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; }
-.quiz-empty { margin: 0; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
+.quiz-h { margin: 24px 4px 8px; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; letter-spacing: .02em; }
+.quiz-empty { margin: 0 4px; color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .quiz-list { overflow: clip; }
 .quiz-list > * { border: 0; border-top: 1px solid var(--border); }
 .quiz-list > :first-child { border-top: 0; }
-.quiz-row, .quiz-day { width: 100%; min-height: 48px; display: flex; gap: 12px; padding: 12px var(--card-pad); background: transparent; color: var(--text); font-size: var(--fs-s); line-height: var(--lh-s); text-align: left; }
+.quiz-row, .quiz-day { width: 100%; min-height: 52px; display: flex; gap: 12px; padding: 12px var(--card-pad); background: transparent; color: var(--text); font-size: var(--fs-s); line-height: var(--lh-s); text-align: left; }
 .quiz-row { align-items: flex-start; }
 .quiz-day { align-items: center; }
 button.quiz-row, .quiz-day { cursor: pointer; }
-.quiz-row > svg, .quiz-day svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 4px; color: var(--dim); }
+.quiz-row > svg, .quiz-day svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 4px; color: var(--faint); }
 .quiz-day svg { margin-top: 0; }
 .quiz-day b { min-width: 0; flex: 1; font-weight: 700; }
 .quiz-day span { color: var(--dim); font-variant-numeric: tabular-nums; }
-.quiz-day[aria-expanded="true"] { background: var(--disclosure-bg); }
+.quiz-day[aria-expanded="true"] { background: var(--tint); }
 .quiz-day[aria-expanded="true"] svg { transform: rotate(180deg); }
-.quiz-mark { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--dim); }
-.quiz-mark svg { width: 14px; height: 14px; stroke-width: 3; }
-.quiz-mark.is-ok { border-color: var(--accent); background: var(--accent); color: var(--surface); }
+.quiz-mark { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--photo-bg); color: var(--dim); }
+.quiz-mark svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.quiz-mark.is-ok { background: var(--accent); color: var(--surface); }
 .quiz-row-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .quiz-row-text b { font-weight: 700; }
 .quiz-row-text small { display: block; margin-top: 4px; color: var(--dim); font-size: var(--fs-s); }
@@ -441,11 +469,11 @@ button.quiz-row, .quiz-day { cursor: pointer; }
 .quiz-meter span { min-width: 0; flex: 1; }
 .quiz-meter small { color: var(--dim); font-size: var(--fs-s); }
 .quiz-meter b { font-weight: 700; font-variant-numeric: tabular-nums; }
-.quiz-meter p { height: 8px; margin: 0; border-radius: 4px; background: var(--disclosure-bg); overflow: hidden; }
-.quiz-meter i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); }
+.quiz-meter p { height: 8px; margin: 0; border-radius: 4px; background: var(--photo-bg); overflow: hidden; }
+.quiz-meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
 /* 노트 안의 찻장 차 목록: 카드 끝까지 이어진 선 */
-.drunk-list { margin: 16px calc(-1 * var(--card-pad)) 0 calc(3px - var(--card-pad)); }
-.drunk-list .date-row { padding: 12px var(--card-pad) 12px calc(var(--card-pad) - 3px); }
+.drunk-list { margin: 16px calc(-1 * var(--card-pad)) 0; }
+.drunk-list .date-row { padding: 12px var(--card-pad); }
 
 /* 사진 확대 */
 .pinch-image { position: relative; overflow: hidden; }
@@ -455,36 +483,36 @@ button.quiz-row, .quiz-day { cursor: pointer; }
 .pinch-image img { display: block; width: 100%; max-width: none; transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
 .pinch-image--contain, .pinch-image--contain .pinch-image-frame { width: 100%; height: 100%; }
 .pinch-image--contain img { height: 100%; object-fit: contain; }
-.pinch-image--page { border-radius: var(--card-radius); }
 .pinch-image-reset {
   position: absolute; right: 8px; bottom: 8px; z-index: 2;
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px;
   border: 0; border-radius: var(--radius); background: color-mix(in srgb, #000 76%, transparent); color: #fff;
   font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; cursor: pointer;
 }
-.lightbox { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .88); }
+.lightbox { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(6, 12, 8, .92); }
 .lightbox-body { width: 100%; max-width: 720px; height: 100%; }
 .lightbox .pinch-image { height: 100%; }
 .lightbox-close { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, #000 60%, transparent); color: #fff; cursor: pointer; }
-.lightbox-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lightbox-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 
-/* 아래 탭 */
+/* 아래 탭: 화면 폭 가득한 짙은 띠, 단추는 내용 폭 안에 */
 .bottom-nav {
   position: fixed;
   z-index: 12;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  width: 100%;
-  max-width: var(--content-max);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  justify-content: center;
   padding: 0 16px env(safe-area-inset-bottom);
-  border-top: 3px double var(--border);
-  background: var(--surface);
-  transform: translateX(-50%) translateZ(0);
+  border-top: 1px solid var(--line-on-bg);
+  background: var(--bar-bg);
+  transform: translateZ(0);
   backface-visibility: hidden;
 }
 .bottom-nav button {
+  flex: 1 1 0;
+  max-width: 200px;
   min-height: 58px;
   display: flex;
   flex-direction: column;
@@ -494,21 +522,20 @@ button.quiz-row, .quiz-day { cursor: pointer; }
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: var(--dim);
+  color: var(--on-bg-dim);
   font-size: var(--fs-s);
   line-height: 1.25;
-  font-weight: 700;
   cursor: pointer;
 }
-.bottom-nav button.active { color: var(--accent); }
-.bottom-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bottom-nav button.active { color: var(--mark); font-weight: 700; }
+.bottom-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 불러오는 중 · 실패 */
 .state-panel { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 44px 16px; }
-.state-panel h2 { margin: 12px 0 16px; font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
-.state-panel p { margin: 0; color: var(--dim); }
-.primary-button { min-height: 48px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--surface); font-weight: 700; padding: 0 16px; cursor: pointer; }
-.loader { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 8px; }
+.state-panel h2 { margin: 12px 0 16px; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
+.state-panel p { margin: 0; color: var(--on-bg-dim); }
+.primary-button { min-height: 48px; border: 0; border-radius: var(--radius); background: var(--pick-bg); color: var(--pick-text); font-weight: 700; padding: 0 16px; cursor: pointer; }
+.loader { width: 28px; height: 28px; border: 2px solid var(--line-on-bg); border-top-color: var(--mark); border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 8px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* 당겨서 새로고침 */
@@ -521,14 +548,12 @@ button.quiz-row, .quiz-day { cursor: pointer; }
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
-  box-shadow: 0 4px 14px color-mix(in srgb, #000 12%, transparent);
+  box-shadow: 0 4px 16px var(--shadow);
   color: var(--dim);
   font-size: var(--fs-s);
   line-height: var(--lh-s);
-  font-weight: 700;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -538,18 +563,21 @@ button.quiz-row, .quiz-day { cursor: pointer; }
 .pull-refresh[data-state="pull"], .pull-refresh[data-state="ready"] { opacity: 1; transition: none; }
 .pull-refresh[data-state="ready"], .pull-refresh[data-state="loading"] { opacity: 1; color: var(--accent); }
 .pull-refresh-icon { display: grid; place-items: center; }
-.pull-refresh svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pull-refresh svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: spin .8s linear infinite; }
 /* 펼친 내용의 부분 사이 16px (위 규칙들의 margin: 0보다 나중에 둔다) */
 .tea-body > * + * { margin-top: 16px; }
 
-/* 손가락으로 누르기 쉽게: 글 속 사전 링크와 정렬 메뉴의 눌리는 영역을 넓힌다(보이는 크기는 그대로) */
+/* 손가락으로 누르기 쉽게: 글 속 사전 링크의 눌리는 영역을 넓힌다(보이는 크기는 그대로) */
 .inline-note-link { padding-block: 8px; margin-block: -8px; }
-.sort-control select { padding-top: 12px; padding-bottom: 12px; margin-block: -8px; }
 
 /* 태블릿: 세로는 넓은 한 줄 */
-@media (min-width: 768px) { :root { --content-max: 960px; } }
-/* 태블릿 가로 · 넓은 화면: 왼쪽 목록, 오른쪽에 펼친 내용 */
+@media (min-width: 768px) {
+  :root { --content-max: 760px; }
+  .tea-body > .tea-photo { height: 400px; }
+  .note-photo .pinch-image { max-height: 480px; }
+}
+/* 태블릿 가로 · 넓은 화면: 왼쪽 목록(검색창도), 오른쪽에 펼친 내용 */
 @media (min-width: 1100px) and (orientation: landscape) {
   :root { --content-max: 1200px; --list-w: 440px; --panel-gap: 24px; }
   .page {
@@ -557,36 +585,43 @@ button.quiz-row, .quiz-day { cursor: pointer; }
     --panel-left: calc(50vw - var(--page-w) / 2 + 16px + var(--list-w) + var(--panel-gap));
     --panel-w: calc(var(--page-w) - 32px - var(--list-w) - var(--panel-gap));
   }
-  #tab-body { width: var(--list-w); }
+  .search-box, #tab-body { width: var(--list-w); }
   .pill-row { max-width: calc(var(--list-w) + 32px); }
   /* 보여 줄 줄이 하나도 없으면(빈 찻장, 결과 없는 검색) 칸을 나누지 않는다 */
-  #tab-body:not(:has(.tea-item, .note-item)) { width: auto; }
+  #tab-body:not(:has(.tea-item, .note-item)), .page:not(:has(.tea-item, .note-item)) .search-box { width: auto; }
   .today-card.has-photo .fold-sign { display: none; }
   /* 고른 줄은 늘 하나 있으니, 줄마다의 ＋ · － 표시는 안쪽 줄에만 둔다 */
   .tea-row .fold-sign, .note-item > .fold-row .fold-sign { display: none; }
+  .tea-item.open > .tea-head, .note-item.open > .fold-row { background: var(--accent-soft); }
   .tea-item.open > .tea-body, .note-item.open > .note-content, .today-card.open > .note-content {
     position: fixed;
     z-index: 5;
-    top: 114px;
-    bottom: calc(env(safe-area-inset-bottom) + 76px);
+    top: 55px;
+    bottom: calc(env(safe-area-inset-bottom) + 75px);
     left: var(--panel-left);
     width: var(--panel-w);
     margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--surface);
-    border: 3px double var(--border);
     border-radius: var(--card-radius);
   }
   .note-item.open > .note-content, .today-card.open > .note-content { padding: 16px var(--card-pad) var(--card-pad); }
-  .tea-item.open, .note-item.open { box-shadow: none; }
-  .today-card.open { border-color: var(--accent); }
+  .today-card.open { box-shadow: 0 0 0 2px var(--mark); }
+  .tea-body > .tea-photo { height: 360px; }
+  .note-photo .pinch-image { max-height: 360px; }
+  .tea-head.has-side:not(:has(.tea-row-date)) .star-btn { top: 0; margin: auto 0; }
   .tea-section { scroll-margin-top: 0; }
   .tea-section.open > .fold-row { top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .loader, .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: none; }
 }
+    </style>
+    <style id="title-font">
+/* 제목 글꼴: 고운바탕(Gowun Batang Bold, SIL OFL 1.1). 아래 글자만 들어 있다. 다시 만들기: python3 tools/title_font.py */
+/* 글자: %(),./0123456789·가강개건계곳광국그기꽃나난남내년념녹늘니다단답대도동라랑러록롱류륙률름리린마만많못문밖백별복본분불산세소스습신안야오와용우운원월의이인일장절정제종중즈지차찻카퀴틀한했향홍황휘흑 */
+@font-face { font-family: "Tearoom Title"; font-weight: 700; src: url(data:font/woff2;base64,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) format("woff2"); }
     </style>
   </head>
   <body>
@@ -601,6 +636,8 @@ function esc(value) {
 }
 /* 다류: 데이터의 tea_type 값 → 화면 이름 (이 순서로 알약을 놓는다) */
 const typeLabels = { green: "녹차", white: "백차", yellow: "황차", oolong: "우롱", black: "홍차", sheng: "생차", shou: "숙차", dark: "흑차", blend: "재가공차" };
+/* 우린 차의 빛깔: 사진이 없는 차의 찻잔 그림에 쓴다 */
+const liquors = { green: "#c8cb74", white: "#e8d49b", yellow: "#dfb94f", oolong: "#d3913a", black: "#a7412a", sheng: "#d6b24c", shou: "#4f1d15", dark: "#74351f", blend: "#d8a24a" };
 
 function formatDate(date) {
   const p = String(date).split("-");
@@ -636,15 +673,15 @@ function normalizeText(value) {
 function starsHTML(rating) {
   return '<span class="rating" aria-label="별점 5점 만점에 ' + (rating / 2) + '점">' + (rating / 2).toFixed(1) + "</span>";
 }
-const ICON_CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v3.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9ZM17 10.5h1a2.5 2.5 0 0 1 0 5h-1.6M3 21.5h16M9 2.5c-.8 1 .8 2 0 3M12.5 2.5c-.8 1 .8 2 0 3" /></svg>';
-const ICON_CABINET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM5 9h14M5 15h14M10.5 6h3M10.5 12h3M10.5 18h3" /></svg>';
-const ICON_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z" /></svg>';
+const ICON_CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5h14c0 5-2.7 8-7 8s-7-3-7-8ZM8.5 20.5h7M10 3c-.9 1.2.9 2.3 0 3.5M14 3c-.9 1.2.9 2.3 0 3.5" /></svg>';
+const ICON_CABINET = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="16" rx="1.5" /><path d="M12 3v16M9.5 10v2M14.5 10v2M7 19v2M17 19v2" /></svg>';
+const ICON_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.3C10 5 7.2 4.4 3.5 4.5v13.7c3.7-.1 6.5.5 8.5 1.8 2-1.3 4.8-1.9 8.5-1.8V4.5c-3.7-.1-6.5.5-8.5 1.8ZM12 6.3V20" /></svg>';
 const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
 const ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>';
 const ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85L12 3.6Z" /></svg>';
 const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>';
-const ICON_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15M5 19l8-8" /></svg>';
+const ICON_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 15c2.2-4 2.2-8 0-12-2.2 4-2.2 8 0 12ZM12 17.5c-.7-4.3-3.3-6.7-8-7 .7 4.3 3.3 6.7 8 7ZM12 17.5c.7-4.3 3.3-6.7 8-7-.7 4.3-3.3 6.7-8 7Z" /></svg>'; /* 새순: 싹 하나에 잎 둘 */
 const ICON_REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg>';
 
 /* ================= 사전 (data/notes.json) ================= */
@@ -1067,6 +1104,7 @@ function setupPinchZoom(root) {
   frame.addEventListener("dblclick", reset);
   /* 크게 보기에서는 보통 크기 사진을 먼저 보이고, 큰 사진이 오면 바꾼다 */
   if (root.closest(".lightbox")) requestHighResolution();
+  if (root.closest(".tea-photo, .note-photo")) { img.addEventListener("load", function () { fitPhoto(root); }); fitPhoto(root); }
   /* 펼친 차와 노트의 사진은 누르면 화면 가득 크게 본다 */
   if (root.closest(".tea-photo")) {
     frame.addEventListener("click", function () {
@@ -1080,6 +1118,15 @@ function setupPinchZoom(root) {
     });
   }
 }
+/* 사진 칸과 비율이 비슷한 사진은 칸을 꽉 채우고, 많이 다르면 통째로 넣는다(남는 자리는 흐린 사진) */
+function fitPhoto(root) {
+  const frame = root.querySelector(".pinch-image-frame");
+  const img = root.querySelector("img");
+  if (!img.naturalWidth || !frame.clientHeight) return;
+  const gap = img.naturalWidth / img.naturalHeight / (frame.clientWidth / frame.clientHeight);
+  root.classList.toggle("fills", gap > 0.85 && gap < 1.18);
+}
+window.addEventListener("resize", function () { appEl.querySelectorAll(".tea-photo .pinch-image, .note-photo .pinch-image").forEach(fitPhoto); });
 function initPinchZooms(scope) { scope.querySelectorAll(".pinch-image").forEach(setupPinchZoom); }
 
 let lightboxOpen = false;
@@ -1134,9 +1181,13 @@ function factsHTML(rows) { return rows.length ? '<dl class="facts">' + rows.join
 function textItemsHTML(rows) {
   return rows.length ? '<dl class="text-items">' + rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : "";
 }
+/* 사진 칸의 남는 자리에 흐리게 깔 같은 사진 */
+function backdropStyle(src, more) {
+  return ' style="' + esc("--backdrop: url('" + String(src).replace(/'/g, "%27") + "')" + (more ? "; " + more : "")) + '"';
+}
 function thumbHTML(tea) {
   const src = tea.photo_thumbnail_url || tea.photo_url;
-  return '<span class="tea-thumb">' + (src ? '<img src="' + esc(src) + '" loading="lazy" decoding="async" alt="" />' : "") + "</span>";
+  return '<span class="tea-thumb">' + (src ? '<img src="' + esc(src) + '" loading="lazy" decoding="async" alt="" />' : '<span class="cup" style="--liquor: ' + (liquors[tea.tea_type] || liquors.oolong) + '"></span>') + "</span>";
 }
 /* 회색 한 줄: 다류 · 연도 · 생산자(괄호 속 원어는 뺀다), 생산자를 모르면 산지 */
 function teaMeta(tea) {
@@ -1153,13 +1204,13 @@ function rowHTML(opts) {
     ? '<button type="button" class="star-btn' + (owned ? " on" : "") + '" data-action="toggle-star" data-id="' + esc(tea.id) + '" aria-pressed="' + owned + '" aria-label="소장">' + ICON_STAR + "</button>"
     : "";
   return '<article class="tea-item' + (opts.open ? " open" : "") + '" id="' + opts.domId + '">'
-    + '<div class="tea-head"><button class="tea-row" data-action="' + opts.action + '" data-id="' + esc(opts.id) + '" aria-expanded="' + opts.open + '">'
+    + '<div class="tea-head' + (opts.side || opts.open ? " has-side" : "") + '"><button class="tea-row" data-action="' + opts.action + '" data-id="' + esc(opts.id) + '" aria-expanded="' + opts.open + '">'
     + thumbHTML(tea)
     + '<span class="tea-row-copy"><strong class="tea-row-name">' + esc(teaTitle(tea)) + (!starsReady && opts.mark && owned ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</strong>"
     + '<span class="tea-row-meta">' + esc(teaMeta(tea)) + "</span>"
     + (original && opts.open ? '<span class="tea-row-orig">' + esc(original) + "</span>" : "") + "</span>"
     + '<span class="tea-row-side">' + (opts.side ? '<span class="tea-row-date">' + esc(opts.side) + "</span>" : "")
-    + '<span class="fold-sign">' + (opts.open ? ICON_MINUS : ICON_PLUS) + "</span></span>"
+    + (opts.open ? '<span class="fold-sign">' + ICON_MINUS + "</span>" : "") + "</span>"
     + "</button>" + star + "</div>"
     + (opts.open ? opts.body() : "")
     + "</article>";
@@ -1172,6 +1223,10 @@ function sectionHTML(owner, key, title, inner, small) {
     + '<span class="fold-sign">' + (isOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
     + (isOpen ? '<div class="tea-section-body">' + inner + "</div>" : "")
     + "</section>";
+}
+/* 초록 바탕 위의 묶음 제목과 그 아래 흰 카드 한 장 */
+function groupHTML(title, side, inner) {
+  return '<section class="group"><div class="group-head">' + (title ? "<h2>" + esc(title) + "</h2>" : "") + (side || "") + '</div><div class="fold-card">' + inner + "</div></section>";
 }
 function emptyCardHTML(text) {
   return '<div class="fold-card"><div class="empty-card">' + ICON_CUP + "<p>" + esc(text) + "</p></div></div>";
@@ -1243,7 +1298,7 @@ function teaBodyHTML(tea) {
   const sessions = sessionsNewest(tea);
   let html = '<div class="tea-body">';
   if (tea.photo_url) {
-    html += '<div class="tea-photo" data-id="' + esc(tea.id) + '">' + pinchZoomHTML(tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
+    html += '<div class="tea-photo" data-id="' + esc(tea.id) + '"' + backdropStyle(tea.photo_thumbnail_url || tea.photo_url) + ">" + pinchZoomHTML(tea.photo_url, tea.photo_url, teaTitle(tea) + " 사진", "contain") + "</div>";
   }
   /* 내 평가: 가장 최근에 남긴 별점 · 한줄평 */
   const mine = latestRated(tea);
@@ -1314,7 +1369,7 @@ function teaBodyHTML(tea) {
 function sortSelectHTML(tab, options) {
   return '<label class="sort-control"><span class="sr-only">정렬</span><select data-sort="' + tab + '" aria-label="정렬">'
     + options.map(function (o) { return '<option value="' + o[0] + '"' + (sortBy[tab] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("")
-    + "</select></label>";
+    + "</select>" + ICON_DOWN + "</label>";
 }
 function typePillsHTML(tab, items) {
   const counts = {};
@@ -1362,11 +1417,9 @@ function recordsBodyHTML() {
   });
   return pills + groups.map(function (g, index) {
     const label = byDay ? dayLabel(g.key) : g.key ? g.key + "년" : "";
-    return '<div class="fold-card"><div class="card-head"><span class="group-label">' + esc(label) + "</span>"
-      + (index === 0 ? sortSelectHTML("records", options) : "") + "</div>"
-      + '<div class="tea-list">' + g.items.map(function (t) {
-        return teaRowHTML(t, byDay ? "" : shortDate(recordDate(t), byRating), true);
-      }).join("") + "</div></div>";
+    return groupHTML(label, index === 0 ? sortSelectHTML("records", options) : "", g.items.map(function (t) {
+      return teaRowHTML(t, byDay ? "" : shortDate(recordDate(t), byRating), true);
+    }).join(""));
   }).join("");
 }
 /* 찻장 탭: 소장(★) 차, 다 마신 차는 아래 카드에 따로 */
@@ -1391,14 +1444,9 @@ function cabinetBodyHTML() {
   if (mine.some(function (t) { return lastDrunk(t); })) options.push(["drunk", "최근 마신 순"]);
   options.push(["name", "이름 순"]);
   let html = pills;
-  html += '<div class="fold-card"><div class="card-head"><span class="group-label"></span>' + sortSelectHTML("cabinet", options) + "</div>"
-    + (owned.length ? '<div class="tea-list">' + owned.map(function (t) { return teaRowHTML(t); }).join("") + "</div>"
-      : '<div class="no-results"><p>가지고 있는 차가 없습니다.</p></div>')
-    + "</div>";
-  if (finished.length) {
-    html += '<div class="fold-card"><div class="card-head"><span class="group-label">다 마신 차</span></div>'
-      + '<div class="tea-list">' + finished.map(function (t) { return teaRowHTML(t); }).join("") + "</div></div>";
-  }
+  html += groupHTML("", sortSelectHTML("cabinet", options), owned.length ? owned.map(function (t) { return teaRowHTML(t); }).join("")
+    : '<div class="no-results"><p>가지고 있는 차가 없습니다.</p></div>');
+  if (finished.length) html += groupHTML("다 마신 차", "", finished.map(function (t) { return teaRowHTML(t); }).join(""));
   return html;
 }
 
@@ -1429,7 +1477,7 @@ function noteContentHTML(note, linked) {
   const photos = notePhotos(note);
   if (photos.length) {
     const p = photos[0];
-    html += '<figure class="note-photo" data-note="' + note.id + '" data-photo="0"' + (p.ratio ? ' style="--ratio: ' + Number(p.ratio) + '"' : "") + ">"
+    html += '<figure class="note-photo" data-note="' + note.id + '" data-photo="0"' + backdropStyle(smallPhoto(p.url), p.ratio ? "--ratio: " + Number(p.ratio) : "") + ">"
       + pinchZoomHTML(window.innerWidth >= 768 ? largePhoto(p) : p.url, largePhoto(p), note.title + " 사진", "page")
       + "<figcaption>" + (p.caption ? "<b>" + esc(p.caption) + "</b>" : "") + photoCreditHTML(p) + "</figcaption></figure>";
     if (photos.length > 1) {
@@ -1534,13 +1582,16 @@ function notesBodyHTML() {
     const on = p.key === pill.key;
     return '<button type="button" data-action="note-kind" data-kind="' + esc(p.key) + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p.label) + "</span><b>" + p.notes.length + "</b></button>";
   }).join("") + "</div>";
-  html += '<div class="fold-card">';
-  pill.notes.forEach(function (note, i) {
-    /* 개념은 묶음 이름이 알약에 있으니 이름표를 두지 않는다 */
-    if (note.kind !== "basics" && note.group && (i === 0 || pill.notes[i - 1].group !== note.group)) html += '<div class="note-group-label">' + esc(note.group) + "</div>";
-    html += noteItemHTML(note);
+  /* 묶음마다 제목과 카드 한 장. 개념은 묶음 이름이 알약에 있으니 제목을 두지 않는다 */
+  const groups = [];
+  pill.notes.forEach(function (note) {
+    const name = note.kind === "basics" ? "" : note.group;
+    if (!groups.length || groups[groups.length - 1].name !== name) groups.push({ name: name, items: [] });
+    groups[groups.length - 1].items.push(noteItemHTML(note));
   });
-  return html + "</div>";
+  return html + groups.map(function (g) {
+    return g.name ? groupHTML(g.name, "", g.items.join("")) : '<div class="fold-card">' + g.items.join("") + "</div>";
+  }).join("");
 }
 
 /* ================= 오늘의 퀴즈 =================
@@ -1963,8 +2014,7 @@ function searchResultsHTML() {
   let html = "";
   const hits = teas.filter(function (t) { return teaMatches(t, needle); }).sort(byRecent);
   if (hits.length) {
-    html += '<div class="fold-card"><div class="note-group-label search-label">기록 · ' + hits.length + "개</div>"
-      + '<div class="tea-list">' + hits.map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }).join("") + "</div></div>";
+    html += groupHTML("기록 · " + hits.length + "개", "", hits.map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }).join(""));
   }
   noteKinds.forEach(function (kind) {
     const found = (noteNeedle ? noteCollections[kind.key] || [] : []).map(function (n, i) { return { n: n, i: i, rank: noteMatchRank(n, noteNeedle) }; })
@@ -1972,7 +2022,7 @@ function searchResultsHTML() {
       .sort(function (a, b) { return a.rank - b.rank || a.i - b.i; })
       .map(function (x) { return x.n; });
     if (!found.length) return;
-    html += '<div class="fold-card"><div class="note-group-label search-label">' + kind.label + " · " + found.length + kind.unit + "</div>" + found.map(noteItemHTML).join("") + "</div>";
+    html += groupHTML(kind.label + " · " + found.length + kind.unit, "", found.map(noteItemHTML).join(""));
   });
   if (!html) html = '<div class="fold-card"><div class="no-results"><p>일치하는 결과가 없습니다.</p><button class="text-button" data-action="clear-search">검색어 지우기</button></div></div>';
   return html;
