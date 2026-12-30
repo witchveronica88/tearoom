@@ -47,10 +47,11 @@ DETAIL_LABELS = {
     "basics": ["종류", "설명", "방법", "정보"],
 }
 SEPARATORS = r"[\s·.,()\-_/]"
-# 노트 사진은 위키미디어 공용의 500px 그림을 주소로만 쓴다(파일을 저장소에 넣지 않는다)
+# 노트 사진은 위키미디어 공용의 500px 그림을 주소로만 쓴다. 다른 곳의 사진은 photos/notes에 파일로 두고 page(원본 쪽)와 site(그곳 이름)를 적는다
+LOCAL_PHOTO = re.compile(r"^photos/notes/[a-z0-9-]+\.webp$")
 PHOTO_URL = re.compile(r"^https://thumb\.wikimedia\.org/wikipedia/commons/thumb/[0-9a-f]/[0-9a-f]{2}/[^/]+/500px-[^/]+$")
 FOCUS = re.compile(r"^\d{1,3}% \d{1,3}%$")
-FREE_LICENSE = re.compile(r", (CC0|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?)$")
+FREE_LICENSE = re.compile(r", (CC0|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?|공공누리 제1유형)$")
 
 
 def norm(text):
@@ -61,13 +62,18 @@ def check_photo(label, photo, problems, inner=False):
     if not isinstance(photo, dict):
         problems.append("%s: a photo is an object" % label)
         return
-    unknown = [k for k in photo if k not in (("url", "credit", "ratio", "caption", "small") if inner else ("url", "credit", "ratio", "caption", "small", "focus", "more"))]
+    unknown = [k for k in photo if k not in (("url", "credit", "ratio", "caption", "small", "site", "page") if inner else ("url", "credit", "ratio", "caption", "small", "site", "page", "focus", "more"))]
     if unknown:
         problems.append("%s: unknown fields %s" % (label, unknown))
-    if not PHOTO_URL.match(str(photo.get("url") or "")):
+    if LOCAL_PHOTO.match(str(photo.get("url") or "")):
+        if not (ROOT / photo["url"]).is_file():
+            problems.append("%s: no such file: %s" % (label, photo["url"]))
+        if not str(photo.get("page") or "").startswith("https://") or not photo.get("site"):
+            problems.append("%s: a photo kept here needs page (address of the original) and site (its name)" % label)
+    elif not PHOTO_URL.match(str(photo.get("url") or "")):
         problems.append("%s: url must be a 500px thumbnail on thumb.wikimedia.org: %s" % (label, photo.get("url")))
     if not FREE_LICENSE.search(str(photo.get("credit") or "")):
-        problems.append("%s: credit is 'author, license' and only CC0, Public domain, CC BY or CC BY-SA: %s" % (label, photo.get("credit")))
+        problems.append("%s: credit is 'author, license' and only CC0, Public domain, CC BY, CC BY-SA or 공공누리 제1유형: %s" % (label, photo.get("credit")))
     if not isinstance(photo.get("ratio"), (int, float)):
         problems.append("%s: ratio is width / height" % label)
     if "small" in photo and photo["small"] is not True:

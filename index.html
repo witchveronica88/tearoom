@@ -1465,8 +1465,8 @@ function smallPhoto(url) { return String(url).replace(/\/500px-(?=[^/]+$)/, "/25
 function notePhotos(note) { return note.image ? [note.image].concat(note.image.more || []) : []; }
 /* 출처: 저작자와 사용 조건, 그리고 원본 파일 쪽으로 가는 링크 */
 function photoCreditHTML(photo) {
-  const file = String(photo.url).split("/").slice(-2)[0];
-  return "사진: " + esc(photo.credit) + ' · <a href="https://commons.wikimedia.org/wiki/File:' + esc(file) + '" target="_blank" rel="noopener">Wikimedia Commons</a>';
+  const page = photo.page || "https://commons.wikimedia.org/wiki/File:" + String(photo.url).split("/").slice(-2)[0]; /* page · site: 위키미디어 밖에서 받아 photos/notes에 둔 사진 */
+  return "사진: " + esc(photo.credit) + ' · <a href="' + esc(page) + '" target="_blank" rel="noopener">' + esc(photo.site || "Wikimedia Commons") + "</a>";
 }
 function noteThumbHTML(note) {
   return '<span class="note-thumb">' + (note.image ? '<img src="' + esc(smallPhoto(note.image.url)) + '" loading="lazy" decoding="async" alt=""' + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " />" : ICON_LEAF) + "</span>";
