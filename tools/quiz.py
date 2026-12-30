@@ -5,17 +5,21 @@ usage:
   python3 tools/quiz.py check        # 문제마다 노트가 있는지, 답이 하나로 정해지는지, 번호가 겹치지 않는지
   python3 tools/quiz.py add          # 아직 문제로 쓰지 않은 노트 글에서 새 문제를 만들어 다음 번호로 붙인다
   python3 tools/quiz.py show N [M]   # N번(부터 M번까지) 문제를 사람이 읽기 좋게 보여 준다
+  python3 tools/quiz.py seen N [M]   # 노트 글이 바뀐 뒤 질문을 다시 읽고 맞다고 확인한 문제를 표시한다
 
-문제 글은 quiz.json에 베껴 두지 않는다. 노트 글이 곧 문제라서, 화면과 이 파일이 notes.json에서 그때그때 읽는다.
-문제 하나는 {id, type, note, item, kind, answer, options}:
-- which(어느 노트): note의 item 글을 그대로 보여 주고, 어느 다류 · 차 이름 · 산지 · 개념인지 4개 중에서 고른다.
-- blank(빈칸): note의 item 글에서 다른 노트의 이름(answer) 하나를 ____로 비우고 4개 중에서 고른다.
+문제 하나는 {id, type, note, item, ask, seen, kind, answer, options}:
+- ask: 화면에 나오는 질문. 사람이 직접 쓴다(add는 비워 둔다). 어떤 대상인지 한두 문장으로 설명하고, 무엇을 고르는지 마지막 문장에서 묻는다.
+- seen: ask를 쓸 때 읽은 노트 글의 표시. 노트 글이 바뀌면 check가 알려 주고, 질문이 아직 맞는지 읽은 뒤 seen으로 새로 찍는다.
+노트의 원래 글은 quiz.json에 베껴 두지 않는다. 답을 고른 뒤의 풀이에 나오며, 화면과 이 파일이 notes.json에서 그때그때 읽는다.
+- which(어느 노트): note의 item 글이 어느 다류 · 차 이름 · 산지 · 개념의 이야기인지 4개 중에서 고른다.
+- blank(빈칸): note의 item 글에 나오는 다른 노트의 이름(answer) 하나를 4개 중에서 고른다.
   틀린 보기는 답과 같은 갈래 · 같은 묶음의 노트이고, 문제를 낸 노트의 글에 한 번도 나오지 않는 이름만 쓴다.
   뒤에 조사가 붙으면 네 보기의 받침이 같아야 한다.
 - kind는 보기들의 갈래. 답과 뜻이 겹치는 이름(SAME, INSIDE)은 틀린 보기로 쓰지 않는다.
 번호(id)는 한 번 정하면 바꾸거나 다시 쓰지 않는다. 문제를 빼려면 지우지 말고 "retired": true로 남긴다.
 "skip"은 읽어 보고 문제를 내지 않기로 한 노트다. add는 문제가 하나도 없고 skip에도 없는 노트에서만 새 문제를 만든다.
 """
+import hashlib
 import json
 import random
 import re
@@ -27,7 +31,8 @@ QUIZ = ROOT / "data" / "quiz.json"
 NOTES = ROOT / "data" / "notes.json"
 BLANK = "____"
 KIND_LABEL = {"types": "다류", "teas": "차 이름", "regions": "산지", "basics": "개념"}
-FIELDS = ["id", "type", "note", "item", "kind", "answer", "options"]
+FIELDS = ["id", "type", "note", "item", "ask", "seen", "kind", "answer", "options"]
+ASK_LEN = (50, 180)  # 질문의 길이. 짧으면 무엇을 묻는지 모르고, 길면 읽기 힘들다
 ANSWER_MAX = 4  # add가 한 낱말을 빈칸의 답으로 쓰는 횟수. 다류는 열 개뿐이라 조금 더 쓴다
 ANSWER_MAX_TYPES = 14
 
@@ -125,6 +130,11 @@ def item_text(notes, key, item):
     return next((text for label, text in note["items"] if label == item), None) if note else None
 
 
+def stamp(text):
+    """질문을 쓸 때 읽은 노트 글의 표시. 글이 한 글자라도 바뀌면 달라진다"""
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
+
+
 def names(note):
     out = [note["title"]] + note["aliases"] + [s.strip() for s in note["sub"].split("·")]
     return [n for n in dict.fromkeys(out) if len(n) >= 2]
@@ -208,6 +218,16 @@ def wrong_with(notes, q):
     if text is None:
         return ["문제를 낸 노트 항목이 없다 (%s · %s)" % (q["note"], q["item"])]
     src, opts, answer = notes[q["note"]], q["options"], q["answer"]
+    ask = q["ask"]
+    if not ask:
+        out.append("질문(ask)이 비었다. 대상을 한두 문장으로 설명하고 무엇을 고르는지 묻는다")
+    else:
+        if not ASK_LEN[0] <= len(ask) <= ASK_LEN[1] or not ask.endswith("?") or ". " not in ask:
+            out.append("질문은 설명 한두 문장과 물음표로 끝나는 물음 하나로 쓴다 (%d~%d자)" % ASK_LEN)
+        if answer in ask:
+            out.append("질문에 답이 들어 있다")
+        if q["seen"] != stamp(text):
+            out.append("질문을 쓴 뒤 노트 글이 바뀌었다. show로 읽고 질문이 맞으면 seen %s" % q["id"])
     if len(opts) != 4 or len(set(opts)) != 4:
         out.append("보기는 서로 다른 4개여야 한다")
     if answer not in opts:
@@ -294,7 +314,8 @@ def pick_wrong(notes, answer, text, rng, rule="any", src=None):
 def question(kind, note, item, answer, wrong, type_, rng):
     options = [answer] + wrong
     rng.shuffle(options)
-    return {"type": type_, "note": note["key"], "item": item, "kind": kind, "answer": answer, "options": options}
+    text = next(t for label, t in note["items"] if label == item)
+    return {"type": type_, "note": note["key"], "item": item, "ask": "", "seen": stamp(text), "kind": kind, "answer": answer, "options": options}
 
 
 def make_which(notes, note):
@@ -353,7 +374,7 @@ def add():
     first = len(qs)
     number(qs, which, blank)
     save_quiz(data)
-    print("새 문제 %d개. 올리기 전에 show로 하나씩 읽어 보고, 답이 둘이 될 수 있거나 어색한 것은 보기를 바꾸거나 뺀다."
+    print("새 문제 %d개. show로 하나씩 읽고 질문(ask)을 써 넣는다. 답이 둘이 될 수 있거나 어색한 것은 보기를 바꾸거나 뺀다."
           " 문제를 모두 뺀 노트는 skip에 적는다" % (len(qs) - first))
 
 
@@ -376,10 +397,24 @@ def show(first, last):
         if first <= q["id"] <= last:
             text = item_text(notes, q["note"], q["item"]) or ""
             print("퀴즈 %d번 (%s) %s · %s%s" % (q["id"], q["type"], q["note"], q["item"], " · 뺀 문제" if q.get("retired") else ""))
-            print("  " + (text.replace(q["answer"], BLANK, 1) if q["type"] == "blank" else text))
+            print("  질문: " + (q.get("ask") or "(없음)"))
+            bits = hint(q["answer"], q.get("ask") or "", [o for o in q["options"] if o != q["answer"]])
+            if bits:
+                print("  ! 질문에 답의 글자가 비친다: " + ", ".join(bits))
+            print("  노트: " + (text.replace(q["answer"], BLANK, 1) if q["type"] == "blank" else text))
             for o in q["options"]:
                 note = notes.get(q["kind"] + ":" + o, {})
                 print("  %s %s — %s" % ("✓" if o == q["answer"] else "✗", o, note.get("summary", "노트 없음")))
+
+
+def seen(first, last):
+    notes = load_notes()
+    data = load_quiz()
+    for q in data["questions"]:
+        text = item_text(notes, q["note"], q["item"])
+        if first <= q["id"] <= last and text:
+            q["seen"] = stamp(text)
+    save_quiz(data)
 
 
 if __name__ == "__main__":
@@ -391,5 +426,8 @@ if __name__ == "__main__":
         sys.exit(1 if check() else 0)
     elif cmd == "show" and len(sys.argv) > 2:
         show(int(sys.argv[2]), int(sys.argv[-1]))
+    elif cmd == "seen" and len(sys.argv) > 2:
+        seen(int(sys.argv[2]), int(sys.argv[-1]))
+        sys.exit(1 if check() else 0)
     else:
         sys.exit(__doc__.strip())

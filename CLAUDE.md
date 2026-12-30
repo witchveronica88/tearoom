@@ -286,26 +286,35 @@ The owner asked for a big dictionary like the wine log's, with everything about 
 
 ### 오늘의 퀴즈
 
-The owner asked for the wine log's quiz here (2026-12-24). Same shape and same way of working as in `witchveronica88/wine`; change both together.
+The owner asked for the wine log's quiz here (2026-12-24). Same shape and same way of working as in `witchveronica88/wine`; change both together (the wine repo has its own chat: the hand-written questions of 2026-12-30 were done here only).
 
 - At the very top of 사전, above 오늘의 차 상식 (hidden while searching): two half-width buttons (`quizButtonsHTML`). 오늘의 퀴즈 has the picked-pill colors and says "5문제" → "이어서 풀기 2 / 5" → "4 / 5 정답" (then a quiet button with ✓). 퀴즈 기록 says "틀린 문제 3개", "푼 문제 5개" or "기록 없음".
 - A button opens a full-screen window (`#quiz-sheet`), one browser-history entry: back, 닫기 or Esc closes only the window. Tapping a source, or a question in 퀴즈 기록, opens that note in 사전; back then brings the window back as it was (`showQuiz`, `quizHere`).
 - Five a day (`quizToday`, `quizPick`): up to 2 reviews that are due ("복습" badge), then new ones, `blank` and `which` in turn. The same note or answer never comes twice in a day. The day's five are fixed when 사전 is first opened that day; closing mid-way resumes at the first unanswered one. A window left open past midnight finishes its own day.
 - Wrong → back the next day; right → 3, 7, 21, 60 days later. No "알았어요" buttons, no settings, no how-to text.
-- After answering: ✓ and accent on the right option, a line through the picked wrong one, "정답" / "오답", then one block per option (정답 → 고른 답 → the rest) with that note's 특징/뜻 and its source as a link. In a `blank` question the line above the sentence (노트 · 항목) also becomes a link. The question number comes last.
+- A question on screen is one or two sentences of description (`.quiz-lead`) and, under it in bold, its last sentence: what to pick (2026-12-30). No blank and no "노트 · 항목" line before the answer.
+- After answering: ✓ and accent on the right option, a line through the picked wrong one, "정답" / "오답", then for a `blank` question the note it came from ("· 문제 출처") with the answer in bold in its sentence, then one block per option (정답 → 고른 답 → the rest) with that note's 특징/뜻 and its source as a link. A `which` question made from another item shows that item's text in the 정답 block too. The question number comes last.
 - 퀴즈 기록: 최근 7일 with 연속 N일 → 푼 · 맞힌 · 틀린 문제 (each question once, by its last answer) → from 10 answers on 정답률, 분야별 정답률, 많이 틀린 단원 (up to 3) → 지난 퀴즈 by day → 틀린 문제.
 - Records live in the browser under `tearoom-quiz-rec-v1`, `-day-v1`, `-log-v1`, in the shape the history, classic, art, valley and tea-note quizzes share (only wine's differs). On devices the owner connected in 2027 계획, `share.js` keeps them the same everywhere: `quizSyncStart` gives it `window.P27quiz` with the box name `tearoom`. Other browsers send nothing. If the names or the shape change, `share.js` must still understand them.
 - 2027 계획 does not show this quiz on its calendar. That needs `QUIZ` and `QUIZ_LOG` in the hanja repo, which belongs to the 📅 2027 chat.
 
 ### Quiz questions (`data/quiz.json`)
 
-- A question is `{id, type, note, item, kind, answer, options}`. The text is never copied into it: the app and `tools/quiz.py` read it from the note's item, so a question can only say what the dictionary says.
-  - `which`: the item as it is, and which 다류 · 차 이름 · 산지 · 개념 it describes. The item is the 특징/뜻 line, or another one when that line gives the name away (안길백차 ← "안길에서 나는").
-  - `blank`: the item with another note's exact name taken out. Pick the word worth learning, not any word that happens to match.
+- A question is `{id, type, note, item, ask, seen, kind, answer, options}`.
+  - `ask` is the question the owner reads, written by hand for every question. On 2026-12-30 the owner found the old ones (the bare note sentence, or one with a hole in it) too short to tell what was being asked, and had all 755 rewritten. The rules they gave:
+    1. A whole question: describe the thing or the situation in one or two sentences, then ask at the end what to pick ("이 차는 무엇일까?").
+    2. Explain a hard word right where it stands, in brackets or in plain words: 유약(도자기에 윤을 내는 겉칠). Say 종류, not 다류.
+    3. Reading it must leave exactly one right option. Add clues from the answer's own note until it does.
+    4. The answer must not show: not its name, not a telling part of it (철관음 ← 관음보살), not a word only the right option has.
+    5. Only what the notes say and checked facts. Never change a note's text to fit a question.
+  - The note's own text is never copied into the question: the app and `tools/quiz.py` read it from the note's item and show it in the explanation and in 퀴즈 기록.
+  - `seen` is a stamp of the note text `ask` was written from.
+  - `which`: the item describes one 다류 · 차 이름 · 산지 · 개념, and the question asks which. The item is the 특징/뜻 line, or another one when that line gives the name away (안길백차 ← "안길에서 나는").
+  - `blank`: the item names another note, and the question asks for that name. Pick the word worth learning, not any word that happens to match.
 - Exactly one option may be right. Wrong options are of the same kind and group and close enough to be worth thinking about, but never fit the sentence: not a name that means the same or lies inside the answer (`SAME`, `INSIDE` in `tools/quiz.py`; add the pair when you find one), and in a `blank` not a name the note mentions anywhere. When a particle follows the blank, all four must take it.
 - `id` is permanent (the owner says "퀴즈 12번", and records use it): never renumber or reuse one. Drop a published question with `"retired": true`.
-- After adding notes: `python3 tools/quiz.py add` makes questions for notes that have none. Read every new one with `show`, and fix the options or delete it before publishing. A note with no good question goes into `skip`.
-- Editing a note changes its questions too. `tools/check.py` fails when the answer is gone from the sentence or a wrong option has slipped into it: fix the options, or retire the question.
+- After adding notes: `python3 tools/quiz.py add` makes questions for notes that have none, with an empty `ask`. Read every new one with `show`, write its `ask`, and fix the options or delete it before publishing (`tools/check.py` fails while an `ask` is empty). A note with no good question goes into `skip`.
+- After editing a note, `tools/check.py` names the questions made from that text: read them with `show`, correct `ask` if it no longer agrees, then `python3 tools/quiz.py seen N`. It also fails when the answer is gone from the sentence or a wrong option has slipped into it: fix the options, or retire the question.
 
 ### Note photos (노트 사진)
 

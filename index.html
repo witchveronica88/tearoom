@@ -410,6 +410,8 @@ img[data-tries] { opacity: 0; } /* 다시 부르는 동안 깨진 그림 표시�
 .quiz-ask button { position: relative; min-width: 44px; padding: 0; border: 0; background: transparent; color: var(--accent); text-align: left; cursor: pointer; }
 .quiz-ask button::after { content: ""; position: absolute; inset: -12px 0; }
 .quiz-text { margin: 0 0 24px; font-size: var(--fs-l); line-height: var(--lh-m); }
+.quiz-lead { margin: 0 0 8px; }
+.quiz-lead + .quiz-text { font-size: var(--fs-m); font-weight: 700; }
 .quiz-blank { display: inline-block; min-width: 3em; padding: 0 8px; border-bottom: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; text-align: center; }
 .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .quiz-option { min-width: 0; min-height: 52px; padding: 8px 12px; border: 1px solid transparent; border-radius: var(--radius); background: var(--tint); color: var(--text); line-height: var(--lh-s); overflow-wrap: anywhere; cursor: pointer; }
@@ -1595,7 +1597,7 @@ function notesBodyHTML() {
 }
 
 /* ================= 오늘의 퀴즈 =================
-   하루 5문제, 같은 날에는 같은 문제. 문제는 data/quiz.json(tools/quiz.py가 검사)에 있고, 글은 늘 지금의 사전에서 읽는다.
+   하루 5문제, 같은 날에는 같은 문제. 문제와 질문(ask)은 data/quiz.json(tools/quiz.py가 검사)에 있고, 풀이 글은 늘 지금의 사전에서 읽는다.
    기록은 브라우저(localStorage)에 셋으로 둔다. 역사 · 클래식 · 아트 · 경제노트 · 차 노트의 퀴즈와 같은 모양이다:
      rec 문제마다 {번호: {b: 맞힌 단계 0~4, n: 푼 횟수, w: 틀린 횟수, d: 다시 나올 날}}
      day 오늘의 문제 {day: 날짜, i: 푼 수, right: 맞은 수, items: [{id: 번호, r: 복습이면 1}]}
@@ -1764,7 +1766,11 @@ function quizBarHTML(title, extra) {
 function quizQuestionHTML(q, answer, review, nextLabel) {
   const chosen = answer && answer.p;
   let html = '<article class="quiz-card">' + (review ? '<span class="quiz-tag">복습</span>' : "");
-  if (q.type === "blank") {
+  if (q.ask) {
+    /* 설명 한두 문장, 그 아래 굵은 글씨로 마지막 문장(물음). 노트의 원래 글은 답을 고른 뒤 풀이에 나온다 */
+    const cut = q.ask.lastIndexOf(". ") + 1;
+    html += (cut ? '<p class="quiz-lead">' + esc(q.ask.slice(0, cut)) + "</p>" : "") + '<p class="quiz-text">' + esc(q.ask.slice(cut).trim()) + "</p>";
+  } else if (q.type === "blank") {
     /* 글이 나온 노트. 답을 고른 뒤에는 눌러서 갈 수 있다 */
     const from = esc(noteKeys.get(q.note).title + " · " + q.item);
     html += '<p class="quiz-ask">' + (answer ? '<button type="button" data-quiz="note" data-note="' + esc(q.note) + '">' + from + "</button>" : from) + "</p>"
@@ -1782,10 +1788,17 @@ function quizQuestionHTML(q, answer, review, nextLabel) {
   html += '<p class="quiz-result" role="status" tabindex="-1">' + (answer.ok ? "정답" : "오답") + '</p><div class="quiz-whys">';
   /* 보기마다 무엇인지(특징 · 뜻): 정답 → 고른 답 → 나머지 차례 */
   const rank = function (o) { return o === q.answer ? 0 : o === chosen ? 1 : 2; };
+  if (q.ask && q.type === "blank") {
+    /* 문제를 낸 노트의 글: 답을 굵게 채워서 보여 준다 */
+    const from = noteKeys.get(q.note);
+    html += '<section class="quiz-why"><h3>' + esc(from.title) + " <small>· 문제 출처</small></h3><p>" + esc(q.before) + "<b>" + esc(q.answer) + "</b>" + esc(q.after)
+      + '</p><button type="button" class="quiz-src" data-quiz="note" data-note="' + esc(q.note) + '">' + esc([from.kind === "basics" ? from.group : quizKind(from.kind).label, from.title, q.item].join(" · ")) + "</button></section>";
+  }
   html += q.options.slice().sort(function (a, b) { return rank(a) - rank(b); }).map(function (o) {
     const note = noteKeys.get(q.kind + ":" + o);
+    const more = q.ask && q.type === "which" && o === q.answer && q.text !== note.summary ? "<p>" + esc(q.text) + "</p>" : ""; /* 특징 · 뜻이 아닌 항목에서 낸 문제는 그 글도 */
     return '<section class="quiz-why"><h3>' + esc(o) + [" <small>· 정답</small>", " <small>· 고른 답</small>", ""][rank(o)] + "</h3>"
-      + "<p>" + esc(note.summary) + '</p><button type="button" class="quiz-src" data-quiz="note" data-note="' + esc(q.kind + ":" + o) + '">'
+      + "<p>" + esc(note.summary) + "</p>" + more + '<button type="button" class="quiz-src" data-quiz="note" data-note="' + esc(q.kind + ":" + o) + '">'
       + esc([note.kind === "basics" ? note.group : quizKind(note.kind).label, note.title, quizKind(note.kind).summaryLabel].join(" · ")) + "</button></section>";
   }).join("");
   return html + '</div><p class="quiz-num">퀴즈 ' + q.id + '번</p><button type="button" class="quiz-next" data-quiz="next">' + nextLabel + "</button></article>";
