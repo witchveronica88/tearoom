@@ -237,7 +237,7 @@ def main():
         sys.exit(1)
     owned = sum(1 for t in teas if t.get("status") == "owned")
     count = sum(len(notes.get(kind) or []) for kind in NOTE_KINDS)
-    questions = sum(1 for q in quiz.load_quiz()["questions"] if not q.get("retired"))
+    questions = sum(1 for q in quiz.load_quiz()["questions"] if not quiz.closed(q))
     print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo; %d quiz questions"
           % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {}), questions))
 
