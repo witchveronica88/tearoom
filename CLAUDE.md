@@ -312,7 +312,7 @@ The owner asked for a big dictionary like the wine log's, with everything about 
 
 ### 오늘의 퀴즈
 
-The owner asked for the wine log's quiz here (2026-12-24). Same shape and same way of working as in `witchveronica88/wine`; when one changes, the other should too (the wine repo has its own chat). Exception for now: the review rule and the two buttons in 퀴즈 기록 below (2026-12-31) are only here. The owner tries them on this site first; the other six quiz sites follow only when the owner says so.
+The owner asked for the wine log's quiz here (2026-12-24). Same shape and same way of working as in `witchveronica88/wine`; when one changes, the other should too (the wine repo has its own chat). The review rule and the two buttons in 퀴즈 기록 below (2026-12-31) are the same on all seven quiz sites (history, classic, wine, art, valley, tea-note, tearoom): change them together, and `share.js` in the hanja repo with them.
 
 - At the top of 홈, under the search box (hidden while searching): two half-width buttons (`quizButtonsHTML`). 오늘의 퀴즈 has the picked-pill colors and says "5문제" → "이어서 풀기 2 / 5" → "4 / 5 정답" (then a quiet button with ✓). 퀴즈 기록 says "틀린 문제 3개", "푼 문제 5개", "지난 퀴즈 2일" (only closed questions answered so far) or "기록 없음".
 - A button opens a full-screen window (`#quiz-sheet`), one browser-history entry: back, 닫기 or Esc closes only the window. Tapping a source, a wrong option that has a note, or a question in 퀴즈 기록 opens that note in 사전; back then brings the window back as it was (`showQuiz`, `quizHere`).
