@@ -933,13 +933,14 @@ function loadData() {
       sessionStorage.removeItem(RELOAD_KEY);
       const tab = sessionStorage.getItem(TAB_KEY);
       sessionStorage.removeItem(TAB_KEY);
-      if (tab === "cabinet" || (tab === "notes" && !notesFailed)) activeTab = tab;
+      if (tab === "cabinet" || tab === "records" || tab === "notes") activeTab = tab;
     } catch (e) {}
+    if (notesFailed && activeTab === "notes") activeTab = "records"; /* 사전을 못 받았으면 기록부터 */
     if (location.search || location.hash) history.replaceState(history.state, "", location.pathname);
     const state = history.state || {};
     if (state.app) showState(state.app);
     else if (state.quiz && quizQuestions().length) { activeTab = "notes"; render(); showQuiz(state.quiz); }
-    else { render(); saveHere(); } /* 첫 화면도 적어 둬야 #notes로 옮긴 뒤 뒤로 가면 돌아온다 */
+    else { render(); saveHere(); } /* 첫 화면도 적어 둬야 아래의 hashchange로 옮긴 뒤 뒤로 가면 돌아온다 */
     quizSyncStart();
     checkForNewVersion();
     loadStars();
@@ -951,7 +952,8 @@ function loadData() {
 }
 
 /* ================= 화면 상태 ================= */
-let activeTab = location.hash === "#notes" ? "notes" : "records"; /* records(기록) | cabinet(찻장) | notes(사전). 2027 계획의 티룸은 #notes로 열어 사전이 먼저 나온다 */
+const HASH_TABS = { "#notes": "notes", "#records": "records" }; /* 주소 끝의 표시로 처음 볼 탭을 고른다. 2027 계획의 티룸은 #notes, 마신 차는 #records */
+let activeTab = HASH_TABS[location.hash] || "notes"; /* records(기록) | cabinet(찻장) | notes(사전, 처음 열리는 탭) */
 const tabScroll = {};
 const typeFilterBy = { records: "all", cabinet: "all" };
 const sortBy = { records: "recent", cabinet: "added" };
@@ -2180,12 +2182,13 @@ window.addEventListener("popstate", function (event) {
   if (quizOpen) hideQuiz();
   if (event.state.app) showState(event.state.app);
 });
-/* 이미 열려 있는 앱을 #notes 주소로 다시 열었을 때. 처음 열 때는 activeTab이 맡는다 */
+/* 이미 열려 있는 앱을 #notes나 #records 주소로 다시 열었을 때. 처음 열 때는 activeTab이 맡는다 */
 window.addEventListener("hashchange", function () {
-  if (location.hash !== "#notes" || loadState !== "ready") return;
+  const tab = HASH_TABS[location.hash];
+  if (!tab || loadState !== "ready") return;
   history.replaceState(null, "", location.pathname);
   if (lightboxOpen) { photoStep = false; hideLightbox(); }
-  if (!quizOpen && activeTab !== "notes") switchTab("notes");
+  if (!quizOpen && activeTab !== tab) switchTab(tab);
   saveHere();
 });
 function switchTab(tab) {
