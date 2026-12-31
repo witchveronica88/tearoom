@@ -285,6 +285,8 @@ mark { border-radius: 2px; background: var(--hl-bg); color: var(--hl-text); }
 .float-buttons { position: fixed; z-index: 11; right: max(16px, calc(50vw - var(--content-max) / 2 + 16px)); bottom: calc(env(safe-area-inset-bottom) + 75px); display: flex; gap: 8px; }
 .float-btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 12px var(--shadow), 0 0 0 1px var(--border); color: var(--text); cursor: pointer; }
 .float-btn.to-top { display: none; }
+/* 퀴즈로 돌아가기: 퀴즈 창에서 왔을 때만. 홈의 '오늘의 퀴즈'(기록 창에서 왔으면 '퀴즈 기록') 버튼과 같은 그림 */
+.float-btn.quiz-back { background: var(--pick-bg); color: var(--pick-text); }
 .is-down .float-btn.to-top { display: grid; }
 .no-results { padding: 32px var(--card-pad); text-align: center; color: var(--dim); }
 .no-results p { margin: 0 0 4px; }
@@ -2246,7 +2248,9 @@ function onQuizClick(event) {
   if (what === "close") { closeQuiz(); return; }
   if (what === "note") {
     const note = noteKeys.get(target.getAttribute("data-note"));
-    if (note) step(function () { hideQuiz(); showNote(note); });
+    if (!note) return;
+    const from = { n: historyAt, log: quizOpen === "record" };
+    step(function () { hideQuiz(); quizAt = from; showNote(note); });
     return;
   }
   if (what === "more") {
@@ -2445,6 +2449,7 @@ function stateHTML() {
   return '<main class="page"><section class="state-panel" role="alert"><h2>불러오지 못했습니다</h2>'
     + '<button class="primary-button" data-action="retry-load">다시 시도</button></section></main>';
 }
+let quizAt = null; /* 돌아갈 퀴즈 창 { n: 그 창의 방문 기록 번호, log: 퀴즈 기록이었는지 }: 퀴즈로 돌아가기 단추를 보인다 */
 let jumped = false; /* 글 속 이름이나 퀴즈에서 건너온 화면인지: 뒤로 단추를 보인다 */
 window.addEventListener("scroll", function () { document.documentElement.classList.toggle("is-down", window.scrollY > 800); }, { passive: true });
 function scrollToTop() { window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
@@ -2467,7 +2472,8 @@ function render(options) {
     + '<input id="search" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(searchText) + '" aria-label="검색" placeholder="차 · 산지 · 제다 · 다기 검색" />'
     + '<button id="search-clear" data-action="clear-search" aria-label="검색어 지우기"' + (searchText ? "" : " hidden") + ">" + ICON_CLOSE + "</button></div>"
     + '<div id="tab-body">' + tabBodyHTML() + "</div>"
-    + '<div class="float-buttons">' + (jumped ? '<button type="button" class="float-btn" data-action="go-back" aria-label="뒤로">' + ICON_BACK + "</button>" : "")
+    + '<div class="float-buttons">' + (quizAt ? '<button type="button" class="float-btn quiz-back" data-action="quiz-back" title="' + (quizAt.log ? "기록으로" : "퀴즈로") + ' 돌아가기" aria-label="' + (quizAt.log ? "기록으로" : "퀴즈로") + ' 돌아가기">' + (quizAt.log ? ICON_HISTORY : ICON_QUIZ) + "</button>" : "")
+    + (jumped ? '<button type="button" class="float-btn" data-action="go-back" aria-label="뒤로">' + ICON_BACK + "</button>" : "")
     + '<button type="button" class="float-btn to-top" data-action="to-top" aria-label="맨 위로">' + ICON_UP + "</button></div></main>"
     + bottomNavHTML();
   fillPanel();
@@ -2548,17 +2554,18 @@ function keepInView(el, under) {
    탭을 바꾸거나, 글 속 이름으로 건너뛰거나, 퀴즈나 사진을 열 때마다 방문 기록을 한 칸씩 쌓는다(step).
    뒤로 가면 앞 화면의 탭 · 검색어 · 펼친 줄 · 스크롤이 그대로 돌아오고, 첫 화면에서 한 번 더 가면 앱을 나간다 */
 let skipPop = false;
+let historyAt = (history.state && history.state.n) || 0; /* 지금 화면이 몇 번째 방문 기록인지 */
 function here() {
   return {
     tab: activeTab, q: searchText, y: window.scrollY,
     types: Object.assign({}, typeFilterBy), open: Object.assign({}, openIdBy), parts: Array.from(teaOpenSections),
-    kind: notesTab, note: notesOpenId, today: todayOpen, groups: Array.from(openGroups), found: searchKind, jumped: jumped, sides: Array.from(chrOn)
+    kind: notesTab, note: notesOpenId, today: todayOpen, groups: Array.from(openGroups), found: searchKind, jumped: jumped, quizAt: quizAt, sides: Array.from(chrOn)
   };
 }
-function saveHere() { try { history.replaceState(quizOpen ? { quiz: quizHere() } : { app: here() }, ""); } catch (e) {} }
+function saveHere() { try { history.replaceState(quizOpen ? { quiz: quizHere(), n: historyAt } : { app: here(), n: historyAt }, ""); } catch (e) {} }
 function step(move) {
   saveHere();
-  try { history.pushState(null, ""); } catch (e) {}
+  try { history.pushState(null, ""); historyAt += 1; } catch (e) {}
   move();
   saveHere();
 }
@@ -2575,6 +2582,7 @@ function showState(s) {
   openGroups = new Set(s.groups || []);
   searchKind = s.found || "all";
   jumped = Boolean(s.jumped);
+  quizAt = s.quizAt || null;
   if (s.sides) chrOn = new Set(s.sides);
   render({ scrollTo: s.y });
   markEra();
@@ -2583,6 +2591,7 @@ window.addEventListener("popstate", function (event) {
   if (skipPop) { skipPop = false; return; }
   if (lightboxOpen) { photoStep = false; hideLightbox(); return; }
   if (loadState !== "ready" || !event.state) return;
+  historyAt = event.state.n || 0;
   if (event.state.quiz) { showQuiz(event.state.quiz); return; }
   if (quizOpen) hideQuiz();
   if (event.state.app) showState(event.state.app);
@@ -2591,6 +2600,7 @@ window.addEventListener("popstate", function (event) {
 window.addEventListener("hashchange", function () {
   const tab = HASH_TABS[location.hash];
   if (!tab || loadState !== "ready") return;
+  historyAt += 1;
   history.replaceState(null, "", location.pathname);
   if (lightboxOpen) { photoStep = false; hideLightbox(); }
   if (!quizOpen && activeTab !== tab) switchTab(tab);
@@ -2726,6 +2736,7 @@ appEl.addEventListener("click", function (event) {
   else if (action === "search-kind") { searchKind = target.getAttribute("data-kind"); refreshBody(); keepInView(appEl.querySelector(".pill-row + *")); }
   else if (action === "to-top") scrollToTop();
   else if (action === "go-back") history.back();
+  else if (action === "quiz-back") history.go(quizAt.n - historyAt); /* 여러 곳을 옮겨 다녔어도 그 창까지 한 번에 돌아간다 */
   else if (action === "today-next") {
     todayOffset += 1;
     render({ keepScroll: true });
@@ -2759,7 +2770,10 @@ appEl.addEventListener("click", function (event) {
   else if (action === "clear-search") { searchText = ""; render({ keepScroll: true }); }
   else if (action === "open-tea") openTea(id);
   else if (action === "open-note") openNote(target.getAttribute("data-note-id"));
-  else if (action === "open-quiz") step(function () { showQuiz({ mode: target.getAttribute("data-mode") }); });
+  else if (action === "open-quiz") {
+    quizAt = null; /* 새로 열면 앞서 두고 온 창은 잊는다 */
+    step(function () { showQuiz({ mode: target.getAttribute("data-mode") }); });
+  }
   else if (action === "toggle-star") toggleStar(id);
 });
 
