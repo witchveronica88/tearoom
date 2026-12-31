@@ -935,11 +935,11 @@ function loadData() {
       sessionStorage.removeItem(TAB_KEY);
       if (tab === "cabinet" || (tab === "notes" && !notesFailed)) activeTab = tab;
     } catch (e) {}
-    if (location.search) history.replaceState(history.state, "", location.pathname);
+    if (location.search || location.hash) history.replaceState(history.state, "", location.pathname);
     const state = history.state || {};
     if (state.app) showState(state.app);
     else if (state.quiz && quizQuestions().length) { activeTab = "notes"; render(); showQuiz(state.quiz); }
-    else render();
+    else { render(); saveHere(); } /* 첫 화면도 적어 둬야 #notes로 옮긴 뒤 뒤로 가면 돌아온다 */
     quizSyncStart();
     checkForNewVersion();
     loadStars();
@@ -951,7 +951,7 @@ function loadData() {
 }
 
 /* ================= 화면 상태 ================= */
-let activeTab = "records"; /* records(기록) | cabinet(찻장) | notes(사전) */
+let activeTab = location.hash === "#notes" ? "notes" : "records"; /* records(기록) | cabinet(찻장) | notes(사전). 2027 계획의 티룸은 #notes로 열어 사전이 먼저 나온다 */
 const tabScroll = {};
 const typeFilterBy = { records: "all", cabinet: "all" };
 const sortBy = { records: "recent", cabinet: "added" };
@@ -2179,6 +2179,14 @@ window.addEventListener("popstate", function (event) {
   if (event.state.quiz) { showQuiz(event.state.quiz); return; }
   if (quizOpen) hideQuiz();
   if (event.state.app) showState(event.state.app);
+});
+/* 이미 열려 있는 앱을 #notes 주소로 다시 열었을 때. 처음 열 때는 activeTab이 맡는다 */
+window.addEventListener("hashchange", function () {
+  if (location.hash !== "#notes" || loadState !== "ready") return;
+  history.replaceState(null, "", location.pathname);
+  if (lightboxOpen) { photoStep = false; hideLightbox(); }
+  if (!quizOpen && activeTab !== "notes") switchTab("notes");
+  saveHere();
 });
 function switchTab(tab) {
   tabScroll[activeTab] = window.scrollY;
