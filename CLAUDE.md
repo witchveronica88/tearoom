@@ -88,7 +88,7 @@ Browsers may keep the previous `index.html` for up to 10 minutes after a deploy 
 - `data/quiz.json`: the questions of 오늘의 퀴즈, one per line (see Quiz questions).
 - `tools/check.py`: validates the three data files (field order, detail labels, unique names, photo addresses and licenses, quiz questions). Run it before every commit; it must say `ok`.
 - `tools/quiz.py`: checks quiz questions (`check.py` runs it), adds hand-written ones (`add`) and prints them (`show N M`).
-- `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png` (rounded), `icon-mask-512.png` (square, for Android's own icon shape): home-screen app. The icon is a tea sprout, one bud and two leaves, on the background green.
+- `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png` (rounded), `icon-mask-512.png` (square, for Android's own icon shape): home-screen app. The icon is a tea sprout, one bud and two leaves, on a deep green.
 
 ## 입력 규칙 (Adding a tea or a session)
 
@@ -213,21 +213,22 @@ Text sizes, weights, spacing, tap areas and corners follow the 공통 뼈대 sec
 
 ### Colors (찻잎 초록)
 
-The same way of using color the owner chose for the art and wine sites: a deep background, white cards for everything to read, and one bright color. The colors come from the 보성 note's photo of tea leaves (`Korea-Boseong-Green.tea-07.jpg`): the old leaf in the shade (`--bg` #203a2d) and the young bud (`--pick-bg` #dbe79f). The rest are made from these.
+A light background since 2026-12-31: the owner found the deep green page (#203a2d, chosen after the art and wine sites) too dark ("배경 너무 어두워 좀 밝게 해주라"). Don't go back to a dark page in light mode. The colors come from the 보성 note's photo of tea leaves (`Korea-Boseong-Green.tea-07.jpg`): the leaf in the sun (`--bg` #e6eee2, a clear pale green, never beige or yellowish), the deep leaf (`--pick-bg` #2f6b46) and the young bud (`--hl-bg` #dbe79f).
 
-- `--bg` is the page, `--bar-bg` the bottom bar. Text directly on them uses `--on-bg` / `--on-bg-dim` (title, headings, sort menu, search box, pills, quiz title and score, loading and error screens). `--text`, `--dim`, `--accent` and the ones after them are for cards only: they can't be read on the green.
-- `--surface` is white (the owner found yellowish cards tiring to read). No borders and no shadows on cards; the green around them is the edge.
-- The bud color means "picked" or "press this first": the picked pill, 오늘의 퀴즈, 닫기 on the quiz result, 다시 시도. Nothing else is filled with it. As text on the green (the selected bottom tab) it is `--mark`. The search box, other pills and 퀴즈 기록 are `--chip-bg`, a slightly lighter green, with no outline.
-- `--accent` (leaf green) is for links in text, right answers and bars. `--star` (the gold of brewed tea) is only for ★. `--tint` is the pale band behind an opened title.
-- Dark mode is the same idea at night: a nearly black green page, dark green cards, `--pick-bg` turns dark and its text light. Only colors change.
-- The two `theme-color` metas and `manifest.webmanifest` repeat `--bg`: change them together, and the icon files too.
-- Every text must reach 4.5:1 against what is really behind it, in both modes (at the time of the change: 5.1 or more). Measure again when a color changes.
+- `--bg` is the page, `--bar-bg` the bottom bar (white, with a thin line above it). Text directly on them uses `--on-bg` / `--on-bg-dim` (title, headings, sort menu, search box, pills, quiz title and score, loading and error screens). `--text`, `--dim`, `--accent` and the ones after them are for cards only.
+- `--surface` is white (the owner found yellowish cards tiring to read). No borders and no shadows on cards; the green around them is the edge, so keep `--bg` clearly darker than white.
+- The deep leaf green means "picked" or "press this first": the picked pill, 오늘의 퀴즈, 닫기 on the quiz result, 다시 시도. As text on the page (the selected bottom tab) it is `--mark`. The search box, other pills and 퀴즈 기록 are `--chip-bg`, a slightly darker green than the page, with no outline.
+- The bud color (`--hl-bg`, `--hl-text`) is only behind found words in search.
+- `--accent` (leaf green) is for links in text, right answers and bars. `--star` (the gold of brewed tea) is only for ★. `--tint` is the pale band behind an opened title. In the wide layout the picked row on the left is `--sel-bg` with `--sel-dim` for its gray text: it must be darker than the page, or a card with one tea disappears.
+- Dark mode is the same idea at night: a dark green page (#1e2c24, made lighter on 2026-12-31 too), cards a step lighter, and the bud color as the picked color with dark text. Only colors change.
+- The two `theme-color` metas and `manifest.webmanifest` repeat `--bg`: change them together. The home-screen icon keeps its own deep green (#203a2d).
+- Every text must reach 4.5:1 against what is really behind it, in both modes (at the time of the change: 4.75 or more). Measure again when a color changes.
 
 ### Screen
 
 - Title "나의 찻장" (renamed from "차 노트" on 2026-12-22 to match the bookmark and not mix up with tea-note) centered at the top (`.brand-row`), widely spaced, with nothing beside it. Not sticky.
 - Search box under it on every tab ("차 · 산지 · 제다 · 다기 검색"). It searches everything at once. While there is a query, the pills become 전체 · 기록 and the 사전 tabs that have hits, with counts (`searchKind`). 전체 shows one group per tab with its heading; a single one shows just its card. 찻장 is a part of 기록, so it has no pill of its own. Spaces don't matter ("빙도노채" finds "빙도 노채"), and several words find what holds all of them ("부생반일 2024"); a match never runs across punctuation. Notes come in this order: same name, name contains it, one-line summary, details, words found apart (`noteMatchRank`). Found words get the bud color behind them (`hl`, `<mark>`), and when the name and gray line don't show the word, the row adds up to two lines of the text where it is, with its label (`pickSnip`). Rows open in place. Clearing the box or switching tabs ends the search.
-- Shared with the wine repo: title row, search box (44px), pill row, the 58px bottom tab bar and the tab order. Since 2026-12-30 this site differs in the details: no lines beside the title, pills look 36px tall (still 44px to tap), the bottom bar is dark and full width. Colors and cards differ too.
+- Shared with the wine repo: title row, search box (44px), pill row, the 58px bottom tab bar and the tab order. Since 2026-12-30 this site differs in the details: no lines beside the title, pills look 36px tall (still 44px to tap), the bottom bar is full width. Colors and cards differ too.
 - Bottom tabs: 사전 · 찻장 · 기록 (the same order as the wine log). The selected tab changes only its color and weight. The app opens on 사전 (2026-12-31, the owner asked for it; it was 기록 before), or on 기록 when `notes.json` can't be loaded; each tab keeps its scroll position. A mark at the end of the address picks the tab (`HASH_TABS`): the 2027 plan page links 티룸 to `#notes` and 마신 차 to `#records`. The mark is taken off the address right away.
 - The phone's back button (2026-12-23): changing the tab, tapping a tea or 사전 name that jumps elsewhere, opening a quiz window and opening a photo each add one browser-history entry (`step`, `here`, `showState`). Back brings back the previous screen as it was (tab, search text, open row, scroll) or closes the photo; from the first screen it leaves the app. Opening and folding rows and picking pills add nothing. Any new way of moving between screens must go through `step`.
 - Round 44px buttons at the bottom right (`.float-buttons`): 맨 위로 once the page is scrolled past 800px, 뒤로 after jumping to a tea or note through a name in a text or from the quiz (`jumped`). Tapping the bottom tab one is already on also goes to the top.

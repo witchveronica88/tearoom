@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#203a2d" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1713" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e6eee2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e2c24" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="나의 찻장" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -32,16 +32,18 @@
   --lh-s: 1.5;
   --lh-xs: 1.5;
   --lh-xxs: 1.4;
-  /* 색: 사전의 보성 찻잎 사진에서 뽑았다. 바탕은 묵은 잎의 깊은 초록, 읽는 글은 모두 흰 카드 위에, 고른 것 · 먼저 누를 것은 새순의 연둣빛 하나 */
-  --bg: #203a2d;
-  --bar-bg: #1a3025;     /* 아래 탭 */
-  --on-bg: #f3f6ed;      /* 초록 바탕에 바로 놓이는 글 */
-  --on-bg-dim: #b5c6b6;
-  --line-on-bg: #35503f;
-  --chip-bg: #2e4a3b;    /* 검색창, 고르지 않은 알약 */
-  --pick-bg: #dbe79f;
-  --pick-text: #1b2f22;
-  --mark: #dbe79f;       /* 초록 바탕 위의 고른 표시: 아래 탭의 글씨, 초점 테두리 */
+  /* 색: 사전의 보성 찻잎 사진에서 뽑았다. 바탕은 햇빛이 비친 잎의 옅은 초록, 읽는 글은 모두 흰 카드 위에, 고른 것 · 먼저 누를 것은 짙은 잎의 초록 하나 */
+  --bg: #e6eee2;
+  --bar-bg: #ffffff;     /* 아래 탭 */
+  --on-bg: #1c3426;      /* 바탕에 바로 놓이는 글 */
+  --on-bg-dim: #506357;
+  --line-on-bg: #cddac9;
+  --chip-bg: #d5e1d0;    /* 검색창, 고르지 않은 알약 */
+  --pick-bg: #2f6b46;
+  --pick-text: #ffffff;
+  --mark: #2f6b46;       /* 바탕 위의 고른 표시: 아래 탭의 글씨, 초점 테두리 */
+  --hl-bg: #dbe79f;      /* 검색에서 찾은 낱말: 새순의 연둣빛 */
+  --hl-text: #1b2f22;
   --surface: #ffffff;    /* --text부터는 카드 안에서만 쓴다 */
   --text: #1d241f;
   --dim: #5c695f;
@@ -50,6 +52,8 @@
   --accent: #2f6b46;     /* 글 속 링크, 맞힌 표시 */
   --accent-soft: #e6efdb;
   --tint: #f3f7ee;       /* 펼친 제목 줄 */
+  --sel-bg: #c9dbc1;     /* 넓은 화면 왼쪽 목록에서 고른 줄: 바탕에 묻히지 않게 바탕보다 진하다 */
+  --sel-dim: #415348;
   --photo-bg: #ebf0e7;
   --star: #b07f1c;       /* 별: 우린 차의 금빛 */
   --shadow: rgba(16, 36, 25, .2);
@@ -63,26 +67,30 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1713;
-    --bar-bg: #0b120e;
-    --on-bg: #e9eee5;
-    --on-bg-dim: #9fb0a2;
-    --line-on-bg: #26332b;
-    --chip-bg: #1d2922;
-    --pick-bg: #3b5237;
-    --pick-text: #e3eeb0;
+    --bg: #1e2c24;
+    --bar-bg: #18241d;
+    --on-bg: #eef3ea;
+    --on-bg-dim: #b0c0b3;
+    --line-on-bg: #34463b;
+    --chip-bg: #2d3e34;
+    --pick-bg: #cfe093;
+    --pick-text: #1b2f22;
     --mark: #d3e29b;
-    --surface: #19231d;
-    --text: #e7ece4;
-    --dim: #a3b1a5;
-    --faint: #75857a;
-    --border: #2b382f;
-    --accent: #b6d38d;
-    --accent-soft: #2c3e2d;
-    --tint: #212d25;
-    --photo-bg: #222e27;
-    --star: #dcb155;
-    --shadow: rgba(0, 0, 0, .5);
+    --hl-bg: #4b6646;
+    --hl-text: #eef6c8;
+    --surface: #2a3930;
+    --text: #edf1ea;
+    --dim: #b1beb3;
+    --faint: #879689;
+    --border: #3b4c41;
+    --accent: #bedb95;
+    --accent-soft: #3a4f3b;
+    --tint: #32433a;
+    --sel-bg: #41583f;
+    --sel-dim: #c3cfc4;
+    --photo-bg: #33443a;
+    --star: #e2b85c;
+    --shadow: rgba(0, 0, 0, .45);
   }
 }
 
@@ -218,7 +226,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .note-group.open > .group-row { position: sticky; top: var(--stick); z-index: 2; box-shadow: inset 0 -1px 0 var(--border); }
 .note-group.open > .group-row svg { transform: rotate(180deg); }
 /* 검색에서 찾은 말과 그 말이 나온 자리 */
-mark { border-radius: 2px; background: var(--pick-bg); color: var(--pick-text); }
+mark { border-radius: 2px; background: var(--hl-bg); color: var(--hl-text); }
 .row-snip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; color: var(--text); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
 .row-snip span { color: var(--dim); }
 /* 떠 있는 단추: 길게 내려갔을 때 맨 위로, 글 속 이름으로 건너왔을 때 뒤로 */
@@ -635,7 +643,7 @@ button.quiz-row, .quiz-day { cursor: pointer; }
   .today-card.has-photo .fold-sign { display: none; }
   /* 고른 줄은 늘 하나 있으니, 줄마다의 ＋ · － 표시는 안쪽 줄에만 둔다 */
   .tea-row .fold-sign, .note-item > .fold-row .fold-sign { display: none; }
-  .tea-item.open > .tea-head, .note-item.open > .fold-row { background: var(--accent-soft); }
+  .tea-item.open > .tea-head, .note-item.open > .fold-row { --dim: var(--sel-dim); --faint: var(--sel-dim); background: var(--sel-bg); }
   .tea-item.open > .tea-body, .note-item.open > .note-content, .today-card.open > .note-content {
     position: fixed;
     z-index: 5;
