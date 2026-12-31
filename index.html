@@ -172,8 +172,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .pill-row button.active { color: var(--pick-text); font-weight: 700; }
 .pill-row button.active::before { background: var(--pick-bg); }
 .pill-row button.active b { color: inherit; }
-.pill-row button:disabled { color: var(--on-bg-dim); cursor: default; }
-.pill-row button:disabled::before { background: transparent; }
 
 /* 묶음: 초록 바탕 위의 제목(날짜 · 연도 · 산지 …)과 그 아래 흰 카드 한 장 */
 .group + .group { margin-top: 24px; }
@@ -199,8 +197,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 }
 .sort-control option { background: var(--surface); color: var(--text); }
 .sort-control svg { position: absolute; right: 8px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-/* 묶음 목록(차 이름 · 산지): 카드 한 장에 묶음 이름과 개수, 누르면 그 자리에서 펼친다. 펼친 묶음 이름은 알약 줄 아래에 붙는다 */
-.list-tools { display: flex; justify-content: flex-end; }
+/* 사전의 갈래 일곱: 한 화면에 다 보이게 판 하나에 고르게 나눈다(차 노트의 탭처럼 고른 칸만 채운다) */
+.seg { display: flex; width: 100%; padding: 0 4px; border-radius: var(--card-radius); background: var(--chip-bg); }
+.pill-row .seg button { flex: 1 1 auto; padding: 0 4px; border-radius: var(--radius); }
+.pill-row .seg button::before { border-radius: var(--radius); background: transparent; }
+.pill-row .seg button.active::before { background: var(--pick-bg); }
+.sub-label { margin: 0; padding: 16px var(--card-pad) 0; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-weight: 700; }
+.note-item + .sub-label { border-top: 1px solid var(--border); }
+/* 묶음 목록: 카드 한 장에 묶음 이름과 개수, 누르면 그 자리에서 펼친다. 펼친 묶음 이름은 알약 줄 아래에 붙는다 */
+.list-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 4px; color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .tool-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 0 0 16px; border: 0; background: transparent; color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-s); cursor: pointer; }
 .tool-btn svg, .icon-btn svg, .float-btn svg, .group-row svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--on-bg-dim); cursor: pointer; }
@@ -715,15 +720,18 @@ const ICON_FOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 5
 const ICON_REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg>';
 
 /* ================= 사전 (data/notes.json) ================= */
-/* 노트 종류: 다류 · 차 이름 · 산지 · 개념. 줄은 [이름, 원어(한자 등), 한 줄 설명, 다른 이름들, 묶음] */
+/* 노트 종류: 다류 · 차 이름 · 산지 · 개념. 줄은 [이름, 원어(한자 등), 한 줄 설명, 다른 이름들].
+   화면의 분류는 종류와 따로 menu가 정한다: [갈래, [[묶음, ["종류:이름", …, "#작은 이름표", …]], …]] */
 const noteKinds = [
-  { key: "types", label: "다류", unit: "종", summaryLabel: "특징" },
-  { key: "teas", label: "차 이름", unit: "종", summaryLabel: "특징" },
-  { key: "regions", label: "산지", unit: "곳", summaryLabel: "특징" },
-  { key: "basics", label: "개념", unit: "개", summaryLabel: "뜻" }
+  { key: "types", label: "다류", summaryLabel: "특징" },
+  { key: "teas", label: "차 이름", summaryLabel: "특징" },
+  { key: "regions", label: "산지", summaryLabel: "특징" },
+  { key: "basics", label: "개념", summaryLabel: "뜻" }
 ];
 let allNotes = [];
 let noteCollections = {};
+let noteTabs = []; /* 사전의 갈래: 차 · 산지 · 차나무 · 제다 · 마시기 · 다기 · 문화 */
+let noteOrder = new Map(); /* 노트 → 사전에 놓인 차례 */
 let noteKeys = new Map(); /* "갈래:이름" → 노트 */
 function buildNotes(src) {
   const details = src.details || {};
@@ -734,7 +742,7 @@ function buildNotes(src) {
     noteCollections[kind.key] = (src[kind.key] || []).map(function (row, i) {
       const note = {
         id: kind.key + "-" + i, kind: kind.key, title: row[0], subtitle: row[1] || "", summary: row[2] || "",
-        aliases: (row[3] || []).slice(), group: row[4] || ""
+        aliases: (row[3] || []).slice(), tab: "", group: ""
       };
       note.details = (details[kind.key] || {})[note.title] || [];
       note.image = images[kind.key + ":" + note.title] || null;
@@ -743,34 +751,26 @@ function buildNotes(src) {
     });
   });
   noteKeys = new Map(allNotes.map(function (note) { return [note.kind + ":" + note.title, note]; }));
+  noteTabs = (src.menu || []).map(function (t) {
+    return { key: t[0], groups: t[1].map(function (g) {
+      const group = { name: g[0], key: t[0] + "/" + g[0], items: [], notes: [] }; /* items에는 "#이름표"도 섞여 있다 */
+      g[1].forEach(function (x) {
+        const note = noteKeys.get(x);
+        if (note) { note.tab = t[0]; note.group = g[0]; group.notes.push(note); group.items.push(note); }
+        else if (x.charAt(0) === "#") group.items.push(x.slice(1));
+      });
+      return group;
+    }) };
+  });
+  if (!noteTabs.length) throw new Error("menu"); /* 분류가 없는 옛 자료: 사전을 못 받은 것으로 다룬다 */
+  noteOrder = new Map();
+  noteTabs.forEach(function (t) { t.groups.forEach(function (g) { g.notes.forEach(function (n) { noteOrder.set(n, noteOrder.size); }); }); });
   noteMatchCache.clear();
   notePatterns = null;
   quizMap = null;
 }
-/* 알약: 다류 · 차 이름 · 산지는 갈래마다 하나, 개념은 묶음(품종 · 만들기 · 맛과 향 …)마다 하나 */
-function pillKey(note) { return note.kind === "basics" ? "basics/" + note.group : note.kind; }
-function dictPills() {
-  const pills = [];
-  noteKinds.forEach(function (kind) {
-    const notes = noteCollections[kind.key] || [];
-    if (!notes.length) return;
-    if (kind.key !== "basics") { pills.push({ key: kind.key, label: kind.label, notes: notes }); return; }
-    notes.forEach(function (note) {
-      const key = pillKey(note);
-      let pill = pills.find(function (p) { return p.key === key; });
-      if (!pill) pills.push(pill = { key: key, label: note.group || kind.label, notes: [] });
-      pill.notes.push(note);
-    });
-  });
-  return pills;
-}
-/* 고른 알약. 예전 주소나 바뀐 묶음 이름이면 그 갈래의 첫 알약으로 */
-function currentPill() {
-  const pills = dictPills();
-  return pills.find(function (p) { return p.key === notesKind; })
-    || pills.find(function (p) { return p.key.split("/")[0] === String(notesKind).split("/")[0]; })
-    || pills[0] || { key: "", label: "", notes: [] };
-}
+/* 고른 갈래 */
+function currentTab() { return noteTabs.find(function (t) { return t.key === notesTab; }) || noteTabs[0]; }
 /* 두 글자 이름은 다른 낱말의 한 토막일 때가 많다: 앞에 글자가 붙어 있거나("지리산"의 리산, "일반차"의 반차)
    한자 이름 뒤에 한자가 이어지면 잇지 않고, 사이에 빈칸도 허락하지 않는다("차 기술자"의 차기) */
 function insideWord(text, start, end, size) {
@@ -988,7 +988,7 @@ const sortBy = { records: "recent", cabinet: "added" };
 let searchText = "";
 const openIdBy = { records: null, cabinet: null, notes: null }; /* 탭마다 펼친 차 하나 */
 let teaOpenSections = new Set();
-let notesKind = "types"; /* 고른 알약(pillKey) */
+let notesTab = "차"; /* 사전에서 고른 갈래 */
 let notesOpenId = null;
 let todayOffset = 0; /* 오늘의 차 상식에서 '다른 상식'을 누른 횟수(앱을 다시 열면 0) */
 let todayOpen = false; /* 오늘의 차 상식을 펼쳤는지 */
@@ -1507,7 +1507,7 @@ function cabinetBodyHTML() {
 function linkedTeasFor(note) {
   const where = note.kind === "types" ? function (t) { return typeLabel(t); }
     : note.kind === "regions" ? function (t) { return [t.country, t.region].join(" "); }
-    : note.kind === "teas" || note.group === "품종" ? function (t) { return [teaTitle(t), t.cultivar].join(" "); }
+    : note.kind === "teas" || note.group === "품종" || note.group === "고수차와 단주" ? function (t) { return [teaTitle(t), t.cultivar].join(" "); }
     : null;
   return where ? teas.filter(function (t) { return findNotes(where(t), note.kind).indexOf(note) !== -1; }) : [];
 }
@@ -1580,11 +1580,8 @@ function todayNote() {
   const jump = pool.length % 37 === 0 ? 41 : 37;
   return pool[(day + todayOffset * jump) % pool.length].note;
 }
-/* 원어 · 갈래 · 묶음. 개념은 묶음 이름만으로 충분하다 */
-function todaySub(note) {
-  const kind = noteKinds.find(function (k) { return k.key === note.kind; });
-  return [note.subtitle, note.kind === "basics" ? note.group : kind.label, note.kind === "basics" ? "" : note.group].filter(Boolean).join(" · ");
-}
+/* 원어 · 갈래 · 묶음 */
+function todaySub(note) { return [note.subtitle, note.tab, note.group === note.title ? "" : note.group].filter(Boolean).join(" · "); }
 function todayCardHTML() {
   const note = todayNote();
   if (!note) return "";
@@ -1624,37 +1621,26 @@ document.addEventListener("error", function (event) {
     else render({ keepScroll: true });
   });
 }, true);
-/* 펼친 묶음들 "teas/중국 녹차". 처음에는 모두 접혀 있다 */
+/* 펼친 묶음들 "차/녹차". 처음에는 모두 접혀 있다 */
 let openGroups = new Set();
-function groupKey(note) { return note.kind + "/" + note.group; }
-function noteGroupsOf(notes) {
-  if (!notes.length || (notes[0].kind !== "teas" && notes[0].kind !== "regions")) return null;
-  const groups = [];
-  notes.forEach(function (note) {
-    let g = groups.find(function (x) { return x.name === note.group; });
-    if (!g) groups.push(g = { name: note.group, key: groupKey(note), notes: [] });
-    g.notes.push(note);
-  });
-  return groups;
-}
+function groupKey(note) { return note.tab + "/" + note.group; }
 function notesBodyHTML() {
   if (notesFailed) {
     return '<div class="fold-card"><div class="no-results"><p>사전을 불러오지 못했습니다.</p><button class="text-button" data-action="retry-load">다시 시도</button></div></div>';
   }
-  const pill = currentPill();
-  let html = quizButtonsHTML() + todayCardHTML() + '<div class="pill-row" role="group" aria-label="사전">' + dictPills().map(function (p) {
-    const on = p.key === pill.key;
-    return '<button type="button" data-action="note-kind" data-kind="' + esc(p.key) + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p.label) + "</span><b>" + p.notes.length + "</b></button>";
-  }).join("") + "</div>";
-  /* 차 이름 · 산지는 묶음(중국 녹차, 중국 운남 …)마다 접었다 펴고, 다류 · 개념은 바로 늘어놓는다 */
-  const groups = noteGroupsOf(pill.notes);
-  if (!groups) return html + '<div class="fold-card">' + pill.notes.map(function (n) { return noteItemHTML(n); }).join("") + "</div>";
-  const all = groups.every(function (g) { return openGroups.has(g.key); });
-  return html + '<div class="list-tools"><button type="button" class="tool-btn" data-action="toggle-groups" data-open="' + !all + '">' + (all ? "전체 접기" + ICON_FOLD : "전체 펼치기" + ICON_UNFOLD) + "</button></div>"
-    + '<div class="fold-card">' + groups.map(function (g, i) {
+  const tab = currentTab();
+  const total = tab.groups.reduce(function (n, g) { return n + g.notes.length; }, 0);
+  const all = tab.groups.every(function (g) { return openGroups.has(g.key); });
+  return quizButtonsHTML() + todayCardHTML()
+    + '<div class="pill-row seg-row"><div class="seg" role="group" aria-label="사전">' + noteTabs.map(function (t) {
+      const on = t === tab;
+      return '<button type="button" data-action="note-tab" data-tab="' + esc(t.key) + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '">' + esc(t.key) + "</button>";
+    }).join("") + "</div></div>"
+    + '<div class="list-tools"><span>노트 ' + total + '개</span><button type="button" class="tool-btn" data-action="toggle-groups" data-open="' + !all + '">' + (all ? "전체 접기" + ICON_FOLD : "전체 펼치기" + ICON_UNFOLD) + "</button></div>"
+    + '<div class="fold-card">' + tab.groups.map(function (g, i) {
       const open = openGroups.has(g.key);
       return '<section class="note-group' + (open ? " open" : "") + '" id="note-group-' + i + '"><button type="button" class="group-row" data-action="toggle-group" data-group="' + esc(g.key) + '" aria-expanded="' + open + '"><strong>' + esc(g.name) + "</strong><small>" + g.notes.length + "</small>" + ICON_DOWN + "</button>"
-        + (open ? g.notes.map(function (n) { return noteItemHTML(n); }).join("") : "") + "</section>";
+        + (open ? g.items.map(function (x) { return typeof x === "string" ? '<h3 class="sub-label">' + esc(x) + "</h3>" : noteItemHTML(x); }).join("") : "") + "</section>";
     }).join("") + "</div>";
 }
 
@@ -1842,7 +1828,7 @@ function quizQuestionHTML(q, answer, review, nextLabel) {
   if (!answer) return html + "</article>";
   const from = noteKeys.get(q.note);
   html += '<p class="quiz-result" role="status" tabindex="-1">' + (answer.ok ? "정답" : "오답") + "</p>" + (q.why ? '<p class="quiz-why">' + esc(q.why) + "</p>" : "")
-    + (from ? '<button type="button" class="quiz-src" data-quiz="note" data-note="' + esc(q.note) + '">' + esc([from.kind === "basics" ? from.group : quizKind(from.kind).label, from.title, q.item].join(" · ")) + "</button>" : "");
+    + (from ? '<button type="button" class="quiz-src" data-quiz="note" data-note="' + esc(q.note) + '">' + esc([from.tab, from.title, q.item].join(" · ")) + "</button>" : "");
   /* 다른 보기: 적어 둔 까닭, 없으면 이름이 같은 노트의 한 줄 설명. 고른 답이 먼저 */
   const others = q.options.filter(function (o) { return o !== q.answer; }).map(function (o) {
     const note = allNotes.find(function (n) { return n.title === o; });
@@ -1925,15 +1911,15 @@ function quizRecordHTML() {
       return list.length ? rate(list) + "%" : "–";
     };
     html += '<h3 class="quiz-h">정답률</h3>' + quizSumHTML([[pct("", today), "전체"], [pct(quizAddDays(today, -6), today), "최근 7일"], [pct(quizAddDays(today, -13), quizAddDays(today, -7)), "그 전 7일"]]);
-    html += '<h3 class="quiz-h">분야별 정답률</h3><div class="quiz-list">' + noteKinds.map(function (kind) {
-      const list = tries.filter(function (x) { return quizNoteKind(x.q) === kind.key; });
-      return list.length ? '<div class="quiz-meter"><div><span>' + kind.label + " <small>" + list.length + "문제</small></span><b>" + rate(list) + '%</b></div><p aria-hidden="true"><i style="width: ' + rate(list) + '%"></i></p></div>' : "";
+    html += '<h3 class="quiz-h">분야별 정답률</h3><div class="quiz-list">' + noteTabs.map(function (tab) {
+      const list = tries.filter(function (x) { const note = noteKeys.get(x.q.note); return note && note.tab === tab.key; });
+      return list.length ? '<div class="quiz-meter"><div><span>' + tab.key + " <small>" + list.length + "문제</small></span><b>" + rate(list) + '%</b></div><p aria-hidden="true"><i style="width: ' + rate(list) + '%"></i></p></div>' : "";
     }).join("") + "</div>";
     const units = new Map();
     tries.forEach(function (x) {
       const note = noteKeys.get(x.q.note);
       if (!note) return;
-      const name = note.kind === "basics" ? note.group : [quizKind(note.kind).label, note.group].filter(Boolean).join(" · ");
+      const name = note.tab + " · " + note.group;
       const u = units.get(name) || { name: name, n: 0, wrong: 0 };
       u.n += 1;
       if (!x.ok) u.wrong += 1;
@@ -2141,25 +2127,26 @@ function snipHTML(row) {
   if (from) from = Math.min(x[0], text.indexOf(" ", from) + 1 || from);
   return '<span class="row-snip">' + (row[0] ? "<span>" + esc(row[0]) + " · </span>" : "") + (from ? "…" : "") + hl(text.slice(from)) + "</span>";
 }
-let searchKind = "all"; /* 검색 결과에서 고른 알약: all | records | types | teas | regions | basics */
+let searchKind = "all"; /* 검색 결과에서 고른 알약: all | records | 사전의 갈래 이름 */
 function searchResultsHTML() {
   const q = searchQuery(searchText);
   if (!q.joined) q.terms = [];
   hlQuery = q;
-  const found = [{ key: "records", label: "기록", unit: "개", rows: q.joined ? teas.filter(function (t) { return teaMatches(t, q); }).sort(byRecent).map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }) : [] }]
-    .concat(noteKinds.map(function (kind) {
-      const list = (q.joined ? noteCollections[kind.key] || [] : []).map(function (n, i) { return { n: n, i: i, rank: noteMatchRank(n, q) }; })
+  const found = [{ key: "records", label: "기록", rows: q.joined ? teas.filter(function (t) { return teaMatches(t, q); }).sort(byRecent).map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }) : [] }]
+    .concat(noteTabs.map(function (tab) {
+      const list = (q.joined ? Array.from(noteOrder.keys()) : []).filter(function (n) { return n.tab === tab.key; })
+        .map(function (n) { return { n: n, i: noteOrder.get(n), rank: noteMatchRank(n, q) }; })
         .filter(function (x) { return x.rank !== -1; })
         .sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
-      return { key: kind.key, label: kind.label, unit: kind.unit, rows: list.map(function (x) { return noteItemHTML(x.n); }) };
+      return { key: tab.key, label: tab.key, rows: list.map(function (x) { return noteItemHTML(x.n); }) };
     }));
   hlQuery = null;
   const total = found.reduce(function (n, g) { return n + g.rows.length; }, 0);
   if (!total) return '<div class="fold-card"><div class="no-results"><p>일치하는 결과가 없습니다.</p><button class="text-button" data-action="clear-search">검색어 지우기</button></div></div>';
   if (searchKind !== "all" && !found.find(function (g) { return g.key === searchKind; }).rows.length) searchKind = "all";
-  const pills = '<div class="pill-row" role="group" aria-label="검색 결과">' + [{ key: "all", label: "전체", rows: { length: total } }].concat(found).map(function (g) {
+  const pills = '<div class="pill-row" role="group" aria-label="검색 결과">' + [{ key: "all", label: "전체", rows: { length: total } }].concat(found.filter(function (g) { return g.rows.length; })).map(function (g) {
     const on = g.key === searchKind;
-    return '<button type="button" data-action="search-kind" data-kind="' + g.key + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"' + (g.rows.length ? "" : " disabled") + "><span>" + g.label + "</span><b>" + g.rows.length + "</b></button>";
+    return '<button type="button" data-action="search-kind" data-kind="' + g.key + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + g.label + "</span><b>" + g.rows.length + "</b></button>";
   }).join("") + "</div>";
   /* 전체에서는 갈래마다 제목을 붙이고, 하나만 고르면 알약이 이름을 말해 주니 카드만 둔다 */
   return pills + (searchKind === "all"
@@ -2203,7 +2190,7 @@ function render(options) {
   appEl.innerHTML = '<main class="page' + (isSearching() ? " is-searching" : "") + '">'
     + '<header class="brand-row"><h1>나의 찻장</h1></header>'
     + '<div class="search-box">' + ICON_SEARCH
-    + '<input id="search" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(searchText) + '" aria-label="검색" placeholder="차 · 다류 · 산지 · 개념 검색" />'
+    + '<input id="search" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(searchText) + '" aria-label="검색" placeholder="차 · 산지 · 제다 · 다기 검색" />'
     + '<button id="search-clear" data-action="clear-search" aria-label="검색어 지우기"' + (searchText ? "" : " hidden") + ">" + ICON_CLOSE + "</button></div>"
     + '<div id="tab-body">' + tabBodyHTML() + "</div>"
     + '<div class="float-buttons">' + (jumped ? '<button type="button" class="float-btn" data-action="go-back" aria-label="뒤로">' + ICON_BACK + "</button>" : "")
@@ -2289,7 +2276,7 @@ function here() {
   return {
     tab: activeTab, q: searchText, y: window.scrollY,
     types: Object.assign({}, typeFilterBy), open: Object.assign({}, openIdBy), parts: Array.from(teaOpenSections),
-    kind: notesKind, note: notesOpenId, today: todayOpen, groups: Array.from(openGroups), found: searchKind, jumped: jumped
+    kind: notesTab, note: notesOpenId, today: todayOpen, groups: Array.from(openGroups), found: searchKind, jumped: jumped
   };
 }
 function saveHere() { try { history.replaceState(quizOpen ? { quiz: quizHere() } : { app: here() }, ""); } catch (e) {} }
@@ -2305,7 +2292,7 @@ function showState(s) {
   Object.assign(typeFilterBy, s.types);
   Object.assign(openIdBy, s.open);
   teaOpenSections = new Set(s.parts);
-  notesKind = s.kind;
+  notesTab = s.kind;
   notesOpenId = s.note;
   todayOpen = Boolean(s.today);
   openGroups = new Set(s.groups || []);
@@ -2364,7 +2351,7 @@ function openNote(noteId) {
   if (note) step(function () { showNote(note); });
 }
 function showNote(note) {
-  notesKind = pillKey(note);
+  notesTab = note.tab;
   notesOpenId = note.id;
   todayOpen = false;
   openGroups.add(groupKey(note));
@@ -2426,7 +2413,7 @@ appEl.addEventListener("click", function (event) {
   }
   else if (action === "toggle-groups") {
     const opening = target.getAttribute("data-open") === "true";
-    noteGroupsOf(currentPill().notes).forEach(function (g) { if (opening) openGroups.add(g.key); else openGroups.delete(g.key); });
+    currentTab().groups.forEach(function (g) { if (opening) openGroups.add(g.key); else openGroups.delete(g.key); });
     if (!opening) notesOpenId = null;
     render({ keepScroll: true });
   }
@@ -2440,8 +2427,8 @@ appEl.addEventListener("click", function (event) {
   }
   else if (action === "note-photo") openNotePhoto(target);
   else if (action === "type-filter") { typeFilterBy[target.getAttribute("data-tab")] = target.getAttribute("data-type"); render({ keepScroll: true }); }
-  else if (action === "note-kind") {
-    notesKind = target.getAttribute("data-kind");
+  else if (action === "note-tab") {
+    notesTab = target.getAttribute("data-tab");
     notesOpenId = null;
     render({ keepScroll: true });
     /* 긴 목록을 내려 보다가 다른 알약을 고르면 그 목록의 맨 위부터 */

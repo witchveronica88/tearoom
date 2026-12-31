@@ -94,15 +94,13 @@ def check_notes(notes, problems):
             continue
         titles = set()
         for row in rows:
-            if not (isinstance(row, list) and len(row) == 5 and isinstance(row[3], list)):
-                problems.append("notes.json %s: rows are [title, subtitle, summary, [aliases], group]: %s" % (kind, row))
+            if not (isinstance(row, list) and len(row) == 4 and isinstance(row[3], list)):
+                problems.append("notes.json %s: rows are [title, subtitle, summary, [aliases]]: %s" % (kind, row))
                 continue
             if row[0] in titles:
                 problems.append("notes.json %s: duplicate title %s" % (kind, row[0]))
             titles.add(row[0])
             known.add("%s:%s" % (kind, row[0]))
-            if kind != "types" and not row[4]:
-                problems.append("notes.json %s: %s has no group" % (kind, row[0]))
             for name in [row[0], *row[3]]:
                 owner = names.setdefault(norm(name), row[0])
                 if owner != row[0]:
@@ -119,6 +117,27 @@ def check_notes(notes, problems):
         if key not in known:
             problems.append("notes.json images: no note called %s" % key)
         check_photo("notes.json images %s" % key, photo, problems)
+
+
+def check_menu(notes, problems):
+    """사전의 분류(menu): 모든 노트가 꼭 한 번씩 들어 있어야 한다"""
+    known = {"%s:%s" % (kind, row[0]) for kind in NOTE_KINDS for row in notes.get(kind) or []}
+    placed = []
+    names = set()
+    for tab, groups in notes.get("menu") or []:
+        for name, items in groups:
+            if (tab, name) in names:
+                problems.append("notes.json menu: %s › %s is there twice" % (tab, name))
+            names.add((tab, name))
+            if not items or items[-1].startswith("#"):
+                problems.append("notes.json menu: %s › %s is empty or ends with a label" % (tab, name))
+            placed += [x for x in items if not x.startswith("#")]
+    for key in sorted(known - set(placed)):
+        problems.append("notes.json menu: %s is in no group" % key)
+    for key in sorted(set(placed) - known):
+        problems.append("notes.json menu: no note called %s" % key)
+    for key in sorted({x for x in placed if placed.count(x) > 1}):
+        problems.append("notes.json menu: %s is there twice" % key)
 
 
 def region_names(notes):
@@ -151,6 +170,7 @@ def main():
     notes = json.loads((ROOT / "data" / "notes.json").read_text(encoding="utf-8"))
     problems, warnings = [], []
     check_notes(notes, problems)
+    check_menu(notes, problems)
     regions = region_names(notes)
     if not isinstance(teas, list):
         problems.append("teas.json must be a list")
