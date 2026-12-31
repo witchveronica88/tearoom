@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate data/teas.json, data/notes.json and data/quiz.json before committing.
+"""Validate data/teas.json, data/notes.json, data/quiz.json and data/history.json before committing.
 
 usage: python3 tools/check.py
 
@@ -140,6 +140,51 @@ def check_menu(notes, problems):
         problems.append("notes.json menu: %s is there twice" % key)
 
 
+# 연대기의 연도 칸: 1706년 · 기원전 141년 · 1839~1842년 · 1840년경 · 17세기 · 10세기 후반 · 1980년대 · 2019년 12월 · 1998년 6월 29일
+YEAR = re.compile(r"^(기원전 )?\d{1,4}(~\d{3,4})?(년|년경|년대|세기)( (전반|후반|초|말))?( \d{1,2}월( \d{1,2}일)?)?$")
+CHR_SIDES = ["서양", "브랜드", "동양"]
+
+
+def year_key(text):
+    """연대기 줄의 차례를 정하는 해: 세기와 연대는 시작하는 해"""
+    n = int(re.search(r"\d+", text).group())
+    if "세기" in text:
+        n = n * 100 - (0 if text.startswith("기원전") else 99) + (50 if "후반" in text and not text.startswith("기원전") else 0) - (50 if "후반" in text and text.startswith("기원전") else 0)
+    return -n if text.startswith("기원전") else n
+
+
+def check_history(history, problems):
+    """연대기: 시대마다 이름 · 연도 · 소개와 줄들, 줄은 [연도, 갈래, 글, 확인한 자료], 오래된 것부터"""
+    rows = 0
+    for era in history["eras"]:
+        label = "history.json %s" % era.get("name")
+        if list(era) != ["name", "years", "intro", "rows"] or not all(era.values()):
+            problems.append("%s: needs name, years, intro, rows" % label)
+            continue
+        last = None
+        start, end = re.match(r"^(\d{4})?~(\d{4}|현재)?$", era["years"]).groups()
+        for row in era["rows"]:
+            rows += 1
+            if len(row) != 4 or not all(isinstance(x, str) and x.strip() == x and x for x in row):
+                problems.append("%s: a row is [year, side, text, source]: %s" % (label, row))
+                continue
+            year, side, text, _ = row
+            if not YEAR.match(year):
+                problems.append("%s: unusual year %s" % (label, year))
+                continue
+            if side not in CHR_SIDES:
+                problems.append("%s: %s side must be one of %s" % (label, year, CHR_SIDES))
+            if not text.endswith("다."):
+                problems.append("%s: %s must end in ~다." % (label, year))
+            key = year_key(year)
+            if last is not None and key < last:
+                problems.append("%s: %s is out of order" % (label, year))
+            last = key
+            if (start and key < int(start)) or (end and end != "현재" and key > int(end)):
+                problems.append("%s: %s is outside %s" % (label, year, era["years"]))
+    return rows
+
+
 def region_names(notes):
     return [norm(n) for r in notes.get("regions", []) for n in [r[0], r[1], *r[3]] if len(norm(n)) > 1]
 
@@ -171,6 +216,7 @@ def main():
     problems, warnings = [], []
     check_notes(notes, problems)
     check_menu(notes, problems)
+    events = check_history(json.loads((ROOT / "data" / "history.json").read_text(encoding="utf-8")), problems)
     regions = region_names(notes)
     if not isinstance(teas, list):
         problems.append("teas.json must be a list")
@@ -246,8 +292,8 @@ def main():
     owned = sum(1 for t in teas if t.get("status") == "owned")
     count = sum(len(notes.get(kind) or []) for kind in NOTE_KINDS)
     questions = sum(1 for q in quiz.load_quiz()["questions"] if not quiz.closed(q))
-    print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo; %d quiz questions"
-          % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {}), questions))
+    print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo; %d quiz questions; %d chronology rows"
+          % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {}), questions, events))
 
 
 if __name__ == "__main__":
