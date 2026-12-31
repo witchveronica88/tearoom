@@ -111,7 +111,7 @@ Only a photo is needed. The template (also in README.md):
 산 곳·무게·가격:
 ```
 
-- Every tea the owner sends becomes a record in 기록, even with no date (then `sessions: []`, and the row shows the day it was added).
+- Every tea the owner sends becomes a record in 기록. A photo sent with no words means the tea was drunk (the owner, 2026-12-31: "사진 그냥 주면 다 그냥 마신차로 기록하면 됨"): add one session dated the day it was sent (Korean time), with everything else empty, `status: "tasted"`, and don't ask. A tea named only as 소장 gets `sessions: []`, and the row shows the day it was added.
 - 소장: the owner taps the small ★ icon on a tea row (see below), or says so in chat ("○○ 소장", "가지고 있어"). A marked tea gets a ★ in 기록 and shows in 찻장. Unmarked teas are `status: "tasted"` (기록 only).
 - In-app ★ (the owner chose taps that sync across devices): every tea row (기록, 찻장, search) has a small ★ icon button at its right end (outline gray when not 소장, filled gold when 소장; tapping it does not open the row). It saves to the Cloudflare Worker `tearoom-stars` (https://tearoom-stars.witchveronica88.workers.dev/stars, `STAR_API` in `index.html`; Worker source in `tools/stars-worker.js`). It keeps one KV value `stars` = `{ "teaId": true|false }` in the KV namespace `tearoom-stars`. GET is public; POST `{id, on}` needs the password in the `x-pass` header, asked once per device with `prompt` and kept in localStorage `tea-star-pass`. The password is the Worker secret `PASS`: never write it in the repo or in a commit. A tap overrides `status`.
   - The account guards every workers.dev Worker with Cloudflare Access ("All Workers", owner's email only); each public Worker has its own Access app with a "Make this Worker public" bypass policy for everyone. `tearoom-stars` has one, so the app can reach it.
@@ -122,7 +122,7 @@ Only a photo is needed. The template (also in README.md):
 - Nothing is 소장 until the owner marks it. The owner said every tea photographed on 2026-11-30 was tasted only, and on 2026-12-11 asked to take the six 노반장 out of 찻장 as well, so every tea starts as `tasted` (기록 only).
 - 부생반일 (a pu-erh maker): the owner asked to take maker facts and prices from their tea-note (witchveronica88/tea-note, 부생반일 시음노트: `window.__TEA_TASTINGS` in its `index.html`, one entry per tea with label, year, season, grade, price unit and price). Take only facts about the maker and its prices, in your own words; never copy class-note text or the owner's class tasting comments.
   - The owner keeps many 부생반일 고수차 and will fill 찻장 with them (said on 2026-12-30). When the owner names one without a photo, find it in that list: take the year and season from it, and `name` = `name_ko` until a wrapper photo comes. `weight_g` stays `null` (the list gives the unit the price is for, not the owner's package). If the list has the same tea in more than one year, ask which one. The list price goes into `buy_verdict` (`• 시세: 부생반일 100g 38만원(2024 봄 차)`), never into `price_krw` unless the owner says what they paid. Other years and grades of the same village make good `• 참고:` lines. Example: tea 24.
-- When the owner sends photos without dates, the photo's EXIF date may be used as the session date only when it is clear the photo was taken while drinking (cups on the table); say so to the owner.
+- If the photo's EXIF date is earlier than the day it was sent, use that date for the session and say so to the owner.
 - Missing optional fields stay empty. Don't ask again for them.
 
 ### What you fill in
