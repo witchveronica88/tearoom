@@ -12,7 +12,7 @@ The owner decided on 2026-12-12 (font sizes changed on 2026-12-13) that every si
 
 - Font sizes, only these six tokens (no raw px in `font-size`): `--fs-xl` 20px (screen title, big numbers; the screen title is bold so it stands apart from 18px) · `--fs-l` 18px (subheadings) · `--fs-m` 16px (body, inputs) · `--fs-s` 14px (secondary text, tables, tabs) · `--fs-xs` 12px (tiny marks and badges only, never reading text) · `--fs-xxs` 10px (tiny footnotes such as sources or units, only where really needed; never for text that must be read or for buttons). This site uses 10 only for the photo credit line, and does not use 12.
 - Weights 400 and 700 only.
-- Body font Pretendard (listed first in `font-family`, as on the bookmark site; no web font is loaded). Title and decoration fonts are free: this site sets its headings on the green background in Gowun Batang (see Title font).
+- One font for everything, titles too: Pretendard, loaded from jsDelivr (`pretendard@1.3.9` variable, the same as tea-note) without holding up the page. The owner asked for a single font on 2026-12-31; don't add a title font again. Chinese characters aren't in Pretendard and show in the device's own font.
 - Text colors have three roles: body (dark), secondary (gray), accent (where you are). Gray text must reach 4.5:1 in light and dark.
 - Phone side margin 16px. Spacing values from 4 · 8 · 12 · 16 · 24 · 32.
 - Buttons, tabs and chips have a tap area of at least 44×44px (the visible shape may be smaller; widen it with padding). Inline links inside text are the only exception.
@@ -87,7 +87,6 @@ Browsers may keep the previous `index.html` for up to 10 minutes after a deploy 
 - `data/quiz.json`: the questions of 오늘의 퀴즈, one per line (see Quiz questions).
 - `tools/check.py`: validates the three data files (field order, detail labels, unique names, photo addresses and licenses, quiz questions). Run it before every commit; it must say `ok`.
 - `tools/quiz.py`: checks quiz questions (`check.py` runs it), adds hand-written ones (`add`) and prints them (`show N M`).
-- `tools/title_font.py`: rebuilds the small title font inside `index.html` (see Title font). `tools/check.py` says when it is needed.
 - `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png` (rounded), `icon-mask-512.png` (square, for Android's own icon shape): home-screen app. The icon is a tea sprout, one bud and two leaves, on the background green.
 
 ## 입력 규칙 (Adding a tea or a session)
@@ -199,9 +198,11 @@ python3 -m http.server 8765   # then open http://localhost:8765/
 
 ## Design rules (디자인 규칙)
 
+The owner thinks tea-note is the most systematic of their sites and asked on 2026-12-31 to bring its UI here where it fits. Taken from it: the single font, folding groups in 사전, the two-column fact table, marked search results with a pill per kind, the round 맨 위로 · 뒤로 buttons, headings outside the cards with a refresh icon, the sort menu on a gray chip. Only the UI: its class notes never come here.
+
 The owner found the old vintage look (beige paper, double lines, red-brown) tacky and asked for a refined one on 2026-12-30: "너무 촌스러운거 같아. 세련되게 해주라". The look below replaced it. Don't bring back paper grain, double lines, outlined pills or tiny photos.
 
-Text sizes, weights, spacing, tap areas and corners follow the 공통 뼈대 section above. In this site: the screen title is `--fs-xl` bold, headings on the green `--fs-l` bold, row titles `--fs-m` bold, gray lines and labels `--fs-s` regular. Pair each size with its line-height token (`--lh-*`).
+Text sizes, weights, spacing, tap areas and corners follow the 공통 뼈대 section above. In this site: the screen title is `--fs-xl` bold, headings on the green `--fs-l` bold (all Pretendard), row titles `--fs-m` bold, gray lines and labels `--fs-s` regular. Pair each size with its line-height token (`--lh-*`).
 
 - Width: content is `--content-max` wide (720px; 760px from 768px wide), centered; phones fill the screen. The bottom tab bar is a full-width band with its buttons in the middle (up to 200px each).
 - Tablet landscape (owner chose 시안 C on 2026-12-17): from 1100px wide in landscape, `--content-max` is 1200px, the search box and the list sit in a 440px left column, and an opened tea's or note's content shows in a fixed panel on the right, from the search box down to the tab bar (`top: 55px` is the height of the title row: change both together). The panel is never empty (2026-12-23): with nothing picked, the first row of the list is picked (`fillPanel`); the picked row can't be folded there, so list rows have no ＋/－. With no rows at all (an empty 찻장, a search with no hits) the list uses the full width. Phone layout stays the same.
@@ -221,23 +222,20 @@ The same way of using color the owner chose for the art and wine sites: a deep b
 - The two `theme-color` metas and `manifest.webmanifest` repeat `--bg`: change them together, and the icon files too.
 - Every text must reach 4.5:1 against what is really behind it, in both modes (at the time of the change: 5.1 or more). Measure again when a color changes.
 
-### Title font (제목 글꼴)
-
-- Headings that sit directly on the green are in Gowun Batang Bold (`--serif`, SIL OFL 1.1): the screen title, the day/year/group headings, the quiz titles and the error title. Everything on a card, pills and buttons are Pretendard. Never use `--serif` for tea or note names: the font holds only the letters of the headings.
-- The font is a 15KB subset inlined in `index.html` (`<style id="title-font">`). `tools/check.py` fails when a 차 이름 or 산지 group name has a letter that is not in it, and `python3 tools/title_font.py` rebuilds it (needs `pip install fonttools brotli` and network). When you change a fixed heading in `index.html`, add its letters to `HEADINGS` there and rebuild.
-
 ### Screen
 
 - Title "나의 찻장" (renamed from "차 노트" on 2026-12-22 to match the bookmark and not mix up with tea-note) centered at the top (`.brand-row`), widely spaced, with nothing beside it. Not sticky.
-- Search box under it on every tab ("차 · 다류 · 산지 · 개념 검색"). It searches everything at once; while there is a query, the tab's pills and cards are replaced by one group per kind with hits, in tab order, each with its heading ("기록 · n개", "다류 · n종", "차 이름 · n종", "산지 · n곳", "개념 · n개"; 찻장 is a part of 기록, so it has no group of its own). Notes come in this order: same name, name contains it, one-line summary, details (`noteMatchRank`); a match never runs across punctuation. Rows open in place. Clearing the box or switching tabs ends the search.
+- Search box under it on every tab ("차 · 다류 · 산지 · 개념 검색"). It searches everything at once. While there is a query, the pills become 전체 · 기록 · 다류 · 차 이름 · 산지 · 개념 with counts (`searchKind`; a kind with no hits is dimmed). 전체 shows one group per kind with its heading; a single kind shows just its card. 찻장 is a part of 기록, so it has no pill of its own. Spaces don't matter ("빙도노채" finds "빙도 노채"), and several words find what holds all of them ("부생반일 2024"); a match never runs across punctuation. Notes come in this order: same name, name contains it, one-line summary, details, words found apart (`noteMatchRank`). Found words get the bud color behind them (`hl`, `<mark>`), and when the name and gray line don't show the word, the row adds up to two lines of the text where it is, with its label (`pickSnip`). Rows open in place. Clearing the box or switching tabs ends the search.
 - Shared with the wine repo: title row, search box (44px), pill row, the 58px bottom tab bar and the tab order. Since 2026-12-30 this site differs in the details: no lines beside the title, pills look 36px tall (still 44px to tap), the bottom bar is dark and full width. Colors and cards differ too.
 - Bottom tabs: 사전 · 찻장 · 기록 (the same order as the wine log). The selected tab changes only its color and weight. The app opens on 사전 (2026-12-31, the owner asked for it; it was 기록 before), or on 기록 when `notes.json` can't be loaded; each tab keeps its scroll position. A mark at the end of the address picks the tab (`HASH_TABS`): the 2027 plan page links 티룸 to `#notes` and 마신 차 to `#records`. The mark is taken off the address right away.
 - The phone's back button (2026-12-23): changing the tab, tapping a tea or 사전 name that jumps elsewhere, opening a quiz window and opening a photo each add one browser-history entry (`step`, `here`, `showState`). Back brings back the previous screen as it was (tab, search text, open row, scroll) or closes the photo; from the first screen it leaves the app. Opening and folding rows and picking pills add nothing. Any new way of moving between screens must go through `step`.
+- Round 44px buttons at the bottom right (`.float-buttons`): 맨 위로 once the page is scrolled past 800px, 뒤로 after jumping to a tea or note through a name in a text or from the quiz (`jumped`). Tapping the bottom tab one is already on also goes to the top.
 
 ### Groups and rows (묶음과 줄)
 
 - A sticky pill row under the search box (`--stick` 60px: 8 + 44 + 8, as in the wine log), scrollable sideways, fading out at both ends; the selected pill is scrolled into view.
-- A group (`groupHTML`) is a heading on the green and one white card (`.fold-card`, radius 12px) under it. 24px plus the heading line's own space between groups, so about 34px from a card to the next heading (the owner wanted the 시음일 clearly apart). The sort menu sits at the right end of the first heading line. A list with no heading is just the card.
+- A group (`groupHTML`) is a heading on the green and one white card (`.fold-card`, radius 12px) under it. 24px plus the heading line's own space between groups, so about 34px from a card to the next heading (the owner wanted the 시음일 clearly apart). The sort menu (a chip in `--chip-bg`) sits at the right end of the first heading line. A list with no heading is just the card.
+- 차 이름 and 산지 fold by group, like tea-note's contents list: one card, a 56px row per group (중국 녹차 16 ⌄), all folded at first. Opening one shows its notes right there and the group row sticks under the pill row. "전체 펼치기" / "전체 접기" above the card. Opened groups are remembered until the app closes (`openGroups`); jumping to a note opens its group. 다류 and 개념 are plain lists.
 - Rows are split by thin lines that start where the text starts, not under the photo.
 - Tapping a row opens it in place; one item open at a time per tab. Opened: the title row gets `--tint` and sticks under the pill row, with － at its top right. Inner ＋ rows open independently and stick under the item row on white; their content is not indented.
 - Rows with a photo have 16px above and below and 16px between photo and text, the same as the book rows of 나의 책장 and 독서모임 (2026-12-30, the owner found 8px too dense: "지금 너무 촘촘한 느낌이야"). Don't tighten them to fit more teas on a screen. A tea row is 88px for two lines, with a 44×56 photo (8px corners), `name_ko` (bold) and one gray line (다류 · 연도 · 생산자 without the bracketed original, or 산지 when the maker is unknown). A note row is 80px with a 48px photo. One-line ＋ rows are 52px (12px above and below). At the right end only the ★, in the middle; when the row has a date (or － when opened) that goes on top and the ★ below. No ＋: the row itself is the button. `name` (the package name) shows only in an opened row. The row and the ★ sit in `.tea-head`, which is what sticks when opened. Only while the star store can't be reached does a 소장 tea show a plain ★ after its name instead.
@@ -246,7 +244,8 @@ The same way of using color the owner chose for the art and wine sites: a deep b
 ### Opened content (펼친 내용의 공통 서식)
 
 - Photo first, across the full card width: teas 340px tall (400px from 768px, 360px in landscape), notes by their own ratio up to 440px (480px, 360px in landscape). A photo close to the box's shape fills it (`fitPhoto`, `.fills`); a very different one is shown whole, over a blurred copy of itself (`backdropStyle`). Tap → the whole photo on a dark screen.
-- Label column: label in a 64px left column (`--fs-s` gray), content on the right in `--fs-m`; short facts 8px apart (`.facts`), text items 16px apart (`.text-items`). No boxes, no dividers.
+- Label column: label in a 64px left column (`--fs-s` gray), content on the right in `--fs-m`; text items 16px apart (`.text-items`), price lines 8px apart (`.facts`). No boxes, no dividers.
+- Basic facts of a tea or a session are a two-column table with thin lines (`factGridHTML`): the label in gray above, the value under it. A long value takes the whole row; short ones are paired by pulling the next short one forward.
 - Choose spacing by role (2026-12-22 and again 2026-12-30, the owner found it too cramped): 16px inside cards and opened content, 16px or more between different groups (card → card), 4–8px between lines of one group (up to 12px for paragraphs and bullets). When in doubt take the larger step.
 - Spacing: 24px between the parts of an opened tea (photo → 내 평가 → facts → text → inner rows), 16px in an opened note. Ending in text → 16px bottom. Ending in a list of rows (inner ＋ rows) → no extra bottom space.
 - Names of 사전 notes inside any text are shown in accent color only (no bold) and open the note (`linkAllNotes`): longer name wins (also over a shorter name inside it), a note never links to itself, each note once per block, names under two characters never match, and a two-character name is skipped when a letter comes right before it. Never add an alias that is also an ordinary word or part of one (차이, 집게, 경매): it would turn accent-colored everywhere. 다류 and 산지 facts use their own one-kind matching.
@@ -276,8 +275,8 @@ In order, skipping parts with no data:
 
 The owner asked for a big dictionary like the wine log's, with everything about tea and many photos (2026-12-24).
 
-- First card, right under the quiz buttons: 오늘의 차 상식 (`todayCardHTML`), the same shape as the wine log's 오늘의 와인 상식: photo on the left, name · gray line · one-line summary on the right, "다른 상식" on the photo. One note a day from the notes that have a photo, in a fixed shuffled order (`todayNote`), so none comes back until all have been shown. Tapping opens the note in place.
-- Pills with counts: 다류 · 차 이름 · 산지, then one per 개념 group (품종 · 만들기 · 맛과 향 · 우리기 · 다기 · 보이차 · 보관 · 역사와 문화 · 브랜드). 차 이름 and 산지 are split into groups with headings (중국 녹차, 중국 운남 …); 다류 and 개념 pills need none.
+- Right under the quiz buttons: 오늘의 차 상식 (`todayCardHTML`), a heading on the green with a refresh icon (다른 상식) at its right end, and a card with the photo on the left and name · gray line · one-line summary on the right. One note a day from the notes that have a photo, in a fixed shuffled order (`todayNote`), so none comes back until all have been shown. Tapping opens the note in place.
+- Pills with counts: 다류 · 차 이름 · 산지, then one per 개념 group (품종 · 만들기 · 맛과 향 · 우리기 · 다기 · 보이차 · 보관 · 역사와 문화 · 브랜드). 차 이름 and 산지 fold by group (see Groups and rows).
 - A collapsed note shows a 48px photo (a sprout drawing when it has none), its name (bold) and under it a gray line: subtitle · "기록 n개" when teas match, with ＋ on the right.
 - Opened: the photo with its credit, up to three more small photos (tap → full screen with name and credit), summary as the first label item (특징 for 다류 · 차 이름 · 산지, 뜻 for 개념), then the details, then the matching teas (다류 · 차 이름 · 산지 · 품종), full card width, newest first: the row date (gray) and the tea name in accent (★ when 소장); tapping opens it in 기록.
 - Detail labels (`tools/check.py` enforces them): 다류 만들기 · 맛 · 우리기 · 대표 · 정보 · 주의; 차 이름 산지 · 만들기 · 맛 · 우리기 · 정보; 산지 환경 · 차 · 정보; 개념 종류 · 설명 · 방법 · 정보. Don't reuse 특징 or 뜻. One or two plain "~다." sentences each.

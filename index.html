@@ -13,6 +13,9 @@
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <title>나의 찻장</title>
+    <!-- 글꼴은 프리텐다드 하나(차 노트와 같은 판). 못 받거나 늦어도 화면은 바로 뜬다 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <style>
 :root {
   color-scheme: light dark;
@@ -50,12 +53,11 @@
   --photo-bg: #ebf0e7;
   --star: #b07f1c;       /* 별: 우린 차의 금빛 */
   --shadow: rgba(16, 36, 25, .2);
-  --serif: "Tearoom Title", "Gowun Batang", "Nanum Myeongjo", "Noto Serif KR", serif; /* 초록 바탕 위의 제목만 */
   --radius: 8px; /* 작은 단추 · 칩 */
   --content-max: 720px;
   --card-radius: 12px; /* 카드 */
   --card-pad: 16px;
-  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   font-size: var(--fs-m);
   line-height: var(--lh-m);
 }
@@ -103,9 +105,9 @@ body {
 }
 button, input, select { font: inherit; letter-spacing: inherit; }
 button { color: inherit; }
-.pill-row button:active, .bottom-nav button:active, .quiz-btn:active, .star-btn:active, .today-next:active, .quiz-next:active, .text-button:active { opacity: .7; }
+.pill-row button:active, .bottom-nav button:active, .quiz-btn:active, .star-btn:active, .tool-btn:active, .icon-btn:active, .float-btn:active, .quiz-next:active, .text-button:active { opacity: .7; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.pill-row button:focus-visible, .quiz-btn:focus-visible, .bottom-nav button:focus-visible, .group-head select:focus-visible, .quiz-close:focus-visible { outline-color: var(--mark); }
+.pill-row button:focus-visible, .quiz-btn:focus-visible, .bottom-nav button:focus-visible, .group-head select:focus-visible, .tool-btn:focus-visible, .icon-btn:focus-visible, .quiz-close:focus-visible { outline-color: var(--mark); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .page {
@@ -113,13 +115,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 104px);
+  padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 136px);
 }
-.page:not(:has(.pill-row)), .page.is-searching { --stick: 0px; }
+.page:not(:has(.pill-row)) { --stick: 0px; }
 
-/* 화면 맨 위 제목: 가운데, 명조. 위에 고정하지 않는다 */
+/* 화면 맨 위 제목: 가운데. 위에 고정하지 않는다 */
 .brand-row { padding: 16px 0 12px; text-align: center; }
-.brand-row h1 { margin: 0; padding-left: .12em; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .12em; }
+.brand-row h1 { margin: 0; padding-left: .04em; color: var(--on-bg); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .04em; }
 
 /* 검색 */
 .search-box { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 16px; margin-bottom: 8px; background: var(--chip-bg); border-radius: var(--card-radius); color: var(--on-bg-dim); }
@@ -170,30 +172,55 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .pill-row button.active { color: var(--pick-text); font-weight: 700; }
 .pill-row button.active::before { background: var(--pick-bg); }
 .pill-row button.active b { color: inherit; }
+.pill-row button:disabled { color: var(--on-bg-dim); cursor: default; }
+.pill-row button:disabled::before { background: transparent; }
 
 /* 묶음: 초록 바탕 위의 제목(날짜 · 연도 · 산지 …)과 그 아래 흰 카드 한 장 */
 .group + .group { margin-top: 24px; }
-.group-head { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 4px; }
-.group-head h2 { min-width: 0; margin: 0; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; letter-spacing: .02em; }
+.group-head { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 4px 4px; }
+.group-head h2 { min-width: 0; margin: 0; color: var(--on-bg); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; letter-spacing: .02em; }
 .fold-card { overflow: clip; border-radius: var(--card-radius); background: var(--surface); }
 .pill-row + .fold-card { margin-top: 8px; }
 #tab-body > .fold-card:first-child { margin-top: 16px; }
 .sort-control { position: relative; display: flex; align-items: center; margin-left: auto; color: var(--on-bg-dim); }
+.sort-control::before { content: ""; position: absolute; inset: 4px 0; border-radius: var(--radius); background: var(--chip-bg); }
 .sort-control select {
+  position: relative;
   appearance: none;
   min-height: 44px;
-  padding: 0 24px 0 8px;
+  padding: 0 32px 0 12px;
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  color: inherit;
+  color: var(--on-bg);
   font-size: var(--fs-s);
   line-height: var(--lh-s);
-  text-align: right;
   cursor: pointer;
 }
 .sort-control option { background: var(--surface); color: var(--text); }
-.sort-control svg { position: absolute; right: 0; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.sort-control svg { position: absolute; right: 8px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+/* 묶음 목록(차 이름 · 산지): 카드 한 장에 묶음 이름과 개수, 누르면 그 자리에서 펼친다. 펼친 묶음 이름은 알약 줄 아래에 붙는다 */
+.list-tools { display: flex; justify-content: flex-end; }
+.tool-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 0 0 16px; border: 0; background: transparent; color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-s); cursor: pointer; }
+.tool-btn svg, .icon-btn svg, .float-btn svg, .group-row svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--on-bg-dim); cursor: pointer; }
+.note-group { scroll-margin-top: var(--stick); }
+.note-group + .note-group { border-top: 1px solid var(--border); }
+.group-row { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 8px; padding: 12px var(--card-pad); border: 0; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.group-row strong { font-size: var(--fs-m); line-height: var(--lh-s); font-weight: 700; }
+.group-row small { flex: 1; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); font-variant-numeric: tabular-nums; }
+.group-row svg { color: var(--faint); }
+.note-group.open > .group-row { position: sticky; top: var(--stick); z-index: 2; box-shadow: inset 0 -1px 0 var(--border); }
+.note-group.open > .group-row svg { transform: rotate(180deg); }
+/* 검색에서 찾은 말과 그 말이 나온 자리 */
+mark { border-radius: 2px; background: var(--pick-bg); color: var(--pick-text); }
+.row-snip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; color: var(--text); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
+.row-snip span { color: var(--dim); }
+/* 떠 있는 단추: 길게 내려갔을 때 맨 위로, 글 속 이름으로 건너왔을 때 뒤로 */
+.float-buttons { position: fixed; z-index: 11; right: max(16px, calc(50vw - var(--content-max) / 2 + 16px)); bottom: calc(env(safe-area-inset-bottom) + 75px); display: flex; gap: 8px; }
+.float-btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 12px var(--shadow), 0 0 0 1px var(--border); color: var(--text); cursor: pointer; }
+.float-btn.to-top { display: none; }
+.is-down .float-btn.to-top { display: grid; }
 .no-results { padding: 32px var(--card-pad); text-align: center; color: var(--dim); }
 .no-results p { margin: 0 0 4px; }
 .text-button { min-height: 44px; border: 0; background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; padding: 0 8px; }
@@ -294,6 +321,12 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .facts > div, .text-items > div { min-width: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: baseline; }
 .facts dt, .text-items dt { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); word-break: keep-all; }
 .facts dd, .text-items dd { margin: 0; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
+/* 차의 기본 정보: 두 칸씩 나란한 표(이름은 위에 회색, 값은 아래). 긴 값과 혼자 남는 칸은 한 줄을 다 쓴다 */
+.fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--border); }
+.fact-grid > div { min-width: 0; padding: 12px 16px; background: var(--surface); }
+.fact-grid > .is-wide { grid-column: 1 / -1; }
+.fact-grid dt { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
+.fact-grid dd { margin: 0; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
 .text-items { display: grid; gap: 16px; margin: 0; }
 .note-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .note-list li { position: relative; padding-left: 12px; white-space: pre-wrap; }
@@ -366,23 +399,18 @@ img[data-tries] { opacity: 0; } /* 다시 부르는 동안 깨진 그림 표시�
 
 /* 사전 맨 위: 오늘의 차 상식. 접히면 왼쪽 사진(카드 높이 가득) + 오른쪽 이름 · 한 줄 설명, 펼치면 펼친 노트와 같은 내용 */
 .today-card { position: relative; margin-bottom: 16px; }
-.today-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 0 var(--card-pad); color: var(--accent); font-size: var(--fs-s); line-height: var(--lh-s); }
-.today-next { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); cursor: pointer; }
-.today-head { width: 100%; min-height: 44px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 0 var(--card-pad) 16px; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.today-head { width: 100%; min-height: 44px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px var(--card-pad); border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
 .today-copy { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .today-copy strong { font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; overflow-wrap: anywhere; }
 .today-copy small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .today-summary { flex: 0 0 100%; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
-.today-card.has-photo .today-head { display: grid; grid-template-columns: minmax(112px, 40%) minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 192px; padding: 0; }
+.today-card.has-photo .today-head { display: grid; grid-template-columns: minmax(112px, 40%) minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 176px; padding: 0; }
 .today-photo { position: relative; background: var(--photo-bg); }
 .today-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .today-card.has-photo .today-copy { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 0; padding: 16px; }
-.today-kicker { margin-bottom: 8px; padding-right: 28px; color: var(--accent); font-size: var(--fs-s); line-height: var(--lh-s); }
+.today-card.has-photo .today-copy strong { padding-right: 28px; }
 .today-card.has-photo .today-summary { flex: none; margin-top: 8px; }
 .today-card.has-photo .fold-sign { position: absolute; right: 16px; top: 16px; }
-.today-next.on-photo { position: absolute; z-index: 1; left: 0; bottom: 0; padding: 0 16px 0 24px; color: #fff; }
-.today-next.on-photo::before { content: ""; position: absolute; z-index: -1; inset: 4px 4px 12px 12px; border-radius: 999px; background: rgba(16, 28, 21, .66); }
-.today-next.on-photo { padding-bottom: 8px; }
 
 /* 오늘의 퀴즈: 사전 맨 위 반씩 나눈 버튼 둘(아이콘 + 굵은 이름 + 아래 줄)과 화면 전체를 덮는 창. 와인 노트와 같은 모양, 색은 찻장 것 */
 .quiz-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
@@ -399,7 +427,7 @@ img[data-tries] { opacity: 0; } /* 다시 부르는 동안 깨진 그림 표시�
 .quiz-sheet { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: var(--bg); color: var(--text); }
 .quiz-inner { max-width: 560px; margin: 0 auto; padding: 12px 16px 32px; }
 .quiz-bar { min-height: 44px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
-.quiz-bar h2 { min-width: 0; flex: 1; margin: 0; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .04em; }
+.quiz-bar h2 { min-width: 0; flex: 1; margin: 0; color: var(--on-bg); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: .04em; }
 .quiz-count { color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-s); font-variant-numeric: tabular-nums; }
 .quiz-close { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--on-bg); cursor: pointer; }
 .quiz-close svg { width: 22px; height: 22px; }
@@ -445,7 +473,7 @@ button.quiz-other b { color: var(--accent); }
 .quiz-sum div:first-child { border-left: 0; }
 .quiz-sum b { display: block; font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
 .quiz-sum span { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
-.quiz-h { margin: 32px 4px 12px; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; letter-spacing: .02em; }
+.quiz-h { margin: 32px 4px 12px; color: var(--on-bg); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; letter-spacing: .02em; }
 .quiz-empty { margin: 0 4px; color: var(--on-bg-dim); font-size: var(--fs-s); line-height: var(--lh-s); }
 .quiz-list { overflow: clip; }
 .quiz-list > * { border: 0; border-top: 1px solid var(--border); }
@@ -534,7 +562,7 @@ button.quiz-row, .quiz-day { cursor: pointer; }
 
 /* 불러오는 중 · 실패 */
 .state-panel { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 44px 16px; }
-.state-panel h2 { margin: 12px 0 16px; color: var(--on-bg); font-family: var(--serif); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
+.state-panel h2 { margin: 12px 0 16px; color: var(--on-bg); font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
 .state-panel p { margin: 0; color: var(--on-bg-dim); }
 .primary-button { min-height: 48px; border: 0; border-radius: var(--radius); background: var(--pick-bg); color: var(--pick-text); font-weight: 700; padding: 0 16px; cursor: pointer; }
 .loader { width: 28px; height: 28px; border: 2px solid var(--line-on-bg); border-top-color: var(--mark); border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 8px; }
@@ -588,9 +616,10 @@ button.quiz-row, .quiz-day { cursor: pointer; }
     --panel-w: calc(var(--page-w) - 32px - var(--list-w) - var(--panel-gap));
   }
   .search-box, #tab-body { width: var(--list-w); }
+  .float-buttons { right: auto; left: calc(50vw - min(100vw, var(--content-max)) / 2 + var(--list-w)); transform: translateX(-100%); }
   .pill-row { max-width: calc(var(--list-w) + 32px); }
   /* 보여 줄 줄이 하나도 없으면(빈 찻장, 결과 없는 검색) 칸을 나누지 않는다 */
-  #tab-body:not(:has(.tea-item, .note-item)), .page:not(:has(.tea-item, .note-item)) .search-box { width: auto; }
+  #tab-body:not(:has(.tea-item, .note-item, .note-group)), .page:not(:has(.tea-item, .note-item, .note-group)) .search-box { width: auto; }
   .today-card.has-photo .fold-sign { display: none; }
   /* 고른 줄은 늘 하나 있으니, 줄마다의 ＋ · － 표시는 안쪽 줄에만 둔다 */
   .tea-row .fold-sign, .note-item > .fold-row .fold-sign { display: none; }
@@ -619,11 +648,6 @@ button.quiz-row, .quiz-day { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .loader, .pull-refresh[data-state="loading"] .pull-refresh-icon { animation: none; }
 }
-    </style>
-    <style id="title-font">
-/* 제목 글꼴: 고운바탕(Gowun Batang Bold, SIL OFL 1.1). 아래 글자만 들어 있다. 다시 만들기: python3 tools/title_font.py */
-/* 글자: %(),./0123456789·가강개건계곳광국그기꽃나난남내년념녹늘니다단답대도동라랑러록롱류륙률름리린마만많못문밖백별복본분불산세소스습신안야오와용우운원월의이인일장절정제종중즈지차찻카퀴틀한했향홍황휘흑 */
-@font-face { font-family: "Tearoom Title"; font-weight: 700; src: url(data:font/woff2;base64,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) format("woff2"); }
     </style>
   </head>
   <body>
@@ -684,6 +708,10 @@ const ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l
 const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>';
 const ICON_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 15c2.2-4 2.2-8 0-12-2.2 4-2.2 8 0 12ZM12 17.5c-.7-4.3-3.3-6.7-8-7 .7 4.3 3.3 6.7 8 7ZM12 17.5c.7-4.3 3.3-6.7 8-7-.7 4.3-3.3 6.7-8 7Z" /></svg>'; /* 새순: 싹 하나에 잎 둘 */
+const ICON_UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>';
+const ICON_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>';
+const ICON_UNFOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5" /></svg>';
+const ICON_FOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5" /></svg>';
 const ICON_REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg>';
 
 /* ================= 사전 (data/notes.json) ================= */
@@ -1182,6 +1210,26 @@ document.addEventListener("keydown", function (event) {
 /* ================= 공통 조각 ================= */
 function factHTML(label, inner) { return "<div><dt>" + esc(label) + "</dt><dd>" + inner + "</dd></div>"; }
 function factsHTML(rows) { return rows.length ? '<dl class="facts">' + rows.join("") + "</dl>" : ""; }
+/* 값의 폭을 어림한다: 한글 · 한자는 1, 영어 · 숫자는 반쯤 */
+function textWidth(html) {
+  return Array.from(html.replace(/<[^>]+>/g, "").replace(/&[^;]+;/g, "x")).reduce(function (w, c) { return w + (c.charCodeAt(0) < 0x2000 ? 0.55 : 1); }, 0);
+}
+/* rows: [이름, 값 HTML]. 긴 값은 한 줄을 다 쓰고, 짧은 값은 뒤에서 짝을 당겨 와 두 칸씩 놓는다. 끝내 짝이 없으면 한 줄을 다 쓴다 */
+function factGridHTML(rows) {
+  const left = rows.map(function (r) { return { row: r, wide: textWidth(r[1]) > 9 }; });
+  const cells = [];
+  while (left.length) {
+    const cell = left.shift();
+    cells.push(cell);
+    if (cell.wide) continue;
+    const mate = left.findIndex(function (x) { return !x.wide; });
+    if (mate === -1) cell.wide = true;
+    else cells.push(left.splice(mate, 1)[0]);
+  }
+  return cells.length ? '<dl class="fact-grid">' + cells.map(function (c) {
+    return "<div" + (c.wide ? ' class="is-wide"' : "") + "><dt>" + esc(c.row[0]) + "</dt><dd>" + c.row[1] + "</dd></div>";
+  }).join("") + "</dl>" : "";
+}
 function textItemsHTML(rows) {
   return rows.length ? '<dl class="text-items">' + rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : "";
 }
@@ -1210,8 +1258,8 @@ function rowHTML(opts) {
   return '<article class="tea-item' + (opts.open ? " open" : "") + '" id="' + opts.domId + '">'
     + '<div class="tea-head' + (opts.side || opts.open ? " has-side" : "") + '"><button class="tea-row" data-action="' + opts.action + '" data-id="' + esc(opts.id) + '" aria-expanded="' + opts.open + '">'
     + thumbHTML(tea)
-    + '<span class="tea-row-copy"><strong class="tea-row-name">' + esc(teaTitle(tea)) + (!starsReady && opts.mark && owned ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</strong>"
-    + '<span class="tea-row-meta">' + esc(teaMeta(tea)) + "</span>"
+    + '<span class="tea-row-copy"><strong class="tea-row-name">' + hl(teaTitle(tea)) + (!starsReady && opts.mark && owned ? '<span class="own-mark" role="img" aria-label="소장">★</span>' : "") + "</strong>"
+    + '<span class="tea-row-meta">' + hl(teaMeta(tea)) + "</span>" + (opts.open ? "" : snipHTML(opts.snip))
     + (original && opts.open ? '<span class="tea-row-orig">' + esc(original) + "</span>" : "") + "</span>"
     + '<span class="tea-row-side">' + (opts.side ? '<span class="tea-row-date">' + esc(opts.side) + "</span>" : "")
     + (opts.open ? '<span class="fold-sign">' + ICON_MINUS + "</span>" : "") + "</span>"
@@ -1259,7 +1307,7 @@ function teaRating(tea) { const s = latestRated(tea); return s && hasValue(s.rat
 function teaRowHTML(tea, side, mark) {
   return rowHTML({
     tea: tea, id: tea.id, domId: "tea-" + tea.id, action: "toggle-tea",
-    open: openIdBy[activeTab] === String(tea.id), side: side || "", mark: mark && isOwned(tea),
+    open: openIdBy[activeTab] === String(tea.id), side: side || "", mark: mark && isOwned(tea), snip: hlQuery ? teaSnip(tea) : null,
     body: function () { return teaBodyHTML(tea); }
   });
 }
@@ -1274,12 +1322,12 @@ function sessionInner(s, withMine) {
     html += '<div class="tea-mine">' + (hasValue(s.rating) ? starsHTML(s.rating) : "") + (s.my_comment ? "<p>" + linkAllNotes(s.my_comment, linkContext()) + "</p>" : "") + "</div>";
   }
   const facts = [];
-  if (s.place) facts.push(factHTML("장소", esc(s.place)));
-  if (hasValue(s.amount_g)) facts.push(factHTML("양", esc(s.amount_g) + "g"));
-  if (hasValue(s.water_temp)) facts.push(factHTML("물 온도", esc(s.water_temp) + "도"));
-  if (s.teaware) facts.push(factHTML("다기", linkAllNotes(s.teaware, linkContext())));
-  if (s.steeping) facts.push(factHTML("우림", esc(s.steeping)));
-  html += factsHTML(facts);
+  if (s.place) facts.push(["장소", esc(s.place)]);
+  if (hasValue(s.amount_g)) facts.push(["양", esc(s.amount_g) + "g"]);
+  if (hasValue(s.water_temp)) facts.push(["물 온도", esc(s.water_temp) + "도"]);
+  if (s.teaware) facts.push(["다기", linkAllNotes(s.teaware, linkContext())]);
+  if (s.steeping) facts.push(["우림", esc(s.steeping)]);
+  html += factGridHTML(facts);
   const ctx = linkContext();
   const notes = [];
   if (s.aroma) notes.push(["향", linkAllNotes(s.aroma, ctx)]);
@@ -1313,23 +1361,23 @@ function teaBodyHTML(tea) {
   /* 기록은 산 뒤에 남기니, 맨 앞은 산 값과 적정가격 */
   const unit = per100g(tea);
   const bought = [hasValue(tea.price_krw) ? formatWon(tea.price_krw) + (unit ? "(100g당 " + formatWon(unit) + ")" : "") : "", tea.purchase_place || ""].filter(Boolean).join(" · ");
-  if (bought) facts.push(factHTML("구매", esc(bought)));
-  if (fairPrice) facts.push(factHTML("적정가격", linkAllNotes(fairPrice, linkContext())));
-  if (tea.producer) facts.push(factHTML("생산자", esc(tea.producer)));
-  if (typeLabel(tea)) facts.push(factHTML("다류", linkNotesInText(typeLabel(tea), "types")));
+  if (bought) facts.push(["구매", esc(bought)]);
+  if (fairPrice) facts.push(["적정가격", linkAllNotes(fairPrice, linkContext())]);
+  if (tea.producer) facts.push(["생산자", esc(tea.producer)]);
+  if (typeLabel(tea)) facts.push(["다류", linkNotesInText(typeLabel(tea), "types")]);
   const place = [tea.country, tea.region].filter(Boolean).join(" · ");
-  if (place) facts.push(factHTML("산지", linkNotesInText(place, "regions")));
-  if (tea.cultivar) facts.push(factHTML("품종", linkAllNotes(tea.cultivar, linkContext())));
-  if (tea.year) facts.push(factHTML("연도", esc(tea.year)));
-  if (tea.weight_g) facts.push(factHTML("무게", esc(tea.weight_g) + "g"));
+  if (place) facts.push(["산지", linkNotesInText(place, "regions")]);
+  if (tea.cultivar) facts.push(["품종", linkAllNotes(tea.cultivar, linkContext())]);
+  if (tea.year) facts.push(["연도", esc(tea.year)]);
+  if (tea.weight_g) facts.push(["무게", esc(tea.weight_g) + "g"]);
   /* 소장 여부는 줄의 ★ 아이콘이 보여 준다. 다 마신 차만 글로 적는다 */
   const owned = isOwned(tea);
-  if (!owned && isFinished(tea)) facts.push(factHTML("소장", "다 마심"));
-  if (owned && tea.remaining) facts.push(factHTML("남은 양", esc(tea.remaining)));
+  if (!owned && isFinished(tea)) facts.push(["소장", "다 마심"]);
+  if (owned && tea.remaining) facts.push(["남은 양", esc(tea.remaining)]);
   /* 시음일: 마신 날들(최근 먼저), 마신 기록이 없으면 기록한 날 */
-  if (sessions.length) facts.push(factHTML("시음일", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))));
-  else if (tea.created_at) facts.push(factHTML("시음일", esc(formatDate(String(tea.created_at).slice(0, 10)))));
-  html += factsHTML(facts);
+  if (sessions.length) facts.push(["시음일", esc(sessions.map(function (x) { return formatDate(x.s.date); }).join(" · "))]);
+  else if (tea.created_at) facts.push(["시음일", esc(formatDate(String(tea.created_at).slice(0, 10)))]);
+  html += factGridHTML(facts);
   /* 특징, 그 아래 참고(조사한 사실들)를 기본 정보 맨 아래에 바로 보인다 */
   const about = [];
   if (tea.features) about.push(["특징", linkAllNotes(tea.features, linkContext())]);
@@ -1509,7 +1557,7 @@ function noteItemHTML(note) {
   return '<article class="note-item' + (isOpen ? " open" : "") + '" id="note-' + note.id + '">'
     + '<button class="fold-row" data-action="toggle-note" data-id="' + note.id + '" aria-expanded="' + isOpen + '">'
     + noteThumbHTML(note)
-    + '<span class="fold-row-copy"><strong>' + esc(note.title) + "</strong>" + (summary ? "<small>" + esc(summary) + "</small>" : "") + "</span>"
+    + '<span class="fold-row-copy"><strong>' + hl(note.title) + "</strong>" + (summary ? "<small>" + hl(summary) + "</small>" : "") + (hlQuery && !isOpen ? snipHTML(noteSnip(note)) : "") + "</span>"
     + '<span class="fold-sign">' + (isOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
     + (isOpen ? noteContentHTML(note, linked) : "")
     + "</article>";
@@ -1540,22 +1588,21 @@ function todaySub(note) {
 function todayCardHTML() {
   const note = todayNote();
   if (!note) return "";
+  const head = '<div class="group-head"><h2>오늘의 차 상식</h2><button type="button" class="icon-btn" data-action="today-next" aria-label="다른 상식">' + ICON_REFRESH + "</button></div>";
   const copy = '<strong id="today-title">' + esc(note.title) + "</strong><small>" + esc(todaySub(note)) + "</small>";
   /* 가로로 넓은 화면에서는 펼친 내용이 오른쪽 칸에 나오니 카드는 접힌 모양 그대로 둔다 */
   const folded = !todayOpen || wideQuery.matches;
   if (folded && !missingImages.has(note.image.url)) {
     const large = largePhoto(note.image);
-    return '<section class="fold-card today-card has-photo' + (todayOpen ? " open" : "") + '" aria-labelledby="today-title">'
+    return head + '<section class="fold-card today-card has-photo' + (todayOpen ? " open" : "") + '" aria-labelledby="today-title">'
       + '<button type="button" class="today-head" data-action="toggle-today" aria-expanded="' + todayOpen + '">'
       + '<span class="today-photo"><img src="' + esc(missingImages.has(large) ? note.image.url : large) + '" data-base="' + esc(note.image.url) + '" decoding="async" alt=""'
       + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " /></span>"
-      + '<span class="today-copy"><span class="today-kicker">오늘의 차 상식</span>' + copy + '<span class="today-summary">' + esc(note.summary) + "</span></span>"
+      + '<span class="today-copy">' + copy + '<span class="today-summary">' + esc(note.summary) + "</span></span>"
       + '<span class="fold-sign">' + ICON_PLUS + "</span></button>"
-      + '<button type="button" class="today-next on-photo" data-action="today-next">다른 상식</button>'
       + (todayOpen ? noteContentHTML(note, linkedTeasFor(note)) : "") + "</section>";
   }
-  return '<section class="fold-card today-card' + (todayOpen ? " open" : "") + '" aria-labelledby="today-title">'
-    + '<div class="today-label"><span>오늘의 차 상식</span><button type="button" class="today-next" data-action="today-next">다른 상식</button></div>'
+  return head + '<section class="fold-card today-card' + (todayOpen ? " open" : "") + '" aria-labelledby="today-title">'
     + '<button type="button" class="today-head" data-action="toggle-today" aria-expanded="' + todayOpen + '">'
     + '<span class="today-copy">' + copy + (todayOpen ? "" : '<span class="today-summary">' + esc(note.summary) + "</span>") + "</span>"
     + '<span class="fold-sign">' + (todayOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
@@ -1577,6 +1624,19 @@ document.addEventListener("error", function (event) {
     else render({ keepScroll: true });
   });
 }, true);
+/* 펼친 묶음들 "teas/중국 녹차". 처음에는 모두 접혀 있다 */
+let openGroups = new Set();
+function groupKey(note) { return note.kind + "/" + note.group; }
+function noteGroupsOf(notes) {
+  if (!notes.length || (notes[0].kind !== "teas" && notes[0].kind !== "regions")) return null;
+  const groups = [];
+  notes.forEach(function (note) {
+    let g = groups.find(function (x) { return x.name === note.group; });
+    if (!g) groups.push(g = { name: note.group, key: groupKey(note), notes: [] });
+    g.notes.push(note);
+  });
+  return groups;
+}
 function notesBodyHTML() {
   if (notesFailed) {
     return '<div class="fold-card"><div class="no-results"><p>사전을 불러오지 못했습니다.</p><button class="text-button" data-action="retry-load">다시 시도</button></div></div>';
@@ -1586,16 +1646,16 @@ function notesBodyHTML() {
     const on = p.key === pill.key;
     return '<button type="button" data-action="note-kind" data-kind="' + esc(p.key) + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(p.label) + "</span><b>" + p.notes.length + "</b></button>";
   }).join("") + "</div>";
-  /* 묶음마다 제목과 카드 한 장. 개념은 묶음 이름이 알약에 있으니 제목을 두지 않는다 */
-  const groups = [];
-  pill.notes.forEach(function (note) {
-    const name = note.kind === "basics" ? "" : note.group;
-    if (!groups.length || groups[groups.length - 1].name !== name) groups.push({ name: name, items: [] });
-    groups[groups.length - 1].items.push(noteItemHTML(note));
-  });
-  return html + groups.map(function (g) {
-    return g.name ? groupHTML(g.name, "", g.items.join("")) : '<div class="fold-card">' + g.items.join("") + "</div>";
-  }).join("");
+  /* 차 이름 · 산지는 묶음(중국 녹차, 중국 운남 …)마다 접었다 펴고, 다류 · 개념은 바로 늘어놓는다 */
+  const groups = noteGroupsOf(pill.notes);
+  if (!groups) return html + '<div class="fold-card">' + pill.notes.map(function (n) { return noteItemHTML(n); }).join("") + "</div>";
+  const all = groups.every(function (g) { return openGroups.has(g.key); });
+  return html + '<div class="list-tools"><button type="button" class="tool-btn" data-action="toggle-groups" data-open="' + !all + '">' + (all ? "전체 접기" + ICON_FOLD : "전체 펼치기" + ICON_UNFOLD) + "</button></div>"
+    + '<div class="fold-card">' + groups.map(function (g, i) {
+      const open = openGroups.has(g.key);
+      return '<section class="note-group' + (open ? " open" : "") + '" id="note-group-' + i + '"><button type="button" class="group-row" data-action="toggle-group" data-group="' + esc(g.key) + '" aria-expanded="' + open + '"><strong>' + esc(g.name) + "</strong><small>" + g.notes.length + "</small>" + ICON_DOWN + "</button>"
+        + (open ? g.notes.map(function (n) { return noteItemHTML(n); }).join("") : "") + "</section>";
+    }).join("") + "</div>";
 }
 
 /* ================= 오늘의 퀴즈 =================
@@ -1999,48 +2059,119 @@ function quizSyncStart() {
 
 /* ================= 통합 검색 ================= */
 function isSearching() { return Boolean(searchText.trim()); }
-function teaMatches(tea, needle) {
-  const own = teaSessions(tea).map(function (s) { return [s.date, s.place, s.teaware, s.steeping, s.aroma, s.taste, s.liquor, s.leaves, s.my_comment, s.personal_notes].join(" "); });
-  return [tea.name, tea.name_ko, tea.producer, typeLabel(tea), tea.country, tea.region, tea.cultivar, tea.year, tea.form, tea.purchase_place, tea.features, tea.aroma, tea.taste, tea.finish, tea.info_notes, tea.buy_verdict].concat(own)
-    .join(" ").toLocaleLowerCase("ko-KR").includes(needle);
+/* 찾는 말: 띄어 쓴 말을 붙인 것(joined)과 하나씩(words). '빙도노채'로 '빙도 노채'를 찾고, '부생반일 2024'처럼 여러 말이면 모두 든 것을 찾는다 */
+function searchQuery(text) {
+  const words = text.trim().split(/\s+/).map(normalizeText).filter(Boolean);
+  return { joined: normalizeText(text), words: words, terms: Array.from(new Set([normalizeText(text)].concat(words))).filter(Boolean) };
 }
-/* 0: 이름이 같다, 1: 이름에 들어 있다, 2: 한 줄 설명에 있다, 3: 자세한 설명에 있다, -1: 없다 */
-function noteMatchRank(note, needle) {
+/* 차의 글을 [이름표, 글]로. 앞의 넷은 이름처럼 문장부호를 무시하고 찾는다 */
+function teaTexts(tea) {
+  const rows = [["", tea.name_ko], ["", tea.name], ["생산자", tea.producer], ["", teaMeta(tea)], ["산지", [tea.country, tea.region].join(" ")], ["품종", tea.cultivar], ["연도", tea.year], ["", tea.form], ["구매", tea.purchase_place],
+    ["특징", tea.features], ["향", tea.aroma], ["맛", tea.taste], ["여운", tea.finish]];
+  textBullets(tea.info_notes).forEach(function (t) { rows.push(["참고", t]); });
+  textBullets(tea.buy_verdict).forEach(function (t) { rows.push(["가격", t]); });
+  teaSessions(tea).forEach(function (s) {
+    [["한줄평", s.my_comment], ["메모", s.personal_notes], ["장소", s.place], ["다기", s.teaware], ["우림", s.steeping], ["향", s.aroma], ["맛", s.taste], ["수색", s.liquor], ["엽저", s.leaves], ["", s.date]].forEach(function (r) { rows.push(r); });
+  });
+  return rows.filter(function (r) { return r[1]; });
+}
+function teaMatches(tea, q) {
+  const texts = teaTexts(tea);
+  const has = function (w) { return texts.some(function (r, i) { return textIncludes(r[1], w) || (i < 4 && normalizeText(r[1]).includes(w)); }); };
+  return has(q.joined) || (q.words.length > 1 && q.words.every(has));
+}
+/* 0: 이름이 같다, 1: 이름에 들어 있다, 2: 한 줄 설명에 있다, 3: 자세한 설명에 있다, 4: 여러 말이 나뉘어 들어 있다, -1: 없다 */
+function noteMatchRank(note, q) {
   const names = [note.title, note.subtitle].concat(note.aliases).map(normalizeText);
-  if (names.indexOf(needle) !== -1) return 0;
-  if (names.some(function (n) { return n.includes(needle); })) return 1;
-  if (textIncludes(note.summary, needle)) return 2;
-  return note.details.some(function (d) { return textIncludes(d[1], needle); }) ? 3 : -1;
+  const inNames = function (w) { return names.some(function (n) { return n.includes(w); }); };
+  const inDetails = function (w) { return note.details.some(function (d) { return textIncludes(d[1], w); }); };
+  if (names.indexOf(q.joined) !== -1) return 0;
+  if (inNames(q.joined)) return 1;
+  if (textIncludes(note.summary, q.joined)) return 2;
+  if (inDetails(q.joined)) return 3;
+  return q.words.length > 1 && q.words.every(function (w) { return inNames(w) || textIncludes(note.summary, w) || inDetails(w); }) ? 4 : -1;
 }
 /* 글 속에서 찾기: 띄어쓰기는 무시하되 문장부호를 넘어 이어 붙지는 않는다("전홍, 인도"에서 '홍인'이 나오지 않게) */
 function textIncludes(text, needle) {
   return String(text).split(/[.,·;:()'"]+/).some(function (part) { return normalizeText(part).includes(needle); });
 }
-function searchResultsHTML() {
-  const query = searchText.trim();
-  const needle = query.toLocaleLowerCase("ko-KR");
-  const noteNeedle = normalizeText(query);
-  let html = "";
-  const hits = teas.filter(function (t) { return teaMatches(t, needle); }).sort(byRecent);
-  if (hits.length) {
-    html += groupHTML("기록 · " + hits.length + "개", "", hits.map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }).join(""));
-  }
-  noteKinds.forEach(function (kind) {
-    const found = (noteNeedle ? noteCollections[kind.key] || [] : []).map(function (n, i) { return { n: n, i: i, rank: noteMatchRank(n, noteNeedle) }; })
-      .filter(function (x) { return x.rank !== -1; })
-      .sort(function (a, b) { return a.rank - b.rank || a.i - b.i; })
-      .map(function (x) { return x.n; });
-    if (!found.length) return;
-    html += groupHTML(kind.label + " · " + found.length + kind.unit, "", found.map(noteItemHTML).join(""));
+/* 글에서 찾은 말의 자리 [처음, 끝]들 */
+function matchSpans(text, terms) {
+  const at = [];
+  let flat = "";
+  String(text).split("").forEach(function (c, i) {
+    if (/[\s\-_/]/.test(c)) return;
+    flat += /[.,·;:()'"]/.test(c) ? "\u0000" : c.toLocaleLowerCase("ko-KR").charAt(0);
+    at.push(i);
   });
-  if (!html) html = '<div class="fold-card"><div class="no-results"><p>일치하는 결과가 없습니다.</p><button class="text-button" data-action="clear-search">검색어 지우기</button></div></div>';
-  return html;
+  const spans = [];
+  terms.forEach(function (w) { for (let p = flat.indexOf(w); p !== -1; p = flat.indexOf(w, p + w.length)) spans.push([at[p], at[p + w.length - 1] + 1]); });
+  return spans.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; }).filter(function (x, i, all) { return !all.slice(0, i).some(function (y) { return x[0] < y[1]; }); });
+}
+let hlQuery = null; /* 검색 결과를 그리는 동안만: 찾은 말에 색을 깐다 */
+function hl(text) {
+  if (!hlQuery) return esc(text);
+  const t = String(text);
+  let out = "", from = 0;
+  matchSpans(t, hlQuery.terms).forEach(function (x) { out += esc(t.slice(from, x[0])) + "<mark>" + esc(t.slice(x[0], x[1])) + "</mark>"; from = x[1]; });
+  return out + esc(t.slice(from));
+}
+/* 줄에 보이는 이름과 회색 줄에 없는 말이 있으면, 그 말이 가장 많이 든 글을 한 토막 보여 준다: [이름표, 글] */
+function pickSnip(shown, texts) {
+  const inText = function (t, w) { return matchSpans(t, [w]).length > 0; };
+  if (shown.some(function (t) { return inText(t, hlQuery.joined); })) return null;
+  const missing = hlQuery.words.filter(function (w) { return !shown.some(function (t) { return inText(t, w); }); });
+  let best = null, score = 0;
+  if (missing.length) texts.forEach(function (r) {
+    const n = (inText(r[1], hlQuery.joined) ? 10 : 0) + missing.filter(function (w) { return inText(r[1], w); }).length;
+    if (n > score) { best = r; score = n; }
+  });
+  return best;
+}
+function teaSnip(tea) { return pickSnip([teaTitle(tea), teaMeta(tea)], teaTexts(tea)); }
+function noteSnip(note) {
+  const kind = noteKinds.find(function (k) { return k.key === note.kind; });
+  return pickSnip([note.title, note.subtitle], note.aliases.map(function (a) { return ["다른 이름", a]; }).concat([[kind.summaryLabel, note.summary]], note.details));
+}
+function snipHTML(row) {
+  if (!row) return "";
+  const text = String(row[1]);
+  const x = matchSpans(text, hlQuery.terms)[0];
+  let from = Math.max(0, x[0] - 20);
+  if (from) from = Math.min(x[0], text.indexOf(" ", from) + 1 || from);
+  return '<span class="row-snip">' + (row[0] ? "<span>" + esc(row[0]) + " · </span>" : "") + (from ? "…" : "") + hl(text.slice(from)) + "</span>";
+}
+let searchKind = "all"; /* 검색 결과에서 고른 알약: all | records | types | teas | regions | basics */
+function searchResultsHTML() {
+  const q = searchQuery(searchText);
+  if (!q.joined) q.terms = [];
+  hlQuery = q;
+  const found = [{ key: "records", label: "기록", unit: "개", rows: q.joined ? teas.filter(function (t) { return teaMatches(t, q); }).sort(byRecent).map(function (t) { return teaRowHTML(t, shortDate(recordDate(t), true), true); }) : [] }]
+    .concat(noteKinds.map(function (kind) {
+      const list = (q.joined ? noteCollections[kind.key] || [] : []).map(function (n, i) { return { n: n, i: i, rank: noteMatchRank(n, q) }; })
+        .filter(function (x) { return x.rank !== -1; })
+        .sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
+      return { key: kind.key, label: kind.label, unit: kind.unit, rows: list.map(function (x) { return noteItemHTML(x.n); }) };
+    }));
+  hlQuery = null;
+  const total = found.reduce(function (n, g) { return n + g.rows.length; }, 0);
+  if (!total) return '<div class="fold-card"><div class="no-results"><p>일치하는 결과가 없습니다.</p><button class="text-button" data-action="clear-search">검색어 지우기</button></div></div>';
+  if (searchKind !== "all" && !found.find(function (g) { return g.key === searchKind; }).rows.length) searchKind = "all";
+  const pills = '<div class="pill-row" role="group" aria-label="검색 결과">' + [{ key: "all", label: "전체", rows: { length: total } }].concat(found).map(function (g) {
+    const on = g.key === searchKind;
+    return '<button type="button" data-action="search-kind" data-kind="' + g.key + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"' + (g.rows.length ? "" : " disabled") + "><span>" + g.label + "</span><b>" + g.rows.length + "</b></button>";
+  }).join("") + "</div>";
+  /* 전체에서는 갈래마다 제목을 붙이고, 하나만 고르면 알약이 이름을 말해 주니 카드만 둔다 */
+  return pills + (searchKind === "all"
+    ? found.filter(function (g) { return g.rows.length; }).map(function (g) { return groupHTML(g.label, "", g.rows.join("")); }).join("")
+    : '<div class="fold-card">' + found.find(function (g) { return g.key === searchKind; }).rows.join("") + "</div>");
 }
 
 /* ================= 그리기 ================= */
 const appEl = document.getElementById("app");
 function tabBodyHTML() {
   if (isSearching()) return searchResultsHTML();
+  searchKind = "all";
   if (activeTab === "cabinet") return cabinetBodyHTML();
   if (activeTab === "notes") return notesBodyHTML();
   return recordsBodyHTML();
@@ -2058,6 +2189,9 @@ function stateHTML() {
   return '<main class="page"><section class="state-panel" role="alert"><h2>불러오지 못했습니다</h2>'
     + '<button class="primary-button" data-action="retry-load">다시 시도</button></section></main>';
 }
+let jumped = false; /* 글 속 이름이나 퀴즈에서 건너온 화면인지: 뒤로 단추를 보인다 */
+window.addEventListener("scroll", function () { document.documentElement.classList.toggle("is-down", window.scrollY > 800); }, { passive: true });
+function scrollToTop() { window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
 function render(options) {
   options = options || {};
   const keepY = options.keepScroll ? window.scrollY : null;
@@ -2071,7 +2205,9 @@ function render(options) {
     + '<div class="search-box">' + ICON_SEARCH
     + '<input id="search" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(searchText) + '" aria-label="검색" placeholder="차 · 다류 · 산지 · 개념 검색" />'
     + '<button id="search-clear" data-action="clear-search" aria-label="검색어 지우기"' + (searchText ? "" : " hidden") + ">" + ICON_CLOSE + "</button></div>"
-    + '<div id="tab-body">' + tabBodyHTML() + "</div></main>"
+    + '<div id="tab-body">' + tabBodyHTML() + "</div>"
+    + '<div class="float-buttons">' + (jumped ? '<button type="button" class="float-btn" data-action="go-back" aria-label="뒤로">' + ICON_BACK + "</button>" : "")
+    + '<button type="button" class="float-btn to-top" data-action="to-top" aria-label="맨 위로">' + ICON_UP + "</button></div></main>"
     + bottomNavHTML();
   fillPanel();
   afterRender(appEl);
@@ -2140,7 +2276,7 @@ function bindSearch() {
 function keepInView(el, under) {
   if (!el) return;
   const pills = appEl.querySelector(".pill-row");
-  let stick = pills && !isSearching() ? pills.getBoundingClientRect().bottom : 0;
+  let stick = pills ? pills.getBoundingClientRect().bottom : 0;
   if (under) stick += under.offsetHeight;
   const top = el.getBoundingClientRect().top;
   if (top < stick) window.scrollTo(0, window.scrollY + top - stick);
@@ -2153,7 +2289,7 @@ function here() {
   return {
     tab: activeTab, q: searchText, y: window.scrollY,
     types: Object.assign({}, typeFilterBy), open: Object.assign({}, openIdBy), parts: Array.from(teaOpenSections),
-    kind: notesKind, note: notesOpenId, today: todayOpen
+    kind: notesKind, note: notesOpenId, today: todayOpen, groups: Array.from(openGroups), found: searchKind, jumped: jumped
   };
 }
 function saveHere() { try { history.replaceState(quizOpen ? { quiz: quizHere() } : { app: here() }, ""); } catch (e) {} }
@@ -2172,6 +2308,9 @@ function showState(s) {
   notesKind = s.kind;
   notesOpenId = s.note;
   todayOpen = Boolean(s.today);
+  openGroups = new Set(s.groups || []);
+  searchKind = s.found || "all";
+  jumped = Boolean(s.jumped);
   render({ scrollTo: s.y });
 }
 window.addEventListener("popstate", function (event) {
@@ -2194,6 +2333,7 @@ window.addEventListener("hashchange", function () {
 function switchTab(tab) {
   tabScroll[activeTab] = window.scrollY;
   activeTab = tab;
+  jumped = false;
   searchText = "";
   if (tab !== "notes") { notesOpenId = null; todayOpen = false; }
   teaOpenSections.clear();
@@ -2214,6 +2354,7 @@ function openTea(id) {
   step(function () {
     typeFilterBy.records = "all";
     openIdBy.records = String(id);
+    jumped = true;
     teaOpenSections.clear();
     goTo("records", "tea-" + id);
   });
@@ -2226,6 +2367,8 @@ function showNote(note) {
   notesKind = pillKey(note);
   notesOpenId = note.id;
   todayOpen = false;
+  openGroups.add(groupKey(note));
+  jumped = true;
   goTo("notes", "note-" + note.id);
 }
 
@@ -2238,6 +2381,7 @@ appEl.addEventListener("click", function (event) {
   else if (action === "tab") {
     const tab = target.getAttribute("data-tab");
     if (tab !== activeTab) step(function () { switchTab(tab); });
+    else scrollToTop();
   }
   else if (action === "toggle-tea") {
     if (wideQuery.matches) { if (openIdBy[activeTab] === id) return; notesOpenId = null; firstPicked = ""; }
@@ -2270,6 +2414,25 @@ appEl.addEventListener("click", function (event) {
     notesOpenId = null;
     render({ keepScroll: true });
   }
+  else if (action === "toggle-group") {
+    const key = target.getAttribute("data-group");
+    const closing = openGroups.delete(key);
+    if (!closing) openGroups.add(key);
+    const open = allNotes.find(function (n) { return n.id === notesOpenId; });
+    if (closing && open && groupKey(open) === key) notesOpenId = null;
+    const at = target.parentNode.id;
+    render({ keepScroll: true });
+    keepInView(document.getElementById(at));
+  }
+  else if (action === "toggle-groups") {
+    const opening = target.getAttribute("data-open") === "true";
+    noteGroupsOf(currentPill().notes).forEach(function (g) { if (opening) openGroups.add(g.key); else openGroups.delete(g.key); });
+    if (!opening) notesOpenId = null;
+    render({ keepScroll: true });
+  }
+  else if (action === "search-kind") { searchKind = target.getAttribute("data-kind"); refreshBody(); keepInView(appEl.querySelector(".pill-row + *")); }
+  else if (action === "to-top") scrollToTop();
+  else if (action === "go-back") history.back();
   else if (action === "today-next") {
     todayOffset += 1;
     if (wideQuery.matches) { notesOpenId = null; todayOpen = true; }
