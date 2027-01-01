@@ -235,18 +235,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 mark { border-radius: 2px; background: var(--hl-bg); color: var(--hl-text); }
 .row-snip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; color: var(--text); font-size: var(--fs-s); line-height: var(--lh-s); overflow-wrap: anywhere; }
 .row-snip span { color: var(--dim); }
-/* 홈의 묶음 사이 24px. 폰에서는 두 단이 위아래로 이어진다 */
-.home-col + .home-col { margin-top: 24px; }
-.home-col > .group:last-child .today-card { margin-bottom: 0; }
-/* 홈의 글 카드(오늘의 연대기): 회색 자리 → 굵은 연도 → 글 */
-.home-event { display: block; width: 100%; padding: 16px var(--card-pad); border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
-.home-event small, .home-event strong { display: block; }
-.home-event small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
-.home-event strong { margin: 4px 0; font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; }
-.home-event span { display: block; font-size: var(--fs-m); line-height: var(--lh-m); }
-.home-event:active, .last-note:active { background: var(--tint); }
-.last-note { padding: 16px var(--card-pad); }
-.last-note > svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: var(--faint); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* 연대기(차 노트의 연표와 같은 모양): 볼 역사 고르기 셋 → 시대 알약 → 왼쪽 세로줄에 점을 단 연표.
    서양은 짙은 점, 브랜드는 초록 점, 동양은 빈 점. 연도 옆 회색 글씨로도 알린다 */
 .chr-sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 8px; }
@@ -464,20 +452,21 @@ img[data-tries] { opacity: 0; } /* 다시 부르는 동안 깨진 그림 표시�
 .lightbox-caption small { display: block; font-size: var(--fs-xxs); line-height: var(--lh-xxs); }
 .note-photo figcaption a, .lightbox-caption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; pointer-events: auto; }
 
-/* 사전 맨 위: 오늘의 차 상식. 접히면 왼쪽 사진(카드 높이 가득) + 오른쪽 이름 · 한 줄 설명, 펼치면 펼친 노트와 같은 내용 */
-.today-card { position: relative; margin-bottom: 16px; }
-.today-head { width: 100%; min-height: 44px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px var(--card-pad); border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
-.today-copy { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.today-copy strong { font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; overflow-wrap: anywhere; }
-.today-copy small { color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
-.today-summary { flex: 0 0 100%; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
-.today-card.has-photo .today-head { display: grid; grid-template-columns: minmax(112px, 40%) minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 176px; padding: 0; }
-.today-photo { position: relative; background: var(--photo-bg); }
-.today-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.today-card.has-photo .today-copy { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 0; padding: 16px; }
-.today-card.has-photo .today-copy strong { padding-right: 28px; }
-.today-card.has-photo .today-summary { flex: none; margin-top: 8px; }
-.today-card.has-photo .fold-sign { position: absolute; right: 16px; top: 16px; }
+/* 홈: Today’s Tea 카드 한 장. 머리(오른쪽에 '다른 노트') → 사진 → 이름 · 회색 줄 · 한 줄 설명 · 사진 출처 → '사전에서 보기 →' 줄.
+   가로로 넓은 화면에서는 사진만 오른쪽에 크게 건다(.today-wall) */
+.today-top { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 0 var(--card-pad); border-bottom: 1px solid var(--border); }
+.today-top h2 { margin: 0; font-size: var(--fs-l); line-height: var(--lh-l); font-weight: 700; }
+.today-top .icon-btn { color: var(--dim); }
+.today-photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--photo-bg); }
+.today-body { padding: var(--card-pad); }
+.today-body strong { display: block; font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; overflow-wrap: anywhere; }
+.today-body small { display: block; margin-top: 4px; color: var(--dim); font-size: var(--fs-s); line-height: var(--lh-s); }
+.today-body p { margin: 12px 0 0; font-size: var(--fs-m); line-height: var(--lh-m); overflow-wrap: anywhere; }
+.today-body .today-credit, .today-wall figcaption { font-size: var(--fs-xxs); line-height: var(--lh-xxs); color: var(--dim); }
+.today-credit a, .today-wall a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.today-link { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--card-pad); border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font-size: var(--fs-m); line-height: var(--lh-m); font-weight: 700; text-align: left; cursor: pointer; }
+.today-link::after { content: "→"; color: var(--dim); font-weight: 400; }
+.today-link:active { background: var(--tint); }
 
 /* 오늘의 퀴즈: 사전 맨 위 반씩 나눈 버튼 둘(아이콘 + 굵은 이름 + 아래 줄)과 화면 전체를 덮는 창. 와인 노트와 같은 모양, 색은 찻장 것 */
 .quiz-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
@@ -692,9 +681,13 @@ button.quiz-row, .quiz-day { cursor: pointer; }
   .page:not(.is-full) .search-box, .page:not(.is-full) #tab-body { width: var(--list-w); }
   .page:not(.is-full) .float-buttons { right: auto; left: calc(50vw - min(100vw, var(--content-max)) / 2 + var(--list-w)); transform: translateX(-100%); }
   .page:not(.is-full) .pill-row { max-width: calc(var(--list-w) + 32px); }
-  /* 홈은 두 단, 연대기는 읽기 좋은 폭의 한 단 */
-  .is-home.is-full .home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-  .is-home.is-full .home-col + .home-col { margin-top: 0; }
+  /* 홈은 왼쪽에 퀴즈와 글, 오른쪽에 자르지 않은 사진(한 화면에 들어오는 가장 큰 크기). 연대기는 읽기 좋은 폭의 한 단 */
+  .is-home.is-full .home:has(.today-wall) { display: grid; grid-template-columns: minmax(0, var(--list-w)) minmax(0, 1fr); gap: var(--panel-gap); align-items: start; }
+  .is-home.is-full .home:not(:has(.today-wall)) { max-width: 720px; margin: 0 auto; }
+  .today-wall { --photo-max: max(240px, 100vh - 332px); margin: 16px 0 0; text-align: center; }
+  @supports (height: 100svh) { .today-wall { --photo-max: max(240px, 100svh - 332px); } }
+  .today-wall img { width: auto; max-width: 100%; height: auto; max-height: var(--photo-max); margin: 0 auto; border-radius: 8px; aspect-ratio: auto; }
+  .today-wall figcaption { margin-top: 4px; color: var(--on-bg-dim); }
   .is-history.is-full { --content-max: 760px; }
   /* 보여 줄 줄이 하나도 없으면(빈 찻장, 결과 없는 검색) 칸을 나누지 않는다 */
   .page:not(.is-full) #tab-body:not(:has(.tea-item, .note-item, .note-group)), .page:not(.is-full):not(:has(.tea-item, .note-item, .note-group)) .search-box { width: auto; }
@@ -1088,15 +1081,9 @@ const openIdBy = { home: null, notes: null, history: null, records: null, cabine
 let teaOpenSections = new Set();
 let notesTab = "차"; /* 사전에서 고른 갈래 */
 let notesOpenId = null;
-let todayOffset = 0; /* 오늘의 차 상식에서 '다른 상식'을 누른 횟수(앱을 다시 열면 0) */
-let todayOpen = false; /* 오늘의 차 상식을 펼쳤는지 */
-let eventOffset = 0; /* 오늘의 연대기에서 '다른 연대기'를 누른 횟수 */
+let todayOffset = 0; /* Today’s Tea에서 '다른 노트'를 누른 횟수(앱을 다시 열면 0) */
 let chrOn = new Set(CHR_SIDES); /* 연대기에서 보는 갈래 */
 let chrEra = 0; /* 연대기에서 지금 보는 시대 */
-/* 마지막으로 펼친 노트(이 기기에만): 홈의 이어서 보기 */
-const LAST_NOTE_KEY = "tearoom-last-note";
-function keepLastNote(note) { try { localStorage.setItem(LAST_NOTE_KEY, note.kind + ":" + note.title); } catch (e) {} }
-function lastNote() { try { return noteKeys.get(localStorage.getItem(LAST_NOTE_KEY)) || null; } catch (e) { return null; } }
 
 function getTea(id) { return teas.find(function (t) { return String(t.id) === String(id); }) || null; }
 function teaTitle(tea) { return tea.name_ko || tea.name || ""; }
@@ -1628,7 +1615,7 @@ function photoCreditHTML(photo) {
 function noteThumbHTML(note) {
   return '<span class="note-thumb">' + (note.image ? '<img src="' + esc(smallPhoto(note.image.url)) + '" loading="lazy" decoding="async" alt=""' + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " />" : ICON_LEAF) + "</span>";
 }
-/* 펼친 노트 안쪽: 사진 · 뜻/특징과 설명 · 해당하는 내 기록. 노트 줄과 오늘의 차 상식이 같이 쓴다 */
+/* 펼친 노트 안쪽: 사진 · 뜻/특징과 설명 · 해당하는 내 기록. 노트 줄과 넓은 화면의 오른쪽 칸이 같이 쓴다 */
 function noteContentHTML(note, linked) {
   let html = '<div class="note-content' + (linked.length ? " has-list" : "") + '">';
   const photos = notePhotos(note);
@@ -1667,9 +1654,9 @@ function noteItemHTML(note) {
     + (isOpen ? noteContentHTML(note, linked) : "")
     + "</article>";
 }
-/* ---- 홈: 오늘의 차 상식(와인 노트의 오늘의 와인 상식과 같은 모양) ----
+/* ---- 홈: Today’s Tea(와인 노트의 Today’s Wine과 같은 모양) ----
    사진이 있는 노트를 뒤섞은 순서로 하루에 하나씩 보여 준다. 그날은 늘 같은 노트이고,
-   모두 한 번씩 나올 때까지 같은 노트가 다시 나오지 않는다. '다른 상식'은 멀리 떨어진 노트로 건너뛴다 */
+   모두 한 번씩 나올 때까지 같은 노트가 다시 나오지 않는다. '다른 노트'는 멀리 떨어진 노트로 건너뛴다 */
 function hashText(text) {
   let hash = 2166136261;
   for (let i = 0; i < text.length; i += 1) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
@@ -1679,6 +1666,7 @@ function pickToday(list, nameOf, offset) {
   if (!list.length) return null;
   const pool = list.map(function (x) { return { x: x, order: hashText(nameOf(x)) }; }).sort(function (a, b) { return a.order - b.order; });
   const now = new Date();
+  todayDrawn = now.toDateString();
   const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
   const jump = pool.length % 37 === 0 ? 41 : 37;
   return pool[(day + offset * jump) % pool.length].x;
@@ -1688,25 +1676,34 @@ function todayNote() {
 }
 /* 원어 · 갈래 · 묶음 */
 function todaySub(note) { return [note.subtitle, note.tab, note.group === note.title ? "" : note.group].filter(Boolean).join(" · "); }
+/* 켜 둔 채 날이 바뀌면 그날의 노트로 바꾼다. 다른 앱을 쓰다 돌아왔을 때도 바로 본다 */
+let todayDrawn = "";
+function turnDay() {
+  if (todayDrawn && todayDrawn !== new Date().toDateString() && activeTab === "home" && !isSearching() && loadState === "ready") render({ keepScroll: true });
+}
+window.setInterval(turnDay, 60000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) turnDay(); });
+function todayPhotoHTML(note) {
+  if (missingImages.has(note.image.url)) return "";
+  const large = largePhoto(note.image);
+  return '<div class="today-photo"><img src="' + esc(missingImages.has(large) ? note.image.url : large) + '" data-base="' + esc(note.image.url) + '" decoding="async" alt="' + esc(note.image.caption || note.title) + '"'
+    + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " /></div>";
+}
+/* 넓은 화면의 오른쪽 사진. 사진이 안 뜨면 글만 가운데에 둔다 */
+function todayWallHTML() {
+  const note = wideQuery.matches ? todayNote() : null;
+  const photo = note ? todayPhotoHTML(note) : "";
+  return photo ? '<figure class="today-wall">' + photo + "<figcaption>" + photoCreditHTML(note.image) + "</figcaption></figure>" : "";
+}
 function todayCardHTML() {
   const note = todayNote();
   if (!note) return "";
-  const head = '<div class="group-head"><h2>오늘의 차 상식</h2><button type="button" class="icon-btn" data-action="today-next" aria-label="다른 상식">' + ICON_REFRESH + "</button></div>";
-  const copy = '<strong id="today-title">' + esc(note.title) + "</strong><small>" + esc(todaySub(note)) + "</small>";
-  if (!todayOpen && !missingImages.has(note.image.url)) {
-    const large = largePhoto(note.image);
-    return head + '<section class="fold-card today-card has-photo" aria-labelledby="today-title">'
-      + '<button type="button" class="today-head" data-action="toggle-today" aria-expanded="false">'
-      + '<span class="today-photo"><img src="' + esc(missingImages.has(large) ? note.image.url : large) + '" data-base="' + esc(note.image.url) + '" decoding="async" alt=""'
-      + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " /></span>"
-      + '<span class="today-copy">' + copy + '<span class="today-summary">' + esc(note.summary) + "</span></span>"
-      + '<span class="fold-sign">' + ICON_PLUS + "</span></button></section>";
-  }
-  return head + '<section class="fold-card today-card' + (todayOpen ? " open" : "") + '" aria-labelledby="today-title">'
-    + '<button type="button" class="today-head" data-action="toggle-today" aria-expanded="' + todayOpen + '">'
-    + '<span class="today-copy">' + copy + (todayOpen ? "" : '<span class="today-summary">' + esc(note.summary) + "</span>") + "</span>"
-    + '<span class="fold-sign">' + (todayOpen ? ICON_MINUS : ICON_PLUS) + "</span></button>"
-    + (todayOpen ? noteContentHTML(note, linkedTeasFor(note)) : "") + "</section>";
+  const photo = wideQuery.matches ? "" : todayPhotoHTML(note);
+  return '<section class="fold-card today-card" aria-labelledby="today-title"><div class="today-top"><h2 id="today-title">Today’s Tea</h2>'
+    + '<button type="button" class="icon-btn" data-action="today-next" aria-label="다른 노트" title="다른 노트">' + ICON_REFRESH + "</button></div>"
+    + photo + '<div class="today-body"><strong>' + esc(note.title) + "</strong><small>" + esc(todaySub(note)) + "</small><p>" + esc(note.summary) + "</p>"
+    + (photo ? '<p class="today-credit">' + photoCreditHTML(note.image) + "</p>" : "") + "</div>"
+    + '<button type="button" class="today-link" data-action="open-note" data-note-id="' + note.id + '">사전에서 보기</button></section>';
 }
 /* 끝내 못 불러온 사진: 목록의 작은 사진은 찻잎 그림으로, 펼친 노트의 작은 사진은 빼고,
    카드 사진은 보통 크기 사진으로, 그것도 안 되면 글만 있는 카드로 */
@@ -1747,31 +1744,9 @@ function notesBodyHTML() {
 }
 
 /* ================= 홈 탭 =================
-   오늘의 퀴즈 · 이어서 보기 · 오늘의 차 상식 · 오늘의 연대기 · 최근 기록(다섯). 넓은 화면에서는 두 단 */
-function homeHeadHTML(title, action, label) {
-  return '<div class="group-head"><h2>' + title + "</h2>" + (action ? '<button type="button" class="icon-btn" data-action="' + action + '" aria-label="' + label + '">' + ICON_REFRESH + "</button>" : "") + "</div>";
-}
-function lastNoteHTML() {
-  const note = lastNote();
-  if (!note) return "";
-  return '<section class="group">' + homeHeadHTML("이어서 보기") + '<div class="fold-card"><button type="button" class="fold-row last-note" data-action="open-note" data-note-id="' + note.id + '">'
-    + noteThumbHTML(note) + '<span class="fold-row-copy"><strong>' + esc(note.title) + "</strong><small>" + esc(todaySub(note)) + "</small></span>" + ICON_NEXT + "</button></div></section>";
-}
-function eventPlace(e) { return "연대기 · " + eras[e.era].name + " · " + e.side; }
-function todayEventHTML() {
-  const e = pickToday(chrEvents, function (x) { return x.year + x.text; }, eventOffset);
-  if (!e) return "";
-  return '<section class="group">' + homeHeadHTML("오늘의 연대기", "event-next", "다른 연대기") + '<div class="fold-card"><button type="button" class="home-event" data-action="open-event" data-id="' + e.id + '">'
-    + "<small>" + esc(eventPlace(e)) + "</small><strong>" + esc(e.year) + "</strong><span>" + esc(e.text) + "</span></button></div></section>";
-}
+   오늘의 퀴즈 · 퀴즈 기록 → Today’s Tea. 다른 카드는 두지 않는다(2027-01-01 주인: 홈에는 무엇이든 하나만) */
 function homeBodyHTML() {
-  const recent = teas.slice().sort(byRecent).slice(0, 5);
-  const today = todayCardHTML();
-  return '<div class="home"><div class="home-col">' + (notesFailed ? "" : quizButtonsHTML()) + lastNoteHTML()
-    + (today ? '<section class="group">' + today + "</section>" : "") + '</div><div class="home-col">' + todayEventHTML()
-    + (recent.length ? groupHTML("최근 기록", "", recent.map(function (t) {
-      return rowHTML({ tea: t, id: t.id, domId: "home-tea-" + t.id, action: "open-tea", open: false, side: shortDate(recordDate(t), false), mark: true });
-    }).join("")) : "") + "</div></div>";
+  return '<div class="home"><div>' + (notesFailed ? "" : quizButtonsHTML()) + todayCardHTML() + "</div>" + todayWallHTML() + "</div>";
 }
 
 /* ================= 연대기 탭 ================= */
@@ -2559,7 +2534,7 @@ function here() {
   return {
     tab: activeTab, q: searchText, y: window.scrollY,
     types: Object.assign({}, typeFilterBy), open: Object.assign({}, openIdBy), parts: Array.from(teaOpenSections),
-    kind: notesTab, note: notesOpenId, today: todayOpen, groups: Array.from(openGroups), found: searchKind, jumped: jumped, quizAt: quizAt, sides: Array.from(chrOn)
+    kind: notesTab, note: notesOpenId, groups: Array.from(openGroups), found: searchKind, jumped: jumped, quizAt: quizAt, sides: Array.from(chrOn)
   };
 }
 function saveHere() { try { history.replaceState(quizOpen ? { quiz: quizHere(), n: historyAt } : { app: here(), n: historyAt }, ""); } catch (e) {} }
@@ -2578,7 +2553,6 @@ function showState(s) {
   teaOpenSections = new Set(s.parts);
   notesTab = s.kind;
   notesOpenId = s.note;
-  todayOpen = Boolean(s.today);
   openGroups = new Set(s.groups || []);
   searchKind = s.found || "all";
   jumped = Boolean(s.jumped);
@@ -2612,7 +2586,6 @@ function switchTab(tab) {
   jumped = false;
   searchText = "";
   if (tab !== "notes") notesOpenId = null;
-  if (tab !== "home") todayOpen = false;
   if (tab === "history" && !tabScroll.history) chrEra = 0;
   teaOpenSections.clear();
   render({ scrollTo: tabScroll[tab] || 0 });
@@ -2666,10 +2639,8 @@ function openNote(noteId) {
   if (note) step(function () { showNote(note); });
 }
 function showNote(note) {
-  keepLastNote(note);
   notesTab = note.tab;
   notesOpenId = note.id;
-  todayOpen = false;
   openGroups.add(groupKey(note));
   jumped = true;
   goTo("notes", "note-" + note.id);
@@ -2704,18 +2675,11 @@ appEl.addEventListener("click", function (event) {
   else if (action === "toggle-note") {
     if (wideQuery.matches) { if (notesOpenId === id) return; openIdBy[activeTab] = null; firstPicked = ""; }
     notesOpenId = notesOpenId === id ? null : id;
-    if (notesOpenId) keepLastNote(allNotes.find(function (n) { return n.id === id; }));
-    todayOpen = false;
     const before = target.getBoundingClientRect().top; /* 위의 카드가 접혀도 누른 줄은 제자리에 */
     render({ keepScroll: true });
     const row = document.getElementById("note-" + id);
     if (row) window.scrollBy(0, row.getBoundingClientRect().top - before);
     keepInView(row);
-  }
-  else if (action === "toggle-today") {
-    todayOpen = !todayOpen;
-    notesOpenId = null;
-    render({ keepScroll: true });
   }
   else if (action === "toggle-group") {
     const key = target.getAttribute("data-group");
@@ -2741,7 +2705,6 @@ appEl.addEventListener("click", function (event) {
     todayOffset += 1;
     render({ keepScroll: true });
   }
-  else if (action === "event-next") { eventOffset += 1; render({ keepScroll: true }); }
   else if (action === "open-event") showEvent(id);
   else if (action === "chr-side") {
     /* 보던 줄이 제자리에 있게 하고, 마지막 하나까지 끄면 모두 켠다 */
