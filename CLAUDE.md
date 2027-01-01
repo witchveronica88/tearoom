@@ -75,6 +75,7 @@ Browsers may keep the previous `index.html` for up to 10 minutes after a deploy 
 - When the shape of a data file changes, the new `index.html` must still read the old shape (prefer adding fields over renaming or removing them).
 - Refreshing: browser pull-to-refresh is blocked (`overscroll-behavior: none`), so the app has its own: pulling down at the top past 72px reloads a fresh page (`?r=…`) and keeps the current bottom tab. Coming back to the app after more than a minute re-fetches `teas.json`, `notes.json`, `quiz.json` and `history.json` and redraws in place when something changed.
 - Old copies of the app: on start and on coming back, the app fetches `index.html?v=…` (no-store) and compares its `<style>` and `<script>` with its own. If they differ it reloads a fresh page (at most once per 5 minutes, sessionStorage `tea-stale-reload`; never while a quiz is open). No version number to bump.
+- Kept out of search engines (2027-01-01, the owner asked): keep the `robots` `noindex` line in the head of `index.html`. Anyone who has the address can still open the site.
 - If loading fails, the app reloads itself once at a fresh URL (sessionStorage `tea-fresh-reload`), then shows the error screen with 다시 시도. 홈, 연대기, 기록 and 찻장 never wait on `notes.json`: if only the notes fail, 사전 says so, and 홈 leaves out what needs them. If only `history.json` fails, 연대기 says so. If only `quiz.json` fails, just the two quiz buttons are missing.
 
 ## Layout
