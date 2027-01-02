@@ -50,6 +50,7 @@ SEPARATORS = r"[\s·.,()\-_/]"
 # 노트 사진은 위키미디어 공용의 500px 그림을 주소로만 쓴다. 다른 곳의 사진은 photos/notes에 파일로 두고 page(원본 쪽)와 site(그곳 이름)를 적는다
 LOCAL_PHOTO = re.compile(r"^photos/notes/[a-z0-9-]+\.webp$")
 PHOTO_URL = re.compile(r"^https://thumb\.wikimedia\.org/wikipedia/commons/thumb/[0-9a-f]/[0-9a-f]{2}/[^/]+/500px-[^/]+$")
+PRIVATE_PHOTO = re.compile(r"^[a-z0-9-]{1,40}$")
 FOCUS = re.compile(r"^\d{1,3}% \d{1,3}%$")
 FREE_LICENSE = re.compile(r", (CC0|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?|공공누리 제1유형)$")
 
@@ -117,6 +118,25 @@ def check_notes(notes, problems):
         if key not in known:
             problems.append("notes.json images: no note called %s" % key)
         check_photo("notes.json images %s" % key, photo, problems)
+    # 나만 보는 사진: 파일은 Cloudflare Worker(tearoom-stars)의 KV에 photo:이름 으로 두고, 저장소에는 이름과 원본 쪽만 적는다
+    for key, photo in (notes.get("private") or {}).items():
+        label = "notes.json private %s" % key
+        if key not in known:
+            problems.append("%s: no such note" % label)
+        if key in (notes.get("images") or {}):
+            problems.append("%s: the note already has a public photo" % label)
+        unknown = [k for k in photo if k not in ("photo", "ratio", "caption", "focus", "site", "page")]
+        if unknown:
+            problems.append("%s: unknown fields %s" % (label, unknown))
+        name = str(photo.get("photo") or "")
+        if not PRIVATE_PHOTO.match(name):
+            problems.append("%s: photo is a short name such as gongmei: %s" % (label, name))
+        if (ROOT / "photos" / "notes" / (name + ".webp")).exists():
+            problems.append("%s: keep the file out of the public repo" % label)
+        if not isinstance(photo.get("ratio"), (int, float)) or not photo.get("site") or not str(photo.get("page") or "").startswith("https://"):
+            problems.append("%s: needs ratio, site and page" % label)
+        if "focus" in photo and not FOCUS.match(str(photo["focus"])):
+            problems.append("%s: focus looks like '50%% 30%%'" % label)
 
 
 def check_menu(notes, problems):
@@ -292,8 +312,8 @@ def main():
     owned = sum(1 for t in teas if t.get("status") == "owned")
     count = sum(len(notes.get(kind) or []) for kind in NOTE_KINDS)
     questions = sum(1 for q in quiz.load_quiz()["questions"] if not quiz.closed(q))
-    print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo; %d quiz questions; %d chronology rows"
-          % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {}), questions, events))
+    print("ok: %d teas (%d owned), %d sessions, next id %d; %d notes, %d with a photo and %d with a private one; %d quiz questions; %d chronology rows"
+          % (len(teas), owned, sessions, max(seen | {0}) + 1, count, len(notes.get("images") or {}), len(notes.get("private") or {}), questions, events))
 
 
 if __name__ == "__main__":

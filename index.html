@@ -435,6 +435,9 @@ mark { border-radius: 2px; background: var(--hl-bg); color: var(--hl-text); }
 /* 노트 사진: 카드 폭 가득. 세로로 긴 사진은 높이 440px에서 멈추고 양옆은 흐린 사진(--ratio는 가로 ÷ 세로) */
 .note-photo { margin: 0 0 16px; }
 .note-content > .note-photo:first-child { margin: -16px calc(-1 * var(--card-pad)) 16px; }
+/* 나만 보는 사진을 아직 받지 않은 자리 */
+.photo-unlock { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% + 2 * var(--card-pad)); min-height: 96px; margin: -16px calc(-1 * var(--card-pad)) 16px; padding: 0 var(--card-pad); border: 0; background: var(--tint); color: var(--accent); font-size: var(--fs-s); line-height: var(--lh-s); cursor: pointer; }
+.photo-unlock svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .note-photo .pinch-image { aspect-ratio: var(--ratio, 1.5); max-height: 440px; width: 100%; border-radius: 0; }
 .note-photo .pinch-image.is-pending { display: block; }
 .note-photo .pinch-image.is-pending img { opacity: 0; }
@@ -781,6 +784,7 @@ const ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l
 const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>';
 const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>';
 const ICON_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 15c2.2-4 2.2-8 0-12-2.2 4-2.2 8 0 12ZM12 17.5c-.7-4.3-3.3-6.7-8-7 .7 4.3 3.3 6.7 8 7ZM12 17.5c.7-4.3 3.3-6.7 8-7-.7 4.3-3.3 6.7-8 7Z" /></svg>'; /* 새순: 싹 하나에 잎 둘 */
+const ICON_PHOTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4 3 2.4 4-4.4 4.5 4.5" /></svg>';
 const ICON_UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>';
 const ICON_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>';
 const ICON_UNFOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5" /></svg>';
@@ -804,6 +808,7 @@ let noteKeys = new Map(); /* "갈래:이름" → 노트 */
 function buildNotes(src) {
   const details = src.details || {};
   const images = src.images || {};
+  const locked = src.private || {};
   allNotes = [];
   noteCollections = {};
   noteKinds.forEach(function (kind) {
@@ -814,10 +819,12 @@ function buildNotes(src) {
       };
       note.details = (details[kind.key] || {})[note.title] || [];
       note.image = images[kind.key + ":" + note.title] || null;
+      note.locked = note.image ? null : locked[kind.key + ":" + note.title] || null; /* 나만 보는 사진 */
       allNotes.push(note);
       return note;
     });
   });
+  applyPrivatePhotos();
   noteKeys = new Map(allNotes.map(function (note) { return [note.kind + ":" + note.title, note]; }));
   noteTabs = (src.menu || []).map(function (t) {
     return { key: t[0], groups: t[1].map(function (g) {
@@ -1002,6 +1009,7 @@ function toggleStar(id) {
       }
       if (!res.ok) throw new Error("save");
       try { localStorage.setItem(STAR_PASS_KEY, pass); } catch (e) {}
+      loadPrivatePhotos();
       return res.json();
     })
     .then(function (map) { stars = map; render({ keepScroll: true }); })
@@ -1010,6 +1018,47 @@ function toggleStar(id) {
       render({ keepScroll: true });
       window.alert(err && err.message === "pass" ? "비밀번호가 맞지 않습니다" : "저장하지 못했습니다");
     });
+}
+/* 나만 보는 사진(notes.json의 private): 누구에게나 보일 수 없는 사진이라 저장소에 두지 않고 Worker에 둔다.
+   ★와 같은 비밀번호가 저장된 기기에서만 받아 온다. 받기 전에는 펼친 노트에 '사진 보기' 단추가 있다 */
+const PHOTO_API = STAR_API && STAR_API.replace(/stars$/, "photo/");
+const privatePhotos = {}; /* 사진 이름 → 받은 사진의 주소(blob:) */
+let privateLoading = false;
+function savedPass() { try { return localStorage.getItem(STAR_PASS_KEY) || ""; } catch (e) { return ""; } }
+function applyPrivatePhotos() {
+  allNotes.forEach(function (note) {
+    if (note.locked && !note.image && privatePhotos[note.locked.photo]) note.image = Object.assign({ url: privatePhotos[note.locked.photo], small: true }, note.locked);
+  });
+}
+/* 결과: "ok" · "pass"(비밀번호가 다름) · "fail"(연결 안 됨) · ""(받을 것이 없음) */
+function loadPrivatePhotos(typed) {
+  const pass = typed || savedPass();
+  const names = allNotes.filter(function (note) { return note.locked && !privatePhotos[note.locked.photo]; }).map(function (note) { return note.locked.photo; });
+  if (!PHOTO_API || !pass || !names.length || privateLoading) return Promise.resolve("");
+  privateLoading = true;
+  return Promise.all(names.map(function (name) {
+    if (/[^\x20-\x7e]/.test(pass)) return "pass"; /* 한글 자판으로 친 글자는 헤더에 실리지 않는다 */
+    return fetch(PHOTO_API + name, { headers: { "x-pass": pass } }).then(function (res) {
+      if (res.status === 401) return "pass";
+      if (!res.ok) return "fail";
+      return res.blob().then(function (file) { privatePhotos[name] = URL.createObjectURL(file); return "ok"; });
+    }).catch(function () { return "fail"; });
+  })).then(function (results) {
+    privateLoading = false;
+    const result = results.indexOf("ok") !== -1 ? "ok" : results.indexOf("pass") !== -1 ? "pass" : "fail";
+    try { if (result === "ok") localStorage.setItem(STAR_PASS_KEY, pass); else if (result === "pass") localStorage.removeItem(STAR_PASS_KEY); } catch (e) {}
+    applyPrivatePhotos();
+    if (loadState === "ready" && !lightboxOpen) render({ keepScroll: true });
+    return result;
+  });
+}
+function unlockPhotos() {
+  const pass = savedPass() || (window.prompt("비밀번호") || "").trim();
+  if (!pass) return;
+  loadPrivatePhotos(pass).then(function (result) {
+    if (result === "pass") window.alert("비밀번호가 맞지 않습니다");
+    else if (result === "fail") window.alert("사진을 불러오지 못했습니다");
+  });
 }
 
 function fetchJSON(url) {
@@ -1063,6 +1112,7 @@ function loadData() {
     quizSyncStart();
     checkForNewVersion();
     loadStars();
+    loadPrivatePhotos();
   }).catch(function () {
     if (!alreadyReloaded()) { reloadFresh(); return; }
     loadState = "error";
@@ -1611,7 +1661,7 @@ function notePhotos(note) { return note.image ? [note.image].concat(note.image.m
 /* 출처: 저작자와 사용 조건, 그리고 원본 파일 쪽으로 가는 링크 */
 function photoCreditHTML(photo) {
   const page = photo.page || "https://commons.wikimedia.org/wiki/File:" + String(photo.url).split("/").slice(-2)[0]; /* page · site: 위키미디어 밖에서 받아 photos/notes에 둔 사진 */
-  return "사진: " + esc(photo.credit) + ' · <a href="' + esc(page) + '" target="_blank" rel="noopener">' + esc(photo.site || "Wikimedia Commons") + "</a>";
+  return "사진: " + (photo.credit ? esc(photo.credit) + " · " : "") + '<a href="' + esc(page) + '" target="_blank" rel="noopener">' + esc(photo.site || "Wikimedia Commons") + "</a>";
 }
 function noteThumbHTML(note) {
   return '<span class="note-thumb">' + (note.image ? '<img src="' + esc(smallPhoto(note.image.url)) + '" loading="lazy" decoding="async" alt=""' + (note.image.focus ? ' style="object-position: ' + esc(note.image.focus) + '"' : "") + " />" : ICON_LEAF) + "</span>";
@@ -1631,6 +1681,7 @@ function noteContentHTML(note, linked) {
       }).join("") + "</div>";
     }
   }
+  else if (note.locked && PHOTO_API && !privateLoading) html += '<button type="button" class="photo-unlock" data-action="unlock-photo">' + ICON_PHOTO + "사진 보기</button>";
   const ctx = linkContext(note.id);
   const kind = noteKinds.find(function (k) { return k.key === note.kind; });
   html += textItemsHTML((note.summary ? [[kind.summaryLabel, linkAllNotes(note.summary, ctx)]] : [])
@@ -1673,7 +1724,7 @@ function pickToday(list, nameOf, offset) {
   return pool[(day + offset * jump) % pool.length].x;
 }
 function todayNote() {
-  return pickToday(allNotes.filter(function (note) { return note.image && note.summary; }), function (note) { return note.title + ":" + note.kind; }, todayOffset);
+  return pickToday(allNotes.filter(function (note) { return note.image && !note.locked && note.summary; }), function (note) { return note.title + ":" + note.kind; }, todayOffset);
 }
 /* 원어 · 갈래 · 묶음 */
 function todaySub(note) { return [note.subtitle, note.tab, note.group === note.title ? "" : note.group].filter(Boolean).join(" · "); }
@@ -2739,6 +2790,7 @@ appEl.addEventListener("click", function (event) {
     step(function () { showQuiz({ mode: target.getAttribute("data-mode") }); });
   }
   else if (action === "toggle-star") toggleStar(id);
+  else if (action === "unlock-photo") unlockPhotos();
 });
 
 /* ================= 새로고침 =================
@@ -2811,6 +2863,7 @@ document.addEventListener("visibilitychange", function () {
     }
     teas = Array.isArray(results[0]) ? results[0] : [];
     teasSource = teasText;
+    loadPrivatePhotos();
     if (!lightboxOpen && document.activeElement && document.activeElement.id !== "search") render({ keepScroll: true });
     else if (!lightboxOpen) refreshBody();
   }).catch(function () {});
