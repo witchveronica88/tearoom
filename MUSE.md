@@ -1,6 +1,6 @@
 # 뮤즈에게 부탁하는 사진 찾기
 
-나의 찻장(https://witchveronica88.github.io/tearoom/)의 차 사전에 넣을 사진을 찾는 일이다. 아래 노트 9개를 찾는다.
+나의 찻장(https://witchveronica88.github.io/tearoom/)의 차 사전에 넣을 사진을 찾는 일이다. 아래 노트 7개를 찾는다.
 뮤즈는 사진을 찾아 목록으로 적기만 한다. 사이트와 저장소의 파일은 고치지 않는다. 사용자가 그 목록을 Claude의 🫖 tearoom 채팅에 붙여 넣으면 Claude가 확인하고 넣는다.
 
 위키미디어 커먼스는 Claude가 한 번 찾아봤지만 맞는 사진을 고르지 못했다. 아래의 다른 검색어로 다시 찾거나, 다른 곳에서 찾는다.
@@ -37,7 +37,7 @@
 
 못 찾은 것은 마지막에 한 줄로 모아 적는다: `못 찾음: 공미, 황대차`
 
-## 찾을 노트 9개
+## 찾을 노트 7개
 
 그 차의 마른 잎, 우린 찻물, 이름이 적힌 포장 가운데 하나면 된다. 뇌원차는 위키미디어보다 우리나라 공공기관 자료에 있을 가능성이 높다.
 
@@ -50,8 +50,6 @@
 | 우화차 | 雨花茶 | 雨花茶, Yuhua tea, Nanjing rain flower tea | 솔잎처럼 곧은 녹차 잎. 우화석(雨花石) 돌은 안 된다 |
 | 와코차 | 和紅茶 | 和紅茶, 国産紅茶, Wakoucha, Japanese black tea | 일본산 찻잎으로 만들었다고 밝힌 홍차 |
 | 공미 | 貢眉 | 贡眉, 貢眉, Gong Mei white tea | 공미라고 밝힌 백차. 수미(壽眉)와 헷갈리기 쉽다 |
-| 비글로 | Bigelow | Bigelow tea, Constant Comment tea | 비글로라고 적힌 티백, 상자나 통 |
-| 스티븐 스미스 | Steven Smith Teamaker | Smith Teamaker, Steven Smith Teamaker Portland | 상표가 보이는 차 상자나 포틀랜드의 가게 |
 
 ## 이미 찾아본 노트 41개
 
